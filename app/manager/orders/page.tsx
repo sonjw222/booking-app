@@ -21,6 +21,8 @@ import SheetOverlay from "../../components/SheetOverlay";
 import Loading from "../../components/Loading";
 import { canSeeManagerMenu } from "../../../lib/roles";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 type OrderRow = Order & { memberName: string; memberPhone: string | null };
 
@@ -72,19 +74,30 @@ export default function ManagerOrdersPage() {
   // pass.payment.create다(라이브 정의로 확인, SEC-116) — 결제 등록 권한과 같은 계층으로 취급.
   const canFulfillOrder = canSeeManagerMenu(activeCenter?.isOwner ?? false, myPerms, "pass.payment.create");
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchCenterOrders(centerId)
+      .then(async (list) => {
+        if (!current()) return;
+        setOrders(list);
+        // 만료 상품 주문 표시용 보조 정보(읽기 전용). 실패해도 일반 주문 목록은 그대로 보여준다.
+        try { const m = await fetchCenterProductExpiryMap(centerId); if (current()) setExpiryByProduct(m); } catch { if (current()) setExpiryByProduct({}); }
+        try { const r = await fetchExpiredOrderResolutions(centerId); if (current()) { setResolutions(r.byOrder); setResolutionsReady(r.serverReady); } } catch { if (current()) setResolutions({}); }
+      })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try {
-      setOrders(await fetchCenterOrders(centerId));
-      // 만료 상품 주문 표시용 보조 정보(읽기 전용). 실패해도 일반 주문 목록은 그대로 보여준다.
-      try { setExpiryByProduct(await fetchCenterProductExpiryMap(centerId)); } catch { setExpiryByProduct({}); }
-      try { const r = await fetchExpiredOrderResolutions(centerId); setResolutions(r.byOrder); setResolutionsReady(r.serverReady); } catch { setResolutions({}); }
-    }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   async function handleDone(o: OrderRow) {
     if (!(await globalThis.appConfirm(`${o.memberName}님에게 '${o.productName}'을(를) 발급하고 매출에 반영할까요?`))) return;

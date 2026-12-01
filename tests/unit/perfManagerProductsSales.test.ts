@@ -165,6 +165,10 @@ describe("정적 계약(화면 배선)", () => {
     expect(src).toContain("loadedCenterRef");
   });
   it("staff: load가 activeRoleId에 의존하지 않는다(첫 진입 3요청 중복 방지)", () => {
-    expect(read("app/manager/staff/page.tsx")).toContain("}, [centerId]);\n\n  useEffect(() => { load(); }, [load]);");
+    // Issue #274 Batch 3: 조회 함수(fetchData)는 deps [centerId, latest] 뿐이고(activeRoleId 없음), effect 는 그 함수가 바뀔 때만(= 센터가 바뀔 때만) 다시 조회한다 — 의도(첫 진입 3요청 중복 방지)는 그대로.
+    const src = read("app/manager/staff/page.tsx");
+    expect(src).toContain("}, [centerId, latest]);");
+    expect(src).toContain("useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);");
+    expect(src).not.toMatch(/\}, \[[^\]]*activeRoleId[^\]]*\]\);\n  \/\/ 수동 재조회/);
   });
 });

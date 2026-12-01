@@ -23,6 +23,8 @@ import {
   type AlimtalkTemplate, type AlimtalkTemplateStatus, type AligoRemoteTemplate,
 } from "../../../../lib/alimtalk";
 import { toUserMessage } from "../../../../lib/userError";
+import { useLatestRequest } from "../../../components/useLatestRequest";
+import { useResetOnChange } from "../../../components/useResetOnChange";
 
 const STATUS_LABEL: Record<AlimtalkTemplateStatus, string> = {
   draft: "초안", pending: "카카오 승인 대기", approved: "승인됨", rejected: "반려됨",
@@ -79,16 +81,24 @@ export default function AlimtalkTemplatesPage() {
     checkPlatformAdmin().then(setIsAdmin).catch(() => setIsAdmin(false));
   }, []);
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchAlimtalkTemplates(centerId)
+      .then((list) => { if (current()) setTemplates(list); })
+      .catch((e) => { if (current()) setError(toUserMessage(e, "템플릿 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try {
-      setTemplates(await fetchAlimtalkTemplates(centerId));
-    } catch (e) { setError(toUserMessage(e, "템플릿 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   function openNew() {
     setTitle(""); setContent(""); setAligoCode(""); setStatus("draft"); setIsCommon(false);
