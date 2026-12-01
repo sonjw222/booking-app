@@ -4,7 +4,7 @@
 - `react-hooks/set-state-in-effect` **57 → 45**(12건 해결), ESLint 에러 132 → **120**, 경고 28 유지, 새 경고·이동 0. 대상: rooms·leads·goods·holidays·reviews·coupons·orders·staff·alimtalk/rules·alimtalk/templates·progress·admin-assignments.
 - 공통 훅 `app/components/useLatestRequest.ts`(최신 요청만 반영·cancel 로 무효화) + `useResetOnChange`(센터 전환 시 같은 렌더에서 로딩 표시). 조회 함수는 Promise 체인으로 두고 상태 변경은 최신 요청일 때만 then/catch/finally 콜백에서 수행, 수동 재조회 `load()`·권한 훅·요청 수는 그대로.
 - 동작 개선(수정 전 main 브라우저 QA 로 재현한 기존 결함 해소): 센터 전환 직후 이전 센터 데이터 1프레임 노출 제거, 늦게 도착한 이전 센터/이전 필터 응답이 새 화면을 덮던 문제 제거(수정 전 19건 FAIL → 0).
-- 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 전체·Integration 52 files/328·`next build`, 브라우저 QA `tests/qa/managerFetch/batch3.mjs` 55/0/2(수정 전 36/19/2), **요청 수 375 → 375 동일**, 기존 회귀(태블릿 nav·센터 권한·예약·결제·NICEPAY) 동일. 소스 문자열 단언 테스트 1건(`perfManagerProductsSales` staff)은 같은 의도를 새 코드에 맞게 갱신. 상세 `docs/qa/react-hooks-manager-fetch-batch3-20261201/REPORT.md`. SQL·RLS·결제 변경 없음.
+- 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 전체·Integration 52 files/328·`next build`, 브라우저 QA `tests/qa/managerFetch/batch3.mjs` 64/0/0(수정 전 main 은 센터 격리·늦은 응답·A→B→A 시나리오 FAIL), **요청 수 375 → 375 동일**, 기존 회귀(태블릿 nav·센터 권한·예약·결제·NICEPAY) 동일. 소스 문자열 단언 테스트 1건(`perfManagerProductsSales` staff)은 같은 의도를 새 코드에 맞게 갱신. 상세 `docs/qa/react-hooks-manager-fetch-batch3-20261201/REPORT.md`. SQL·RLS·결제 변경 없음.
 
 ## 2026-11-25 — 의존값 변경 시 상태 초기화 13건 정리 `useResetOnChange` (Issue #274 Batch 2, `refactor/react-hooks-state-reset-batch2-20261125`, 운영 미반영)
 - `react-hooks/set-state-in-effect` **70 → 57**(Batch 2 대상 15건 중 **13건 해결**, 예약 화면 2건은 위험 항목으로 보류), ESLint 에러 145 → **132**, 경고 28 유지, 새 경고·이동 0.

@@ -21,8 +21,8 @@ const PAGES_ALL = [
   { id: "alimtalk-templates", path: "/manager/alimtalk/templates", table: "alimtalk_templates", ux: "B3템플릿UX", c2: "B3템플릿C2" },
   { id: "progress", path: "/manager/progress", table: "progress_categories", ux: "B3진도UX", c2: "B3진도C2" },
   { id: "staff", path: "/manager/staff", table: "center_roles", ux: "QA 제한 스태프", c2: "QA 확장 스태프" },
-  { id: "orders", path: "/manager/orders", table: "orders", ux: null, c2: null, noErrCheck: "주문 조회가 컬럼 폴백·보조 조회를 거쳐 단일 실패 주입으로는 오류 표시 경로를 재현하지 못함" },
-  { id: "alimtalk-rules", path: "/manager/alimtalk/rules", table: "notification_rules", ux: null, c2: null, noErrCheck: "자동 발송 규칙 화면은 센터 애드온 게이트 뒤에 있어 시험 데이터로는 조회 경로의 오류 표시를 재현하지 못함" },
+  { id: "orders", path: "/manager/orders", table: "orders", ux: null, c2: null },
+  { id: "alimtalk-rules", path: "/manager/alimtalk/rules", table: "notification_rules", ux: null, c2: null },
 ];
 const PAGES = ONLY ? PAGES_ALL.filter((p) => ONLY.includes(p.id)) : PAGES_ALL;
 const browser = await chromium.launch();
@@ -30,16 +30,16 @@ const results = []; const external = new Set(); const pageErrors = []; let reqCo
 const OBS = (id, v) => console.log(`OBS ${id} ${JSON.stringify(v)}`);
 const check = (id, name, ok, detail = "") => { results.push({ id, name, ok }); console.log(`${ok ? "PASS" : "FAIL"} ${id} ${name}${detail ? " — " + String(detail).slice(0, 200) : ""}`); };
 const blocked = (id, name, why) => { results.push({ id, name, ok: null }); console.log(`BLOCKED ${id} ${name} — ${why}`); };
-const hook = { pattern: null, ms: 0, once: false, fail: false, remaining: 1 };   // 테스트가 지정한 요청(URL 부분 일치)을 지연시키거나 500 으로 만든다
+const hook = { pattern: null, ms: 0, once: false, fail: false, remaining: 1, code: null };   // 테스트가 지정한 요청(URL 부분 일치)을 지연시키거나 500 으로 만든다
 async function ctx() {
   const c = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await c.route("**/*", async (r) => { const u = new URL(r.request().url()); const url = r.request().url();
     if (!["127.0.0.1", "localhost"].includes(u.hostname)) { external.add(u.hostname); return r.abort(); }
     if (u.pathname.startsWith("/rest/v1/") || u.pathname.startsWith("/rpc")) { const k = u.pathname.replace(/^\/rest\/v1\//, "").split("/")[0]; reqCount[k] = (reqCount[k] ?? 0) + 1; }
     if (hook.pattern && url.includes(hook.pattern)) {
-      const { ms, fail, once } = hook; if (once && --hook.remaining <= 0) { hook.pattern = null; hook.ms = 0; hook.fail = false; hook.remaining = 1; }
+      const { ms, fail, once, code } = hook; if (once && --hook.remaining <= 0) { hook.pattern = null; hook.ms = 0; hook.fail = false; hook.remaining = 1; hook.code = null; }
       if (ms > 0) await new Promise((res) => setTimeout(res, ms));
-      if (fail) return r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "boom-b3", code: "XX000" }) });
+      if (fail) return r.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "boom-b3", code: code ?? "XX000" }) });
     }
     return r.continue(); });
   return c;
@@ -75,12 +75,14 @@ for (const P of PAGES) {
       check(`${P.id}-3`, `${P.id}: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음`, !polluted && t3.includes(P.c2), `ux 데이터 보임=${polluted}`);
     }
     // 오류·재시도: 다음 요청을 500 으로 → 오류 표시 → 다른 센터로 갔다 오면(재조회) 정상 표시 + 오류 사라짐
-    hook.pattern = `/rest/v1/${P.table}`; hook.fail = true; hook.once = true; hook.remaining = P.id === "orders" ? 2 : 1; await chip(pA, UXN).click(); await wait(pA, 2500);
-    const errSel = ".error-toast, .daylist-empty:has-text('boom'), .daylist-empty:has-text('불러오지')"; const err1 = await pA.locator(errSel).count(); OBS(`${P.id}-4`, err1 > 0);
+    // (센터 데이터 시드가 없는 화면은 이 시점에 이미 UX 센터라 같은 칩을 다시 눌러도 재조회가 일어나지 않는다 → 먼저 C2 로 옮긴 뒤 UX 로 돌아오며 실패를 주입한다)
+    if (!P.ux) { await chip(pA, C2N).click(); await wait(pA, 2000); }
+    hook.pattern = `/rest/v1/${P.table}`; hook.fail = true; hook.once = true; hook.remaining = 1; await chip(pA, UXN).click(); await wait(pA, 2500);
+    const errSel = ".error-toast, .daylist-empty:has-text('boom-b3')";   // 알림톡 화면은 오류를 .daylist-empty 로 표시
+    const err1 = await pA.locator(errSel).count(); OBS(`${P.id}-4`, err1 > 0);
     hook.pattern = null; hook.fail = false; await chip(pA, C2N).click(); await wait(pA, 2000); await chip(pA, UXN).click(); await wait(pA, 2500);
     const err2 = await pA.locator(errSel).count(); const t4 = await body(pA);
-    if (P.noErrCheck) blocked(`${P.id}-4`, `${P.id}: 조회 실패 시 오류 표시·재시도`, P.noErrCheck);
-    else check(`${P.id}-4`, `${P.id}: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제`, err1 > 0 && err2 === 0 && (!P.ux || t4.includes(P.ux)), `오류표시 ${err1 > 0} → 재조회 후 오류 ${err2}${P.ux ? " 데이터 " + t4.includes(P.ux) : ""}`);
+    check(`${P.id}-4`, `${P.id}: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제`, err1 > 0 && err2 === 0 && (!P.ux || t4.includes(P.ux)), `오류표시 ${err1 > 0} → 재조회 후 오류 ${err2}${P.ux ? " 데이터 " + t4.includes(P.ux) : ""}`);
     // 언마운트 후 응답: 지연시킨 요청이 화면을 떠난 뒤 도착해도 오류·경고 없음
     const pe0 = pageErrors.length; hook.pattern = `/rest/v1/${P.table}`; hook.ms = 1500; hook.once = true; await chip(pA, C2N).click(); await wait(pA, 200); await pA.goto(`${BASE}/manager`); await wait(pA, 2600);
     check(`${P.id}-5`, `${P.id}: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음`, pageErrors.length === pe0);
@@ -101,6 +103,32 @@ await scenario("AA", "admin-assignments", async () => {
   await pA.getByRole("button", { name: "무료 추가 배치", exact: true }).first().click(); await wait(pA, 3600); const c3 = await count();
   OBS("AA-3", c3); check("AA-3", "필터 연속 변경 + 이전 필터 응답 지연: 최종 결과가 마지막 필터(무료 추가 배치 23건)", c3 === 23, `n=${c3}`);
   OBS("AA-req", reqSince(before));
+});
+// ── A→B→A 빠른 센터 전환 + 중간(B) 응답 지연: 최종은 A 데이터만, 늦게 도착한 B 응답이 화면·로딩을 덮지 않아야 한다 ──
+for (const P of PAGES.filter((x) => ["rooms", "goods", "staff", "reviews"].includes(x.id))) {
+  await scenario(`ABA-${P.id}`, `${P.id} A→B→A`, async () => {
+    await pA.goto(`${BASE}${P.path}`); await wait(pA, 2500); await chip(pA, UXN).click(); await wait(pA, 2200);
+    hook.pattern = `/rest/v1/${P.table}`; hook.ms = 1800; hook.once = true; hook.remaining = 1; await chip(pA, C2N).click(); await wait(pA, 250); hook.pattern = null; hook.ms = 0;
+    await chip(pA, UXN).click(); await wait(pA, 3600);
+    const t = await body(pA); const ok = t.includes(P.ux) && !t.includes(P.c2); const loadingStuck = (await pA.locator(".loading, [aria-busy='true']").count()) > 0;
+    OBS(`ABA-${P.id}`, { ux: t.includes(P.ux), c2: t.includes(P.c2) });
+    check(`ABA-${P.id}`, `${P.id}: 빠른 A→B→A(중간 B 응답 지연) — 최종 A 데이터만 표시, 늦은 B 응답이 덮지 않음`, ok && !loadingStuck, `ux=${t.includes(P.ux)} c2=${t.includes(P.c2)}`);
+  });
+}
+// ── orders: 컬럼 폴백(42703)·보조 조회 실패 — 목록은 계속 보이고 오류 표시가 없어야 한다 ──
+await scenario("OR", "orders 컬럼 폴백·보조 조회", async () => {
+  const errCount = () => pA.locator(".error-toast").count();
+  await pA.goto(`${BASE}/manager/orders`); await wait(pA, 2500); await chip(pA, UXN).click(); await wait(pA, 2200);
+  const req0 = { ...reqCount };
+  hook.pattern = "/rest/v1/orders"; hook.fail = true; hook.once = true; hook.remaining = 1; hook.code = "42703"; await chip(pA, C2N).click(); await wait(pA, 2600);
+  const a = { toast: await errCount(), fallbackRequests: reqSince(req0).orders ?? 0, rendered: (await body(pA)).includes("주문") };
+  OBS("OR-1", a); check("OR-1", "컬럼 폴백: 첫 조회가 42703 이면 기존 컬럼으로 재조회해 오류 없이 표시", a.toast === 0 && a.fallbackRequests >= 2 && a.rendered, JSON.stringify(a));
+  hook.pattern = "/rest/v1/order_expiry_resolutions"; hook.fail = true; hook.once = true; hook.remaining = 1; await chip(pA, UXN).click(); await wait(pA, 2600);
+  const b = { toast: await errCount(), rendered: (await body(pA)).includes("확인할 주문이 없어요") || (await body(pA)).includes("주문") };
+  OBS("OR-2", b); check("OR-2", "보조 조회(만료 주문 처리 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음", b.toast === 0 && b.rendered, JSON.stringify(b));
+  hook.pattern = "/rest/v1/products"; hook.fail = true; hook.once = true; hook.remaining = 1; await chip(pA, C2N).click(); await wait(pA, 2600);
+  const c = { toast: await errCount(), rendered: (await body(pA)).includes("주문") };
+  OBS("OR-3", c); check("OR-3", "보조 조회(상품 만료 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음", c.toast === 0 && c.rendered, JSON.stringify(c));
 });
 // ── 권한별 화면 접근: 스태프 B ──
 await scenario("PB", "스태프 권한", async () => {

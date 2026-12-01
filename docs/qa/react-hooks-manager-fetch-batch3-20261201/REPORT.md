@@ -63,7 +63,7 @@ baseline(`scripts/lint/baseline.json`)은 `updateBaseline.mjs` 로 재생성만(
 | Integration 전체(새 스택) | **52 files / 328 passed**, 3 skipped |
 | `next build` | PASS |
 | 소스 문자열 단언 테스트 1건 갱신 | `perfManagerProductsSales` staff — 의도(조회 함수가 `activeRoleId` 에 의존하지 않아 첫 진입 3요청 중복 방지)를 새 코드(`}, [centerId, latest]);` · effect `[fetchData, latest]`)에 맞게 변경. 삭제·skip 없음 |
-| 브라우저 QA `managerFetch/batch3.mjs` | **수정 후 55 PASS · 0 FAIL · 2 BLOCKED** / **수정 전 main 36 PASS · 19 FAIL · 2 BLOCKED**(같은 DB, 클린 실행) |
+| 브라우저 QA `managerFetch/batch3.mjs`(최종, orders·rules 오류 주입·A→B→A 추가) | **수정 후 64 PASS · 0 FAIL · 0 BLOCKED** / 수정 전 main 은 센터 격리·늦은 응답 시나리오에서 **FAIL**(12화면 클린 실행 36/19/2, A→B→A 4화면 0/4, 필터 경쟁 1건) |
 | 요청 수(REST/RPC) 수정 전 → 후 | **12개 화면 모두 동일, 합계 375 → 375**(중복 요청·무한 렌더링 증가 없음, pageerror 0) |
 | 기존 센터 권한 전환 QA(`managerPerms`) | 15/16 — Q13(권한 조회 실패 토스트) 1건은 이 시험 DB 에서 정리 전 main 도 동일하게 실패(Batch 1·2 와 같은 환경 이슈) |
 | 태블릿 nav + 상태 초기화(`stateReset` batch2) | 23/23 PASS(태블릿 nav 펼침·접힘·이동·같은 경로·빠른 연속·화면 크기·새로고침·권한별 메뉴) |
@@ -75,8 +75,22 @@ baseline(`scripts/lint/baseline.json`)은 `updateBaseline.mjs` 로 재생성만(
 - **-1 목록 표시**: UX 센터 데이터만 표시(오너). **-2 센터 전환 데이터 격리**: C2 칩이 선택된 모든 프레임에서 UX 데이터 0프레임(수정 전 1프레임). **-3 이전 요청 지연 → 새 요청 먼저 → 이전 요청 나중 도착**: 최종 화면이 새 센터 데이터만(수정 전 오염). **-4 조회 실패(500) → 오류 표시 → 센터 재진입(재조회) 후 정상·오류 해제**. **-5 화면을 떠난 뒤 늦은 응답 도착**: pageerror 없음.
 - **AA** admin-assignments: 센터 격리(UX 45 / C2 3건), 필터 연속 변경 + 이전 필터 응답 지연 → 최종 결과가 마지막 필터(23건). **PB** 스태프: 센터별 목록 + 권한별 관리 버튼(UX 제한=없음, C2 확장=있음).
 
-## 6. BLOCKED / 한계
-- `orders`·`alimtalk-rules` 의 "조회 실패 → 오류 표시" 시나리오(-4): 주문은 컬럼 폴백·보조 조회를 거쳐 단일 실패 주입으로 오류 경로를 재현하지 못하고, 자동 발송 규칙 화면은 센터 애드온 게이트 뒤라 시험 데이터로 재현 불가(수정 전·후 동일하게 BLOCKED). 두 화면도 -1(렌더링)·-5(언마운트)·요청 수 동일은 확인.
-- `orders`·`alimtalk-rules` 는 센터별 서로 다른 데이터가 없어(-2/-3) 데이터 격리 프레임 시험은 제외(같은 구조의 다른 9화면과 훅 단위 테스트로 대체).
+## 6. 병합 전 추가 확인 (BLOCKED 2건 해소 + A→B→A)
+- **orders 조회 실패·재시도**: 실패 응답(500) 주입 → "주문을 불러오지 못했어요: …" 토스트 표시 → 다른 센터로 갔다 돌아오면(재조회) 정상 표시·오류 해제. **수정 전 main 과 동일(PASS/PASS)**.
+- **orders 컬럼 폴백·보조 조회**: 첫 `orders` 조회가 `42703` 이면 기존 컬럼으로 재조회(`orders` 요청 2회)해 오류 없이 표시, 보조 조회(`order_expiry_resolutions`·상품 만료 정보) 실패 시 일반 주문 목록은 그대로·오류 표시 없음. **수정 전과 동일(PASS)**.
+- **alimtalk/rules**: 센터 애드온 게이트는 오너에게 "허용"(메뉴와 같은 `message.alimtalk.view`), 규칙 조회 실패 주입 → "자동 발송 규칙을 불러오지 못했어요: …"(`.daylist-empty`) 표시 → 센터 재진입(재조회) 후 정상·오류 해제, 센터 전환·언마운트 후 응답 pageerror 없음. **수정 전과 동일(PASS)**.
+- (이전 BLOCKED 사유 정정: 센터 데이터 시드가 없는 두 화면은 시험이 이미 UX 센터라 "같은 칩을 다시 누르면 재조회가 일어나지 않아" 오류가 주입되지 않았던 **시험 방식 문제**였고 앱 문제가 아니었다. 먼저 C2 로 옮긴 뒤 UX 로 돌아오며 주입하도록 시험을 고침.)
+- **빠른 A→B→A(중간 B 응답 1.8초 지연)** — rooms·goods·reviews·staff: **수정 후 4/4 PASS(최종 A 데이터만, 늦은 B 응답이 덮지 않음) / 수정 전 main 0/4**(B 데이터가 A 칩 화면에 남음).
+- 센터 전환·필터·권한(스태프 UX 제한/C2 확장) 격리는 위 5절 결과(55→64 PASS 항목에 포함).
+
+## 7. 코드 리뷰 요약 (useLatestRequest 등)
+- 최신 요청 판정: `start()` 가 `++seq` 로 이전 요청을 무효화하고 반환 함수는 `token === seq` 로 판정, `cancel()` 은 `seq++`. 조회 결과·오류·로딩 해제 모두 `current()` 일 때만 적용 → 이전 요청이 로딩을 대신 끄지 못함. 가드 객체는 `useState` 초기화로 컴포넌트 수명 동안 같은 참조(의존성에 넣어도 재실행 없음).
+- 센터 ID/필터 변경: `fetchData` 가 `[centerId(+필터), latest]` 에 의존 → 값이 바뀌면 effect cleanup 의 `cancel()` 후 새 `start()`. 센터 전환은 `useResetOnChange` 로 같은 렌더에서 로딩 표시(이전 센터 목록 한 프레임도 노출 안 됨).
+- A→B→A: 단위 테스트(deferred promise)와 브라우저 QA(4화면)로 확인. 언마운트: cleanup 의 `cancel()` 로 늦은 응답 무시(경고·pageerror 없음).
+- 수동 재조회 `load()`(저장·삭제 후) 유지: 로딩 표시 → 오류 초기화 → `fetchData()` — 가장 마지막 조회가 이긴다. 요청 수는 12개 화면에서 수정 전과 동일(375 → 375).
+- 권한: 권한 훅(`useMyEffectivePerms`)은 변경하지 않았고, 데이터 조회는 RLS 가 최종 통제(요청·쿼리 동일). 스태프 계정으로 센터별 목록·관리 버튼 차등 확인(PB-1).
+- 알려진 가장자리(문서화): `centerId` 가 non-null → null 로 바뀌는 경우 진행 중이던 이전 요청은 무시되고 로딩 표시가 남을 수 있으나, 매니저 화면의 센터 선택은 항상 목록 중 하나로만 바뀌어(null 로 돌아가지 않음) 실제 경로가 없다.
+
+## 8. BLOCKED / 한계
 - 실기기 전용(변경과 무관): iOS 실제 rubber-band·가장자리 제스처, Android 시스템 back, 카드사 앱 실복귀.
-- 시험 DB 메모(시험 환경 보정): 11/28 만료 고정일 시험 상품은 12/1 현재 만료되어 격리 DB 에서만 만료일을 늘려 NICEPAY 심사 경로 시험을 진행했다(심사 경로 27/27 PASS 확인). 운영 SQL·데이터 변경 아님.
+- 시험 DB 메모: 11/28 만료 고정일 시험 상품은 12/1 현재 만료되어 격리 DB 에서만 만료일을 늘려 NICEPAY 심사 경로 시험을 진행했다(심사 경로 27/27 PASS 확인). 운영 SQL·데이터 변경 아님.

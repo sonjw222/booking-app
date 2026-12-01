@@ -1,0 +1,66 @@
+PASS rooms-1 rooms: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
+OBS rooms-1 [true,false]
+OBS rooms-2 {"stale":1,"final":[false,true]}
+FAIL rooms-2 rooms: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 1)
+OBS rooms-3 {"polluted":true,"c2":false}
+FAIL rooms-3 rooms: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=true
+OBS rooms-4 true
+PASS rooms-4 rooms: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0 데이터 true
+PASS rooms-5 rooms: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS rooms-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_centers":4,"classes":1,"rooms":8}
+PASS goods-1 goods: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
+OBS goods-1 [true,false]
+OBS goods-2 {"stale":1,"final":[false,true]}
+FAIL goods-2 goods: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 1)
+OBS goods-3 {"polluted":true,"c2":false}
+FAIL goods-3 goods: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=true
+OBS goods-4 true
+PASS goods-4 goods: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0 데이터 true
+PASS goods-5 goods: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS goods-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_centers":4,"classes":1,"products":8,"membership_product_grades":6,"membership_product_members":6}
+PASS reviews-1 reviews: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
+OBS reviews-1 [true,false]
+OBS reviews-2 {"stale":1,"final":[false,true]}
+FAIL reviews-2 reviews: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 1)
+OBS reviews-3 {"polluted":true,"c2":false}
+FAIL reviews-3 reviews: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=true
+OBS reviews-4 true
+PASS reviews-4 reviews: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0 데이터 true
+PASS reviews-5 reviews: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS reviews-req {"rpc":13,"notifications":2,"profiles":4,"accounts":2,"manager_centers":4,"classes":1,"center_reviews":8}
+PASS staff-1 staff: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
+OBS staff-1 [true,false]
+OBS staff-2 {"stale":1,"final":[false,true]}
+FAIL staff-2 staff: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 1)
+OBS staff-3 {"polluted":true,"c2":false}
+FAIL staff-3 staff: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=true
+OBS staff-4 true
+PASS staff-4 staff: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0 데이터 true
+PASS staff-5 staff: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS staff-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_centers":12,"classes":1,"center_roles":8,"permissions":8,"role_permissions":1}
+OBS AA-1 45
+PASS AA-1 UX 센터 로그 45건 — n=45
+OBS AA-2 3
+PASS AA-2 C2 센터 전환: C2 로그 3건(이전 센터 로그가 남지 않음) — n=3
+OBS AA-3 22
+FAIL AA-3 필터 연속 변경 + 이전 필터 응답 지연: 최종 결과가 마지막 필터(무료 추가 배치 23건) — n=22
+OBS AA-req {"rpc":2,"notifications":1,"profiles":2,"accounts":1,"manager_centers":2,"admin_action_logs":5}
+OBS ABA-rooms {"ux":false,"c2":true}
+FAIL ABA-rooms rooms: 빠른 A→B→A(중간 B 응답 지연) — 최종 A 데이터만 표시, 늦은 B 응답이 덮지 않음 — ux=false c2=true
+OBS ABA-goods {"ux":false,"c2":true}
+FAIL ABA-goods goods: 빠른 A→B→A(중간 B 응답 지연) — 최종 A 데이터만 표시, 늦은 B 응답이 덮지 않음 — ux=false c2=true
+OBS ABA-reviews {"ux":false,"c2":true}
+FAIL ABA-reviews reviews: 빠른 A→B→A(중간 B 응답 지연) — 최종 A 데이터만 표시, 늦은 B 응답이 덮지 않음 — ux=false c2=true
+OBS ABA-staff {"ux":false,"c2":true}
+FAIL ABA-staff staff: 빠른 A→B→A(중간 B 응답 지연) — 최종 A 데이터만 표시, 늦은 B 응답이 덮지 않음 — ux=false c2=true
+OBS OR-1 {"toast":0,"fallbackRequests":2,"rendered":true}
+PASS OR-1 컬럼 폴백: 첫 조회가 42703 이면 기존 컬럼으로 재조회해 오류 없이 표시 — {"toast":0,"fallbackRequests":2,"rendered":true}
+OBS OR-2 {"toast":0,"rendered":true}
+PASS OR-2 보조 조회(만료 주문 처리 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음 — {"toast":0,"rendered":true}
+OBS OR-3 {"toast":0,"rendered":true}
+PASS OR-3 보조 조회(상품 만료 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음 — {"toast":0,"rendered":true}
+OBS PB-1 {"ux":[false,true],"c2":[true,true]}
+PASS PB-1 스태프: 센터별 목록 조회 + 권한별 관리 버튼(UX 제한 역할=없음, C2 확장 역할=있음) — {"ux":[false,true],"c2":[true,true]}
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=20 fail=13 blocked=0
