@@ -18,6 +18,8 @@ import {
 } from "../../../lib/leads";
 import Loading from "../../components/Loading";
 import UiIcon from "../../components/UiIcon";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 const STATUS_LABEL: Record<LeadStatus, string> = {
   new: "신규", contacted: "상담중", converted: "회원전환", dropped: "이탈",
@@ -58,14 +60,24 @@ export default function LeadsPage() {
     })();
   }, []);
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchLeads(centerId)
+      .then((list) => { if (current()) setLeads(list); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try { setLeads(await fetchLeads(centerId)); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   function openAdd() { setAdding(true); setEditing(null); setName(""); setPhone(""); setChannel(""); setMemo(""); }
   function openEdit(l: Lead) { setEditing(l); setAdding(false); setName(l.name); setPhone(l.phone ?? ""); setChannel(l.channel ?? ""); setMemo(l.memo ?? ""); }

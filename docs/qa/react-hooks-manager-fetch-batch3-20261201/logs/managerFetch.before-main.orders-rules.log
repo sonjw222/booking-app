@@ -1,0 +1,30 @@
+PASS orders-1 orders: 정상 렌더링(오류 경계 없음)
+OBS orders-1 true
+OBS orders-4 true
+PASS orders-4 orders: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0
+PASS orders-5 orders: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS orders-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_centers":4,"classes":1,"orders":6,"products":4,"order_expiry_resolutions":4}
+PASS alimtalk-rules-1 alimtalk-rules: 정상 렌더링(오류 경계 없음)
+OBS alimtalk-rules-1 true
+OBS alimtalk-rules-4 true
+PASS alimtalk-rules-4 alimtalk-rules: 조회 실패 시 오류 표시, 센터 재진입(재조회) 후 정상 표시·오류 해제 — 오류표시 true → 재조회 후 오류 0
+PASS alimtalk-rules-5 alimtalk-rules: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS alimtalk-rules-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_centers":4,"classes":1,"products":6,"notification_rules":6,"alimtalk_templates":6,"membership_product_grades":3,"membership_product_members":3,"product_count_prices":3}
+OBS AA-1 45
+PASS AA-1 UX 센터 로그 45건 — n=45
+OBS AA-2 3
+PASS AA-2 C2 센터 전환: C2 로그 3건(이전 센터 로그가 남지 않음) — n=3
+OBS AA-3 22
+FAIL AA-3 필터 연속 변경 + 이전 필터 응답 지연: 최종 결과가 마지막 필터(무료 추가 배치 23건) — n=22
+OBS AA-req {"rpc":2,"notifications":1,"profiles":2,"accounts":1,"manager_centers":2,"admin_action_logs":5}
+OBS OR-1 {"toast":0,"fallbackRequests":2,"rendered":true}
+PASS OR-1 컬럼 폴백: 첫 조회가 42703 이면 기존 컬럼으로 재조회해 오류 없이 표시 — {"toast":0,"fallbackRequests":2,"rendered":true}
+OBS OR-2 {"toast":0,"rendered":true}
+PASS OR-2 보조 조회(만료 주문 처리 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음 — {"toast":0,"rendered":true}
+OBS OR-3 {"toast":0,"rendered":true}
+PASS OR-3 보조 조회(상품 만료 정보) 실패: 일반 주문 목록은 그대로, 오류 표시 없음 — {"toast":0,"rendered":true}
+OBS PB-1 {"ux":[false,true],"c2":[true,true]}
+PASS PB-1 스태프: 센터별 목록 조회 + 권한별 관리 버튼(UX 제한 역할=없음, C2 확장 역할=있음) — {"ux":[false,true],"c2":[true,true]}
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=14 fail=1 blocked=0

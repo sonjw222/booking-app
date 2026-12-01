@@ -21,6 +21,8 @@ import {
 } from "../../../lib/progressTree";
 import { canSeeManagerMenu } from "../../../lib/roles";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 export default function ProgressCategoryPage() {
   const [centers, setCenters] = useState<ManagedCenter[]>([]);
@@ -57,17 +59,24 @@ export default function ProgressCategoryPage() {
   // 이 화면의 CRUD 전체가 customer.progress 단일 키로 묶여있다(세분화된 키 없음).
   const canManageProgress = canSeeManagerMenu(activeCenter?.isOwner ?? false, myPerms, "customer.progress");
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchCategories(centerId)
+      .then((cats) => { if (current()) setTree(buildTree(cats)); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try {
-      const cats = await fetchCategories(centerId);
-      setTree(buildTree(cats));
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   async function handleAddTop() {
     if (!centerId || !newTop.trim()) { setError("대분류 이름을 입력해주세요"); return; }

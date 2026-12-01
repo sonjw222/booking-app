@@ -15,6 +15,7 @@ import DatePicker from "../../components/DatePicker";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import { fetchAdminActionLogs, type AdminActionLog, type AdminActionLogFilters } from "../../../lib/adminAssignment";
 import { RESERVATION_TYPE_LABELS, ADMIN_REASON_CODES, ADMIN_REASON_LABELS, type ReservationType, type AdminReasonCode } from "../../../lib/reservationTypes";
+import { useLatestRequest } from "../../components/useLatestRequest";
 
 const ACTION_LABELS: Record<AdminActionLog["actionType"], string> = {
   CREATE_ASSIGNMENT: "일반 직접배치",
@@ -61,10 +62,12 @@ export default function AdminAssignmentLogPage() {
     })();
   }, []);
 
-  const load = useCallback(async () => {
-    if (!centerId) return;
-    setLoading(true); setError(null);
-    try {
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchAdminActionLogs(centerId, (() => {
       const filters: AdminActionLogFilters = {};
       if (fromDate) filters.fromDate = fromDate;
       if (toDate) filters.toDate = toDate;
@@ -72,11 +75,14 @@ export default function AdminAssignmentLogPage() {
       if (actionFilter !== "all") filters.actionType = actionFilter;
       if (capacityOnly) filters.capacityOverrideOnly = true;
       if (reasonFilter !== "all") filters.reasonCode = reasonFilter;
-      setLogs(await fetchAdminActionLogs(centerId, filters));
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId, fromDate, toDate, typeFilter, actionFilter, capacityOnly, reasonFilter]);
-  useEffect(() => { load(); }, [load]);
+      return filters;
+    })())
+      .then((list) => { if (current()) setLogs(list); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, fromDate, toDate, typeFilter, actionFilter, capacityOnly, reasonFilter, latest]);
+  useResetOnChange([centerId, fromDate, toDate, typeFilter, actionFilter, capacityOnly, reasonFilter], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const kw = keyword.trim();
   const shown = kw

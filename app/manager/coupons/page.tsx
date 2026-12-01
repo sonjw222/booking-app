@@ -26,6 +26,7 @@ import { fetchProducts, won, type Product } from "../../../lib/passes";
 import { fetchMembers, type CenterMember } from "../../../lib/members";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
 import { useResetOnChange } from "../../components/useResetOnChange";
+import { useLatestRequest } from "../../components/useLatestRequest";
 import {
   fetchCoupons, createCoupon, archiveCoupon,
   issueCouponToMembers, revokeMemberCoupon, fetchIssuedMemberCoupons,
@@ -90,18 +91,24 @@ export default function CouponsPage() {
   // 키, 새 권한 체계를 만들지 않음). 생성/보관/회수도 동일 권한으로 묶는다.
   const canManageCoupons = canDo("customer.member.issue_pass");
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return Promise.all([fetchCoupons(centerId), fetchProducts(centerId)])
+      .then(([c, p]) => { if (!current()) return; setCoupons(c); setProducts(p); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try {
-      const [c, p] = await Promise.all([fetchCoupons(centerId), fetchProducts(centerId)]);
-      setCoupons(c);
-      setProducts(p);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const num = (s: string) => parseInt(s.replace(/[^0-9]/g, "") || "0", 10);
 

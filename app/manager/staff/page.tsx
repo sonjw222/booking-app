@@ -16,6 +16,8 @@ import Loading from "../../components/Loading";
 import UiIcon from "../../components/UiIcon";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 import {
   fetchPermissions, fetchRoles, createRole, deleteRole,
   fetchRolePermissions, saveRolePermissions,
@@ -71,23 +73,33 @@ export default function StaffPage() {
     })();
   }, []);
 
+  // Issue #274 Batch 3 — 센터가 바뀔 때의 "불러오는 중" 표시는 렌더 중에 바로 켜고(이전 센터 목록이 한 프레임도 보이지 않음), 조회 결과는 가장 최근 요청의 것만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return Promise.all([
+      fetchRoles(centerId), fetchStaff(centerId), fetchPermissions(),
+    ])
+      .then(([rs, st, ps]) => {
+        if (!current()) return;
+        setRoles(rs); setStaff(st); setPerms(ps);
+        // 오너가 아닌 첫 역할을 기본 선택 (오너는 모든 권한 자동 보유라 편집 불필요)
+        const editable = rs.find((r) => !r.isOwner);
+        // PERF-044: activeRoleId를 deps에 두면 첫 로드 직후 load가 재생성되어 역할/스태프/권한 3요청이 한 번 더 나갔다 → 함수형 갱신으로 의존 제거
+        if (editable) setActiveRoleId((prev) => prev ?? editable.id);
+      })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  // 수동 재조회(저장·삭제 후 호출부) — 예전 load() 와 같은 동작(로딩 표시 → 오류 초기화 → 조회).
   const load = useCallback(async () => {
     if (!centerId) return;
     setLoading(true); setError(null);
-    try {
-      const [rs, st, ps] = await Promise.all([
-        fetchRoles(centerId), fetchStaff(centerId), fetchPermissions(),
-      ]);
-      setRoles(rs); setStaff(st); setPerms(ps);
-      // 오너가 아닌 첫 역할을 기본 선택 (오너는 모든 권한 자동 보유라 편집 불필요)
-      const editable = rs.find((r) => !r.isOwner);
-      // PERF-044: activeRoleId를 deps에 두면 첫 로드 직후 load가 재생성되어 역할/스태프/권한 3요청이 한 번 더 나갔다 → 함수형 갱신으로 의존 제거
-      if (editable) setActiveRoleId((prev) => prev ?? editable.id);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [centerId, fetchData]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const activeCenter = centers.find((c) => c.id === centerId);
 
