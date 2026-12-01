@@ -59,7 +59,9 @@ baseline(`scripts/lint/baseline.json`)은 `updateBaseline.mjs` 로 재생성만(
 |---|---|
 | `npx tsc --noEmit` | 0 |
 | `npm run lint` / `lint:strict` | 새 에러 0 / 120 E·28 W |
-| Vitest `tests/unit` 전체 | 훅 단위 테스트 추가분 포함 통과(아래 최종 수치 참조) |
+| Vitest `tests/unit` 전체 | **3,359 passed**(기존 3,351 + `useLatestRequest` 훅 8건), 10 skip |
+| Integration 전체(새 스택) | **52 files / 328 passed**, 3 skipped |
+| `next build` | PASS |
 | 소스 문자열 단언 테스트 1건 갱신 | `perfManagerProductsSales` staff — 의도(조회 함수가 `activeRoleId` 에 의존하지 않아 첫 진입 3요청 중복 방지)를 새 코드(`}, [centerId, latest]);` · effect `[fetchData, latest]`)에 맞게 변경. 삭제·skip 없음 |
 | 브라우저 QA `managerFetch/batch3.mjs` | **수정 후 55 PASS · 0 FAIL · 2 BLOCKED** / **수정 전 main 36 PASS · 19 FAIL · 2 BLOCKED**(같은 DB, 클린 실행) |
 | 요청 수(REST/RPC) 수정 전 → 후 | **12개 화면 모두 동일, 합계 375 → 375**(중복 요청·무한 렌더링 증가 없음, pageerror 0) |
