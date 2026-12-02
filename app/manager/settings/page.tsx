@@ -17,6 +17,8 @@ import { toggleLimit, isValidLimit, MAX_LIMIT, type LimitKey } from "../../../li
 import { canSeeManagerMenu } from "../../../lib/roles";
 import { useUnsavedChanges, confirmDiscardChanges } from "../../../lib/useUnsavedChanges";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 const SLOT_UNITS: { value: string; label: string }[] = [
   { value: "hour", label: "정시" },
@@ -59,17 +61,18 @@ export default function SettingsPage() {
   // F20: 권한 확인이 끝나기 전에는 편집 불가로 취급한다(편집 가능했다가 잠기는 깜빡임 방지). 서버가 저장을 막는 것과 별개로 화면도 읽기 전용으로 일관되게 보인다.
   const permsLoading = !!activeCenter && !activeCenter.isOwner && myPerms === null;
 
-  const load = useCallback(async () => {
-    if (!centerId) return;
-    setLoading(true); setError(null);
-    try {
-      setS(await fetchSettings(centerId));
-      setDirty(false);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+  // Issue #274 Batch 4A — 센터가 바뀔 때의 "불러오는 중" 은 렌더 중에 켜고(이전 센터 값이 한 프레임도 보이지 않음), 조회 결과·오류·로딩 해제는 가장 최근 요청일 때만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchSettings(centerId)
+      .then((settings) => { if (!current()) return; setS(settings); setDirty(false); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   // 설정값 갱신 헬퍼
   function up<K extends keyof CenterSettings>(key: K, val: CenterSettings[K]) {
