@@ -27,6 +27,8 @@ import {
   ALIMTALK_AUTO_VARIABLE_NAMES, type AlimtalkTemplate,
 } from "../../../../lib/alimtalk";
 import { fetchCenterSubscription } from "../../../../lib/centerSubscription";
+import { useLatestRequest } from "../../../components/useLatestRequest";
+import { useResetOnChange } from "../../../components/useResetOnChange";
 
 const STATUS_LABEL: Record<string, string> = {
   active: "이용중", expired: "만료", dormant: "휴면",
@@ -71,19 +73,25 @@ export default function AlimtalkSendPage() {
 
   // 센터가 바뀔 때만 다시 불러오는 것들(필터/검색과 무관) — 템플릿 목록, 등급 목록,
   // 애드온 신청 여부.
-  const loadMeta = useCallback(async () => {
-    if (!centerId) return;
-    try { setGrades(await fetchGrades(centerId)); } catch { setGrades([]); }
-    // 템플릿 관리 화면(app/manager/alimtalk/templates)에서 만든 템플릿을 여기서 바로
-    // 불러올 방법이 없어 보낼 때마다 처음부터 다시 타이핑해야 했다(2026-09-06 UX 감사).
-    try { setTemplates(await fetchAlimtalkTemplates(centerId)); } catch { setTemplates([]); }
-    // 알림톡 애드온 미신청 센터는 어차피 서버(send-alimtalk)가 발송을 거부하므로,
-    // 여러 명 실패 토스트를 보고 나서야 알게 되는 대신 여기서 미리 안내한다.
-    try { setAddonEnabled((await fetchCenterSubscription(centerId))?.alimtalkAddon ?? false); }
-    catch { setAddonEnabled(true); }
-  }, [centerId]);
-
-  useEffect(() => { loadMeta(); }, [loadMeta]);
+  // Issue #274 Batch 4A — 센터가 바뀌면 이전 센터의 등급·템플릿·애드온 응답은 무시한다(발송 대상 등급이 이전 센터 것으로 보이면 안 됨). 순서(등급 → 템플릿 → 애드온)와 각 조회의 실패 처리(빈 목록/애드온 허용)는 예전과 같고,
+  // 센터가 이미 바뀌었으면 남은 조회는 시작하지 않는다.
+  const latestMeta = useLatestRequest();
+  const fetchMeta = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latestMeta.start();
+    return fetchGrades(centerId)
+      .then((list) => { if (current()) setGrades(list); }, () => { if (current()) setGrades([]); })
+      // 템플릿 관리 화면(app/manager/alimtalk/templates)에서 만든 템플릿을 여기서 바로
+      // 불러올 방법이 없어 보낼 때마다 처음부터 다시 타이핑해야 했다(2026-09-06 UX 감사).
+      .then(() => (current() ? fetchAlimtalkTemplates(centerId).then((list) => { if (current()) setTemplates(list); }, () => { if (current()) setTemplates([]); }) : undefined))
+      // 알림톡 애드온 미신청 센터는 어차피 서버(send-alimtalk)가 발송을 거부하므로,
+      // 여러 명 실패 토스트를 보고 나서야 알게 되는 대신 여기서 미리 안내한다.
+      .then(() => (current() ? fetchCenterSubscription(centerId).then((sub) => { if (current()) setAddonEnabled(sub?.alimtalkAddon ?? false); }, () => { if (current()) setAddonEnabled(true); }) : undefined));
+  }, [centerId, latestMeta]);
+  // 센터가 바뀌면 이전 센터의 등급·템플릿·애드온 상태를 같은 렌더에서 초기값으로 되돌린다(이전 센터 등급이 새 센터 화면에 남지 않음 — 발송 대상 등급 선택이 이전 센터 것으로 보이면 안 됨).
+  // 초기값은 첫 진입과 같다(애드온은 확인 전까지 막지 않음 — 로딩 중 깜빡임 방지 정책 유지). 센터가 없으면(null) 예전처럼 아무것도 하지 않는다.
+  useResetOnChange([centerId], () => { if (centerId) { setGrades([]); setTemplates([]); setAddonEnabled(true); } });
+  useEffect(() => { void fetchMeta(); return () => latestMeta.cancel(); }, [fetchMeta, latestMeta]);
 
   // 발송 화면도 알림톡 메뉴와 같은 권한(message.alimtalk.view). 확인 중·확인 실패는 허용이 아니다(fail-closed).
   const gateRaw = useCenterPermissionGate(centers, centerId, "message.alimtalk.view");
