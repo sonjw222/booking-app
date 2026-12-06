@@ -6,10 +6,10 @@ PASS 3 조금만(40px) 느리게 내렸다 놓으면 원위치 — {"open":true,
 PASS 4 충분히 내려 놓으면 닫힘(딤·잠금 모두 해제) — {"open":false,"tf":"","bg":"","ovY":"","bodyOv":"","htmlCls":false,"st":0,"top":null}
 PASS 5 본문 상단에서 시작해 끌어내려 닫기 — {"open":false,"tf":"","bg":"","ovY":"","bodyOv":"","htmlCls":false,"st":0,"top":null}
 PASS 6 드래그 핸들에서 시작해 끌어내려 닫기 — {"open":false,"tf":"","bg":"","ovY":"","bodyOv":"","htmlCls":false,"st":0,"top":null}
-PASS 7 본문을 중간까지 스크롤한 뒤 아래로 끌면 스크롤이 먼저(시트는 그대로·스크롤 위치 감소) — scrollTop 505→308 tf=''
+PASS 7 본문을 중간까지 스크롤한 뒤 아래로 끌면 스크롤이 먼저(시트는 그대로·스크롤 위치 감소) — scrollTop 513→317 tf=''
 PASS 8 시트 스크롤 최하단에서 추가로 위로 밀면 preventDefault(문서 바운스 전파 차단), 시트는 그대로 — 8/8 tf=''
 PASS 12 딤 영역에서 시작한 터치는 touchmove 가 모두 preventDefault 되고 시트·배경이 움직이지 않음 — 8/8 {"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}
-PASS 9 빠른 연속 드래그(snap-back 도중 다시 잡음)에서도 끝나면 일관된 상태(원위치 또는 닫힘) — mid=translateY(46.441px) → {"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}
+PASS 9 빠른 연속 드래그(snap-back 도중 다시 잡음)에서도 끝나면 일관된 상태(원위치 또는 닫힘) — mid=translateY(47.3712px) → {"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}
 PASS 11 드래그 도중 touchcancel 이후 시트가 중간 위치에 남지 않음(원위치) — during=translateY(84px) after={"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}
 PASS A 드래그 중 터치 대상 요소가 제거돼도(리렌더) 시트가 중간에 멈추지 않음 — window 리스너로 touchend 수신 — {"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}
 PASS B touchend 가 끝내 오지 않아도(손가락 소실) 일정 시간 뒤 시트가 원위치로 복구 — during=translateY(84px) after={"open":true,"tf":"","bg":"","ovY":"","bodyOv":"hidden","htmlCls":true,"st":0,"top":16}

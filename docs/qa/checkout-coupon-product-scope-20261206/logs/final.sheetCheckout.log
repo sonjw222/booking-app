@@ -18,18 +18,18 @@ PASS B-1024-overflow 시트 1024px 가로 넘침 없음
 PASS B-1024-noselect 시트 1024px 횟수 드롭다운 없음
 PASS B-1024-from 시트 1024px 선택형 2종 'N원부터' + 안내문 — from=2 hint=2
 PASS B-1024-btn 시트 1024px 버튼 높이≥44·같은 위치(행마다 동일 left) — [{"t":"담기","h":44,"l":232},{"t":"구매","h":44,"l":452},{"t":"담기","h":44,"l":232},{"t":"구매","h":44,"l":452}]
-PASS B2-nav 시트 '구매' → 결제 화면(센터·상품 전달, 횟수는 결제 화면에서 선택) — ?center=da6486a3-dc6f-4c49-91a2-a2099cb9a3ee&product=c9ca78c4-25d7-417a-bfa9-78237d77c1ee&
+PASS B2-nav 시트 '구매' → 결제 화면(센터·상품 전달, 횟수는 결제 화면에서 선택) — ?center=4f81a66a-e1a6-4e43-9b93-667def7193f5&product=9c8ef6fd-d0cd-434c-9f87-3b9c01b8295f&
 PASS B2-tiers 결제 화면 횟수 옵션 = 가격표(1/4/8)만 — 1회 · 10,000원,4회 · 36,000원,8회 · 64,000원
 PASS B2-tier-price 4회 선택 → 실제 가격표 36,000원(1회×4=40,000 아님), 버튼·합계 재계산 — 주문 접수하기 · 36,000원
 PASS B2-tier8 8회 선택 → 64,000원(80,000 아님)
-PASS B2-url 선택 횟수가 주소(count=8)에 반영 — 결제창 복귀용 — 78c4-25d7-417a-bfa9-78237d77c1ee&count=8
+PASS B2-url 선택 횟수가 주소(count=8)에 반영 — 결제창 복귀용 — f6fd-d0cd-434c-9f87-3b9c01b8295f&count=8
 PASS B2-badcount-3 주소 count=3(가격표에 없음) → 최소 횟수(1)로 시작 — 1
 PASS B2-badcount-99 주소 count=99(가격표에 없음) → 최소 횟수(1)로 시작 — 1
 PASS B2-badcount-abc 주소 count=abc(가격표에 없음) → 최소 횟수(1)로 시작 — 1
 PASS B2-restore 주소 count=8 → 결제 화면이 8회로 복원
 PASS B3-nosize 사이즈 미선택으로 주문 접수 → 막힘('사이즈를 선택해주세요'), 주문 생성 없음 — 사이즈를 선택해주세요
 ×
-PASS B3-url 사이즈·횟수 선택이 주소에 반영(size=L, count=8) — 3a-34adbfe64ed1&count=8&size=L
+PASS B3-url 사이즈·횟수 선택이 주소에 반영(size=L, count=8) — c4-cf4d6dec5a99&count=8&size=L
 PASS B3-restore 새로 열면 사이즈 L·횟수 8회 복원(복귀 시나리오) — L
 PASS B3-badsize 주소 size=XXL(상품에 없는 사이즈) → 선택되지 않음
 PASS B3-badsize-block 잘못된 사이즈 주소로도 주문 불가

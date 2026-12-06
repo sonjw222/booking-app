@@ -39,7 +39,7 @@ PASS alimtalk-send-4 alimtalk-send: 메타 조회 실패는 오류 표시 없이
 OBS alimtalk-send-5 true
 PASS alimtalk-send-5 alimtalk-send: 데이터 없는 센터 전환 후 정상 렌더링(오류 경계 없음)
 PASS alimtalk-send-6 alimtalk-send: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
-OBS alimtalk-send-req {"rpc":12,"notifications":3,"profiles":6,"accounts":3,"manager_centers":6,"memberships":5,"classes":1,"member_grades":12,"alimtalk_templates":9,"center_subscriptions":9,"center_members":9}
+OBS alimtalk-send-req {"rpc":12,"notifications":3,"profiles":6,"accounts":3,"manager_centers":6,"classes":1,"memberships":5,"member_grades":12,"alimtalk_templates":9,"center_subscriptions":9,"center_members":9}
 OBS MP-1 [true,true]
 PASS MP-1 최초 진입: 센터 칩(UX·C2) 표시
 OBS MP-R [true,true]

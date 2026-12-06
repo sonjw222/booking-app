@@ -128,7 +128,8 @@ function CheckoutContent() {
   // Issue #283 Part B — 조회한 쿠폰 목록은 "어느 센터·상품 기준으로 조회했는지"(key)와 함께 저장하고, 현재 센터·상품의 key 와 같을 때만 화면에 쓴다(아래 applicableCoupons).
   //  상품이 바뀌면(같은 page 컴포넌트에서 product 쿼리만 바뀌는 경우 포함) 이전 상품 쿠폰이 새 응답이 올 때까지 한 프레임도 보이지 않는다.
   const [couponResult, setCouponResult] = useState<{ key: string; list: MemberCoupon[] } | null>(null);
-  const [selectedMemberCouponId, setSelectedMemberCouponId] = useState<string | null>(null);
+  // 사용자가 고른 쿠폰 id(원본 상태). 화면 표시·할인 계산·주문 payload(createOrder 의 memberCouponId)에는 "현재 목록에 실제로 있는 선택"인 selectedMemberCouponId(아래 파생값)만 쓴다.
+  const [pickedMemberCouponId, setSelectedMemberCouponId] = useState<string | null>(null);
   const [autoBook, setAutoBook] = useState(true);
   // 2026-10-01(Batch C, C-9) — 구매 시 요일/시간 선택형 수강권. product.weekdaySelectable일
   // 때만 의미 있고, 선택 후보(scheduleOptions)는 이 상품의 기존 예약조건에서 계산된다
@@ -487,7 +488,10 @@ function CheckoutContent() {
 
   function won(n: number) { return n.toLocaleString("ko-KR") + "원"; }
 
-  const selectedMemberCoupon = applicableCoupons.find((c) => c.id === selectedMemberCouponId) ?? null;
+  const selectedMemberCoupon = applicableCoupons.find((c) => c.id === pickedMemberCouponId) ?? null;
+  // Issue #283 Part B — 주문 payload·선택 표시에 쓰는 쿠폰 id 는 항상 "현재 센터·상품 목록에 있는 선택"이다. 상품이 바뀐 직후 새 목록이 오기 전(이전 상품 전용 쿠폰 id 가 아직 원본 상태에 남아 있는 구간)에는 null 이라
+  //  이전 상품 쿠폰 id 가 새 상품의 주문에 실리지 않고, 화면의 할인 금액(memberCouponDiscount)·선택 표시와 항상 같은 쿠폰을 가리킨다.
+  const selectedMemberCouponId = selectedMemberCoupon?.id ?? null;
   const memberCouponDiscount = product && selectedMemberCoupon ? previewDiscount(baseAmount, selectedMemberCoupon) : 0;
   // 포인트는 (상품가 - 센터 쿠폰 할인) 범위 안에서만, 보유량 한도로 사용
   const afterCoupon = product ? Math.max(0, baseAmount - memberCouponDiscount) : 0;

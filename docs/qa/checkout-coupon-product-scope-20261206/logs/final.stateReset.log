@@ -41,6 +41,6 @@ PASS AA1 admin-assignments 정상 렌더
 OBS S1 [{"has결과":true,"len":2},{"has결과":true,"len":7},{"has결과":true,"len":2}]
 PASS S1 검색어 1자 → 2자(결과) → 비움: 상태 초기화·오류 없음 — len 96/360/96
 PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
-OBS REQ {"rpc":50,"notifications":16,"home_banners":5,"service_categories":6,"profiles":35,"accounts":32,"manager_centers":31,"centers":6,"memberships":8,"classes":23,"class_reservation_counts":10,"account_center_permissions":5,"role_permissions":1,"center_holidays":2,"rooms":2,"products":7,"center_settings":2,"membership_product_grades":6,"membership_product_members":6,"membership_schedule_rules":5,"center_subscriptions":2,"center_members":4,"member_grades":6,"coupons":1,"member_coupons":1,"product_count_prices":5,"admin_action_logs":1,"center_reviews":1}
+OBS REQ {"rpc":50,"notifications":16,"home_banners":5,"service_categories":6,"profiles":35,"accounts":32,"manager_centers":31,"memberships":8,"classes":23,"centers":6,"class_reservation_counts":10,"account_center_permissions":5,"role_permissions":1,"center_holidays":2,"rooms":2,"products":7,"center_settings":2,"membership_product_grades":6,"membership_product_members":6,"membership_schedule_rules":5,"center_subscriptions":2,"center_members":4,"member_grades":6,"coupons":1,"member_coupons":1,"product_count_prices":5,"admin_action_logs":1,"center_reviews":1}
 PASS X-external 외부 호스트 요청은 모두 차단 — 없음
 SUMMARY pass=23 fail=0 blocked=0

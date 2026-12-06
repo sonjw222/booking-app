@@ -59,7 +59,35 @@
 - batch2b 주: 이번 QA 를 위해 격리 DB 에 "[QA] 쿠폰-공통"(전체 상품 적용)을 추가 지급했더니 batch2b 의 A1·A2·A4 가 "전용 쿠폰 1개만 표시"를 가정해 공통 쿠폰 때문에 실패(수정 코드의 회귀가 아니라 **추가한 시험 데이터 때문**, 시퀀스는 더 깨끗해짐). 공통 쿠폰 지급 행을 격리 DB 에서 삭제하고 재실행 → 19/19. 기존 테스트 수정·삭제·skip 없음.
 - Q13 주: "[심사 전용]" 소속이 첫 센터로 선택되면 Q13 모의가 무효(Batch 4A 보고서 §8) — 정지 후 재실행 16/16.
 
+## 8. 병합 전 추가 QA — 응답 도착 전 결제 시도 (payload 의 쿠폰 id) — 추가 수정 포함 (2026-12-06)
+요청: "A 전용 쿠폰 선택 → B 로 변경 → B 쿠폰 응답 2초 지연 → 응답 전 결제 → 요청 payload 검사". 결제 경로는 `handlePay → createOrder → supabase.from("orders").insert(...)` — **주문 insert(POST /rest/v1/orders)를 가로채 본문만 캡처하고 오류로 응답**(실제 주문·결제 0건, DB `orders` 행 수 불변 확인). 스크립트 `tests/qa/managerFetch/checkoutPayload.mjs`(지연 요청이 실제로 나가 응답 대기 중임을 확인한 뒤 결제).
+
+### 발견 — PR 원안(`e7eb4e64`)에도 결함이 남아 있었다
+- 원안은 쿠폰 **표시**는 `couponResult` key 로 파생했지만 주문 payload 의 `memberCouponId` 는 원본 선택 상태(`selectedMemberCouponId`)를 그대로 썼다. 상품 전환 직후~새 목록 도착 전 구간에는 이전 상품 전용 쿠폰 id 가 원본 상태에 남아 있어 **A 전용 쿠폰 id 가 B 상품 주문 payload 에 실렸다**(화면에는 목록·할인 행이 없는데 payload 에만 쿠폰 id: `member_coupon_id=A, discount_amount=0, amount=정가`). 공통 쿠폰도 같은 구간에 `member_coupon_id=공통, discount_amount=0, amount=정가`(화면·payload 불일치).
+- 수정 전 main(`20b71eb1`)은 더 나빴다: 이전 목록이 유지돼 **A 쿠폰 id 와 A 할인 1,000원이 B 주문(amount 63,000 ≠ 정가 64,000)에 그대로** 실렸다(서버가 재검증하므로 결제 안전은 지켜지지만 요청 자체가 잘못).
+- (검증 방법 주의) 처음 스크립트는 `innerText()` 의 30초 자동 대기 때문에 응답 도착 뒤에 결제가 눌려 원안이 통과로 보였다 — 타이밍 우연에 기대지 않도록 "지연 요청 진행 중 확인 + `count()` 기반 조회"로 고쳐 재측정.
+
+### 추가 수정 (`app/checkout/page.tsx` 6줄)
+원본 선택 상태를 `pickedMemberCouponId`(setter 이름 `setSelectedMemberCouponId` 는 유지)로 바꾸고, 화면 표시·할인 계산·**주문 payload** 가 읽는 `selectedMemberCouponId` 는 `selectedMemberCoupon?.id ?? null`(현재 센터·상품 목록에 실제로 있는 선택)로 **파생**했다. payload 를 만드는 코드(`createOrder({... memberCouponId: selectedMemberCouponId ...})`)와 서버 로직은 그대로이고, 입력 상태만 항상 화면과 일치하게 된다.
+
+### 결과 (동일 DB·동일 시나리오, `checkoutPayload.mjs`)
+| 시나리오 | 수정 전 main | PR 원안 `e7eb4e64` | 수정 후 |
+|---|---|---|---|
+| P1 A 전용 선택 → B(응답 2초 지연) → 응답 전 결제 | **FAIL** A id + 할인 1000 + 금액 63,000 | **FAIL** A id(할인 0, 정가) | **PASS** 쿠폰 null · 할인 0 · 금액 = B 정가 64,000 |
+| P2 공통 쿠폰 선택 → B(지연) → 응답 전 결제 | PASS(유효한 공통 쿠폰·할인 유지) | **FAIL** 공통 id + 할인 0 + 정가(불일치) | **PASS** 쿠폰 null · 할인 0 · 정가(화면과 일치) |
+| P3 공통 선택 → B → 응답 도착 후 결제 | PASS | PASS | **PASS** 공통 id · 할인 500 · 63,500(선택 유지, 화면과 일치) |
+| P4 A 전용 선택 → B → 응답 도착 후 결제 | **FAIL** A id 가 payload 에 남음 | PASS | **PASS** 쿠폰 null("쿠폰 사용 안 함"), 할인 0 |
+| P5 상품 전환 없이 A 전용 선택 후 결제(정상 경로) | PASS | PASS | **PASS** A id · 할인 1,000 · 35,000 |
+| 주문 생성 0건 / pageerror 0 / 외부 호스트 차단 | PASS | PASS | PASS |
+→ **수정 후 8/8**(수정 전 main 6/2, 원안 6/2). 응답 도착 전 구간의 공통 쿠폰은 목록이 올 때까지 "쿠폰 없음 + 정가"로 일관되게 처리하고(화면과 payload 일치), 응답이 오면 유효한 공통 쿠폰 선택이 복원된다(P3).
+
+### 추가 회귀 (수정 반영 빌드)
+checkoutPayload 8/8 · checkoutCoupon 17/17 · Part A memberSearch 21/21 · sheetCheckout **41/41** · reviewPath(NICEPAY) **27/27** · Batch 4A 27 · 센터 없는 계정 5 · Batch 3 64 · 센터 권한 전환 16/16(심사 전용 소속 정지 후) · 태블릿 nav·상태 초기화 23 · batch2b 19/19(공통 쿠폰 지급 행 삭제 후 — 기존 테스트 가정 때문) · classPasses 6 · backPolicy 6 · returnFlow 8 · backLoop 14 · sheetDrag 15 · sheetStress 26. ESLint 116 E/27 W · `set-state-in-effect` 41 · tsc 0 · Vitest 3,359 · `next build` PASS.
+
+### Integration 주(시각 의존, PR 무관)
+KST 자정 직전(23:40~23:58)에 로컬 격리 스택의 Integration 이 실패했다(PR: `manager-set-attendance-membership-integrity` 10건 / 같은 시각 수정 전 main 단독 실행: 6개 파일 20건 — RLS 로 테스트 수강권 생성 실패 등). 통합 테스트는 `app/checkout` 을 import 하지 않고, **main 도 같은 시각에 똑같이 실패**했으며 같은 PR 코드가 오후에는 328/328 통과, 자정 이후 재실행 결과는 PR 본문에 기록(시각 의존 시험 픽스처 — TODO P3 로 등록).
+
 ## 7. BLOCKED / 한계
 - 실기기 전용(iOS/Android 제스처·카드사 앱 실복귀) — 이번 변경과 무관.
 - 같은 상품에서 횟수(금액)만 바뀔 때의 짧은 목록 유지(예전과 동일)는 의도적으로 유지 — 쿠폰 자격은 서버가 재검증.
-- 상품 전환 직후(수십 ms) 결제 버튼을 누르면 선택 id 가 새 목록 도착 전까지 남아 있는 구간이 있으나, 결제 payload 코드는 변경하지 않았고 금액·쿠폰 자격은 서버가 재검증(페이지 내 상품 전환은 뒤로/앞으로 이동으로만 발생).
+- 상품 전환 직후 새 목록 도착 전 구간에 결제 버튼을 누를 때의 payload 는 §8 에서 검증·수정(쿠폰 id 를 현재 목록 기준 파생값으로 사용).

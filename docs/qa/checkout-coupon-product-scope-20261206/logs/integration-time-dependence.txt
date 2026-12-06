@@ -1,0 +1,29 @@
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-A~B: 취소 시 차감 복구 정확성 > ATT-SEC-A: confirmed → cancelled는 실제로 차감했던 membership만 정확히 +1 복구한다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-A~B: 취소 시 차감 복구 정확성 > ATT-SEC-B: waitlisted → cancelled는 remaining_count를 전혀 바꾸지 않는다(SEC-115 핵심 회귀)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-C: waitlisted → attended는 거부된다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-D: waitlisted → no_show는 거부된다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-E: waitlisted → confirmed 직접 RPC 호출은 거부된다(무차감 확정 우회 차단)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-F: confirmed → attended는 remaining_count를 추가로 바꾸지 않는다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-G: attended → confirmed(되돌리기)는 remaining_count를 추가로 바꾸지 않는다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-H: no_show 처리 후에도 원래 차감 상태가 그대로 보존된다(복구되지 않음)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-I~J: 권한 경계(매니저 소속 센터 확인) > ATT-SEC-I: 다른 센터 매니저는 이 예약의 출결을 바꿀 수 없다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-I~J: 권한 경계(매니저 소속 센터 확인) > ATT-SEC-J: 정상 소속 센터 매니저는 출결을 바꿀 수 있다
+ Test Files  1 failed | 51 passed (52)
+      Tests  10 failed | 318 passed | 3 skipped (331)
+--- PR 동일 시각 실행:
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-A~B: 취소 시 차감 복구 정확성 > ATT-SEC-A: confirmed → cancelled는 실제로 차감했던 membership만 정확히 +1 복구한다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-A~B: 취소 시 차감 복구 정확성 > ATT-SEC-B: waitlisted → cancelled는 remaining_count를 전혀 바꾸지 않는다(SEC-115 핵심 회귀)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-C: waitlisted → attended는 거부된다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-D: waitlisted → no_show는 거부된다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-C~E: 대기(waitlisted) 상태 전환 차단 > ATT-SEC-E: waitlisted → confirmed 직접 RPC 호출은 거부된다(무차감 확정 우회 차단)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-F: confirmed → attended는 remaining_count를 추가로 바꾸지 않는다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-G: attended → confirmed(되돌리기)는 remaining_count를 추가로 바꾸지 않는다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-F~H: 확정 이후 전환에서 차감 상태 보존 > ATT-SEC-H: no_show 처리 후에도 원래 차감 상태가 그대로 보존된다(복구되지 않음)
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-I~J: 권한 경계(매니저 소속 센터 확인) > ATT-SEC-I: 다른 센터 매니저는 이 예약의 출결을 바꿀 수 없다
+ FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts > SEC-115 ATT-SEC-I~J: 권한 경계(매니저 소속 센터 확인) > ATT-SEC-J: 정상 소속 센터 매니저는 출결을 바꿀 수 있다
+ FAIL  tests/integration/reservation-cancel-grace-period.test.ts > RES-001: 예약 후 10분 이내 무료 취소 예외 > 10분을 초과하고 일반 취소마감도 지났으면 취소가 차단된다
+ Test Files  2 failed | 50 passed (52)
+      Tests  11 failed | 317 passed | 3 skipped (331)
+--- 오후 PR 실행(이전 커밋, 앱 코드 동일 범위):
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)

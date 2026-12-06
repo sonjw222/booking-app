@@ -1,7 +1,7 @@
 PASS rooms-1 rooms: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS rooms-1 [true,false]
 OBS rooms-2 {"stale":0,"final":[false,true]}
-PASS rooms-2 rooms: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 297개 중 stale 0)
+PASS rooms-2 rooms: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
 OBS rooms-3 {"polluted":false,"c2":true}
 PASS rooms-3 rooms: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS rooms-4 true
@@ -11,7 +11,7 @@ OBS rooms-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_cent
 PASS leads-1 leads: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS leads-1 [true,false]
 OBS leads-2 {"stale":0,"final":[false,true]}
-PASS leads-2 leads: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 0)
+PASS leads-2 leads: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
 OBS leads-3 {"polluted":false,"c2":true}
 PASS leads-3 leads: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS leads-4 true
@@ -21,7 +21,7 @@ OBS leads-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_cent
 PASS goods-1 goods: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS goods-1 [true,false]
 OBS goods-2 {"stale":0,"final":[false,true]}
-PASS goods-2 goods: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
+PASS goods-2 goods: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 0)
 OBS goods-3 {"polluted":false,"c2":true}
 PASS goods-3 goods: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS goods-4 true
@@ -41,7 +41,7 @@ OBS holidays-req {"rpc":5,"notifications":2,"profiles":4,"accounts":2,"manager_c
 PASS reviews-1 reviews: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS reviews-1 [true,false]
 OBS reviews-2 {"stale":0,"final":[false,true]}
-PASS reviews-2 reviews: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 296개 중 stale 0)
+PASS reviews-2 reviews: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
 OBS reviews-3 {"polluted":false,"c2":true}
 PASS reviews-3 reviews: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS reviews-4 true
@@ -51,7 +51,7 @@ OBS reviews-req {"rpc":13,"notifications":2,"profiles":4,"accounts":2,"manager_c
 PASS coupons-1 coupons: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS coupons-1 [true,false]
 OBS coupons-2 {"stale":0,"final":[false,true]}
-PASS coupons-2 coupons: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
+PASS coupons-2 coupons: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 0)
 OBS coupons-3 {"polluted":false,"c2":true}
 PASS coupons-3 coupons: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS coupons-4 true
@@ -71,7 +71,7 @@ OBS alimtalk-templates-req {"rpc":5,"notifications":2,"profiles":4,"accounts":3,
 PASS progress-1 progress: UX 센터 목록 표시(UX 데이터만) — ux=true c2=false
 OBS progress-1 [true,false]
 OBS progress-2 {"stale":0,"final":[false,true]}
-PASS progress-2 progress: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 298개 중 stale 0)
+PASS progress-2 progress: 센터 전환 후 이전 센터(UX) 데이터가 C2 화면에 보이지 않음(프레임 299개 중 stale 0)
 OBS progress-3 {"polluted":false,"c2":true}
 PASS progress-3 progress: 이전 요청 지연 → 센터 전환 → 새 요청 먼저 완료 → 이전 요청 나중 도착: 화면이 이전 센터 데이터로 오염되지 않음 — ux 데이터 보임=false
 OBS progress-4 true
