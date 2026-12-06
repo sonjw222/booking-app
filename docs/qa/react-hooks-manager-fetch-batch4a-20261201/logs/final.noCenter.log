@@ -1,0 +1,10 @@
+OBS NC-1 {"errScreen":true,"emptyScreen":false,"retryBtn":1,"toasts":0,"loading":false}
+PASS NC-1 센터 없는 계정: 안내 화면(오류 안내+다시 시도 또는 빈 상태) 표시, 무한 로딩·오류 토스트 없음 — err=true empty=false retry=1 toasts=0
+OBS NC-2 {"before":{"manager_centers":1,"other":6},"after":{"manager_centers":1,"other":6}}
+PASS NC-2 6초 유휴: 요청 반복 없음(추가 REST 요청 0) — 센터목록 요청 총 1회, 기타 6회
+OBS NC-reqs {"manager_centers":1,"other":6}
+PASS NC-3 새로고침 후에도 같은 안내 화면 유지(크래시·오류 경계 없음)
+OBS NC-4 {"ux":true,"c2":true,"still":false,"reqs":{"manager_centers":2}}
+PASS NC-4 센터 소속이 생긴 뒤 '다시 시도'(새로고침 없이): 센터 칩 표시·정상 진입, 오류 해제
+PASS NC-err pageerror·무한 렌더링 경고 0건
+SUMMARY pass=5 fail=0

@@ -78,3 +78,19 @@ baseline(`scripts/lint/baseline.json`)은 `updateBaseline.mjs` 로 재생성만(
 - settings/center-info "저장 후 수동 재조회": 두 화면은 저장 후 `load()` 를 다시 호출하지 않고(원래 수동 재조회 없음) 이번 변경도 그 동작을 바꾸지 않았다. 저장 버튼은 실제 데이터 변경이라 시험에서 누르지 않음.
 - 실기기 전용(변경과 무관): iOS rubber-band·가장자리 제스처, Android back, 카드사 앱 실복귀.
 - 시험 DB 메모: 11/28 만료 고정일 시험 상품은 12/2 현재 만료되어 격리 DB 에서만 만료일을 늘려 NICEPAY 심사 경로 시험을 진행했다(심사 경로 27/27 PASS). 쿠폰 RPC(`add_my_member_coupons_rpc_20261022.sql`, 이미 운영에 적용된 기존 SQL)는 격리 DB 에만 적용. 운영 SQL·데이터 변경 아님.
+
+## 8. 병합 전 추가 QA (2026-12-06) — 센터 없는 계정 · Q13 원인 규명
+격리 스택을 새로 올려(같은 DB 상태) 수정 전 main(`a054edd1`) 빌드와 PR 빌드(`efa74166`)에 같은 시나리오를 돌렸다. 앱 코드 변경 없음, 시험 스크립트(`tests/qa/managerFetch/noCenter.mjs`)와 로그만 추가.
+
+### A. 센터 없는 계정 (`noCenter.mjs`, 5/5 PASS — 수정 전 main 과 OBS 동일)
+스태프 계정의 manager_centers 소속을 격리 DB 에서만 일시 suspended 로 만들고 확인한 뒤 active 로 복구.
+- 이 앱은 active 소속 0건이면 `lib/manager.ts`(ACL-005)가 "매니저 권한이 없는 계정이에요" 오류로 막아 **오류 안내 화면 + "다시 시도"** 가 나온다(빈 상태 "관리할 센터가 없어요" 는 소속은 있으나 센터 행을 읽지 못할 때만). 둘 다 정상으로 판정.
+- 무한 로딩 없음 · 오류 토스트 0 · 6초 유휴 동안 추가 요청 0(센터 목록 1회, 기타 6회 — 수정 전과 동일) · 새로고침 후 동일 화면 · 소속 복구 후 **새로고침 없이 "다시 시도"** 로 센터 칩 표시·정상 진입(요청 2회 — 수정 전과 동일) · pageerror 0.
+
+### B. Q13(권한 조회 500 토스트) — 신규 회귀 아님, 시험 DB 순서 문제
+- 수정 전 main 도 PR 과 **똑같이** 실패(toast="")했고, 원인은 앱이 아니라 시험 데이터였다: 스태프 B 에게 `setupRealCenter` 가 만든 "[심사 전용] …" 센터 소속(role_id 없음)이 있어, PostgREST 순서상 이 센터가 첫 센터로 선택되면 `role_permissions` 조회 자체가 일어나지 않아 모의 500 이 가로채는 요청이 없었다(요청 목록으로 확인: `account_center_permissions` 만 호출).
+- 그 소속을 격리 DB 에서 suspended 로 두고 재실행 → **수정 전 main 16/16, PR 16/16**, Q13 둘 다 PASS(토스트 "권한을 불러오지 못했어요: boom-perm-error"). 이후 전체 스위트 재실행에서도 managerPerms 16/16.
+- 결론: 기존 시험 데이터 순서 의존(PR 무관). 로그: `managerPerms.before-main*.log`, `managerPerms.after*.log`(`.fixture-order-fail` 은 소속이 있던 첫 실행 — 양쪽 동일 실패).
+
+### C. 최종 회귀 (PR 빌드, 새 스택)
+batch4a 27/0/0 · noCenter 5/0/0 · Batch 3 목록형 64/0/0 · managerPerms 16/0/0 · 태블릿 nav/상태 초기화 23/0/0 · batch2b 19/0/0 · sheetCheckout 41 · classPasses 6 · backPolicy 6(+1 BLOCKED) · returnFlow 8 · reviewPath(NICEPAY) 27 · backLoop 14(+2 BLOCKED) · sheetDrag 15(+1 BLOCKED) · sheetStress 26(+1 BLOCKED). BLOCKED 는 실기기 전용 항목(이전과 동일).
