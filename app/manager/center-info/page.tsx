@@ -35,6 +35,8 @@ import { ZoomableImage } from "../../components/ImageViewer";
 import UiIcon from "../../components/UiIcon";
 import { isAppSettingsSupported, openAppSettings } from "../../../lib/nativeAppSettings";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 // 구버전 평문 블록을 HTML로 변환 (줄바꿈 유지 + 태그 이스케이프)
 function escapeToHtml(text: string): string {
@@ -117,32 +119,37 @@ export default function CenterInfoPage() {
     })();
   }, []);
 
-  const load = useCallback(async () => {
-    if (!centerId) return;
-    setLoading(true); setError(null);
-    try {
-      const c = await fetchCenterDetail(centerId);
-      // 승인 전 센터는 fetchCenterDetail이 null → manager 목록의 이름만이라도
-      setIntro(c?.intro ?? "");
-      setPayMethods(c?.payMethods ?? []);
-      setReviewPoint(String(c?.reviewPoint ?? 1000));
-      // 블록이 없고 옛 소개글만 있으면 텍스트 블록 하나로 변환
-      const blocks = c?.introBlocks ?? [];
-      if (blocks.length === 0 && c?.intro) setIntroBlocks([{ type: "text", value: c.intro }]);
-      else setIntroBlocks(blocks);
-      setAddress(c?.address ?? "");
-      setPhone(c?.phone ?? "");
-      setPhotoUrl(c?.photoUrl ?? null);
-      setCategories(c?.categories ?? []);
-      try { setCatOptions(await fetchCategories()); } catch { /* 무시 */ }
-      setSns(c?.sns ?? "");
-      setLat(c?.latitude ?? null);
-      setLng(c?.longitude ?? null);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { load(); }, [load]);
+  // Issue #274 Batch 4A — 센터가 바뀔 때의 "불러오는 중" 은 렌더 중에 켜고(이전 센터 값이 한 프레임도 보이지 않음), 조회 결과·오류·로딩 해제는 가장 최근 요청일 때만 반영한다(늦은 이전 센터 응답 무시).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    if (!centerId) return Promise.resolve();
+    const current = latest.start();
+    return fetchCenterDetail(centerId)
+      .then(async (c) => {
+        if (!current()) return;
+        // 승인 전 센터는 fetchCenterDetail이 null → manager 목록의 이름만이라도
+        setIntro(c?.intro ?? "");
+        setPayMethods(c?.payMethods ?? []);
+        setReviewPoint(String(c?.reviewPoint ?? 1000));
+        // 블록이 없고 옛 소개글만 있으면 텍스트 블록 하나로 변환
+        const blocks = c?.introBlocks ?? [];
+        if (blocks.length === 0 && c?.intro) setIntroBlocks([{ type: "text", value: c.intro }]);
+        else setIntroBlocks(blocks);
+        setAddress(c?.address ?? "");
+        setPhone(c?.phone ?? "");
+        setPhotoUrl(c?.photoUrl ?? null);
+        setCategories(c?.categories ?? []);
+        try { const options = await fetchCategories(); if (current()) setCatOptions(options); } catch { /* 무시 */ }
+        if (!current()) return;
+        setSns(c?.sns ?? "");
+        setLat(c?.latitude ?? null);
+        setLng(c?.longitude ?? null);
+      })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
+  useResetOnChange([centerId], () => { if (centerId) { setLoading(true); setError(null); } });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const activeCenter = centers.find((c) => c.id === centerId);
 

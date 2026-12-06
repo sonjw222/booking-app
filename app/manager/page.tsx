@@ -25,6 +25,7 @@ import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import { useMyEffectivePerms } from "../components/useMyEffectivePerms";
 import { useResetOnChange } from "../components/useResetOnChange";
+import { useLatestRequest } from "../components/useLatestRequest";
 
 type DashPeriod = "today" | "7d" | "30d";
 
@@ -120,23 +121,23 @@ export default function ManagerDashboard() {
     }
   }
 
+  // Issue #274 Batch 4A — 최초 진입은 초기 상태(loading=true, error=null)에서 바로 조회하고(effect 안의 동기 setState 없음), "다시 시도" 버튼은 예전처럼 로딩 표시 → 오류 초기화 → 조회.
+  // 언마운트·재시도로 요청이 겹치면 가장 최근 요청의 결과만 반영한다.
+  const latestCenters = useLatestRequest();
+  const fetchCenters = useCallback(() => {
+    const current = latestCenters.start();
+    return fetchMyCenters()
+      .then((list) => { if (!current()) return; setCenters(list); if (list.length > 0) setActiveCenterId(list[0].id); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latestCenters]);
   const loadCenters = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const list = await fetchMyCenters();
-      setCenters(list);
-      if (list.length > 0) setActiveCenterId(list[0].id);
-    } catch (e) {
-      setError(errMsg(e));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    await fetchCenters();
+  }, [fetchCenters]);
 
-  useEffect(() => {
-    loadCenters();
-  }, [loadCenters]);
+  useEffect(() => { void fetchCenters(); return () => latestCenters.cancel(); }, [fetchCenters, latestCenters]);
 
   // 센터가 바뀌면 이전 센터의 오늘 수업을 비우고 "불러오는 중" 으로 — 렌더 중 초기화(이전 센터 수업이 한 프레임도 커밋되지 않음). 센터가 없으면 예전처럼 아무것도 하지 않는다.
   useResetOnChange([activeCenterId], () => { if (activeCenterId) { setTodayClasses([]); setTodayLoading(true); } });

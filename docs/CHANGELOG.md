@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-02 — 매니저 비목록형 마운트 fetch 4건 정리 (Issue #274 Batch 4A, `refactor/react-hooks-manager-fetch-batch4a-20261201`, 운영 미반영)
+- `react-hooks/set-state-in-effect` **45 → 41**(4건 해결), ESLint 에러 120 → **116**, 경고 28 유지, 새 경고·이동 0. 대상: `manager/settings`·`manager/center-info`(센터별 값 조회 폼), `manager/alimtalk/send`(등급·템플릿·애드온 메타 조회), `manager/page`(센터 목록 최초 조회).
+- Batch 3 훅 재사용(`useLatestRequest`·`useResetOnChange`). settings·center-info·manager/page 는 조회 함수를 Promise 체인으로 두고 최신 요청일 때만 상태 반영, 센터 전환 로딩은 렌더 중 표시. 알림톡 발송은 조회 순서·실패 폴백(빈 목록/애드온 허용)을 유지하고 센터가 바뀌면 남은 조회를 시작하지 않으며 센터 전환 시 등급·템플릿·애드온을 첫 진입 값으로 되돌림.
+- 수정 전 main 브라우저 QA 로 재현한 결함 해소(5건 FAIL → 0): settings·center-info·alimtalk/send 에서 빠른 A→B→A 시 늦은 이전 센터 응답이 덮음, center-info·alimtalk/send 센터 전환 직후 이전 센터 값 1프레임 이상 노출.
+- 보류(고위험): announcements·settlement·class-revenue·sales·staff/permissions·membership-rules·subscription·progress/record — 사유는 QA 보고서. 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 3,359, `next build`, Integration, 브라우저 QA `tests/qa/managerFetch/batch4a.mjs` 27/0/0(수정 전 22/5), Batch 3 회귀 64/0/0, 요청 수 증가 0. 상세 `docs/qa/react-hooks-manager-fetch-batch4a-20261201/REPORT.md`. SQL·RLS·결제 변경 없음.
+
 ## 2026-12-01 — 매니저 목록형 화면 마운트 fetch 12건 정리 `useLatestRequest` (Issue #274 Batch 3, `refactor/react-hooks-manager-fetch-batch3-20261201`, 운영 미반영)
 - `react-hooks/set-state-in-effect` **57 → 45**(12건 해결), ESLint 에러 132 → **120**, 경고 28 유지, 새 경고·이동 0. 대상: rooms·leads·goods·holidays·reviews·coupons·orders·staff·alimtalk/rules·alimtalk/templates·progress·admin-assignments.
 - 공통 훅 `app/components/useLatestRequest.ts`(최신 요청만 반영·cancel 로 무효화) + `useResetOnChange`(센터 전환 시 같은 렌더에서 로딩 표시). 조회 함수는 Promise 체인으로 두고 상태 변경은 최신 요청일 때만 then/catch/finally 콜백에서 수행, 수동 재조회 `load()`·권한 훅·요청 수는 그대로.
