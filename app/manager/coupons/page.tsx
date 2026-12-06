@@ -157,15 +157,20 @@ export default function CouponsPage() {
   }
 
   const issueSearchEnabled = !!centerId && !!issueFor && !!issueSearch.trim();
-  // 검색 조건이 없어지면(시트 닫힘·검색어 삭제 등) 이전 결과를 비운다 — 렌더 중 초기화(조건이 true→false 로 바뀔 때만; 조건 안에서는 이전 결과를 새 응답이 올 때까지 유지).
-  useResetOnChange([issueSearchEnabled], () => { if (!issueSearchEnabled) setIssueResults([]); });
+  // 검색 조건이 없어지거나 센터가 바뀌면 이전 결과를 비운다 — 렌더 중 초기화(검색어만 바뀌는 A→B 에서는 이전 결과를 새 응답이 올 때까지 유지).
+  useResetOnChange([issueSearchEnabled, centerId], () => { setIssueResults([]); });
+  // Issue #283 — 응답은 "이 effect 가 아직 살아 있을 때"(같은 센터·같은 검색어·시트가 열려 있음)만 반영한다. 검색어/센터/시트 상태가 바뀌거나 언마운트되면 cleanup 이
+  //  타이머를 지우고 cancelled 로 표시해, 이미 나간 이전 요청의 늦은 응답(성공·실패 모두)이 최신 결과를 덮거나 닫힌 시트의 결과를 되살리지 못한다.
   useEffect(() => {
     if (!issueSearchEnabled) return;
     const kw = issueSearch.trim();
+    let cancelled = false;
     const t = setTimeout(() => {
-      fetchMembers(centerId, { keyword: kw }).then((rows) => setIssueResults(rows.slice(0, 30))).catch(() => setIssueResults([]));
+      fetchMembers(centerId, { keyword: kw })
+        .then((rows) => { if (!cancelled) setIssueResults(rows.slice(0, 30)); })
+        .catch(() => { if (!cancelled) setIssueResults([]); });
     }, 150);
-    return () => clearTimeout(t);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [centerId, issueFor, issueSearch, issueSearchEnabled]);
 
   function toggleIssueMember(cm: CenterMember) {

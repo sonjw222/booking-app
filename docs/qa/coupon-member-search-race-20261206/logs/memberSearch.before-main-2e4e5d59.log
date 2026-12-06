@@ -1,0 +1,38 @@
+OBS coupons-1 {"mid":["CI User B"],"fin":["CI User A"],"reqs":2}
+FAIL coupons-1 쿠폰 지급 시트: A 요청 1.8초 지연 → B 먼저 완료 → 최종 B 유지(늦은 A 응답이 덮지 않음) — mid=CI User B final=CI User A
+OBS coupons-2 {"mid":["CI User A"],"fin":["CI User B"],"reqs":3}
+FAIL coupons-2 쿠폰 지급 시트: A → B(응답 지연) → A 빠른 전환: 최종 A 유지, 늦은 B 응답이 덮지 않음 — mid=CI User A final=CI User B
+OBS coupons-3 {"mid":[],"fin":["CI User A"],"reqs":1}
+FAIL coupons-3 쿠폰 지급 시트: 검색어를 지우면 결과 초기화, 지운 뒤 늦은 응답이 결과를 되살리지 않음 — mid= final=CI User A
+OBS coupons-4 {"failed":[],"retry":["CI User B"],"crash":false}
+PASS coupons-4 쿠폰 지급 시트: 검색 실패(500) → 기존 폴백(빈 결과·크래시 없음), 다시 검색하면 정상 결과 — failed= retry=CI User B
+OBS coupons-5 {"before":["CI User A"],"after":[],"lateAfter":["CI User A"]}
+FAIL coupons-5 쿠폰 지급 시트: 센터 변경 시 이전 센터 검색 결과 제거(결과 없는 센터), 변경 뒤 도착한 이전 센터 응답도 무시 — before=CI User A after= lateAfter=CI User A
+OBS coupons-6 {"val":"","mid":[],"fin":["CI User A"]}
+FAIL coupons-6 쿠폰 지급 시트: 검색 중 시트를 닫았다 다시 열면 입력·결과가 비어 있고, 늦은 응답이 결과를 채우지 않음 — input="" mid= final=CI User A
+OBS coupons-7 {"requests":1,"names":["CI User A"]}
+PASS coupons-7 쿠폰 지급 시트: 연속 입력(글자 간격 40ms)은 디바운스되어 검색 요청 1회 — 요청 1회 결과=CI User A
+PASS coupons-7b 쿠폰 지급 시트: 입력 멈춘 뒤 추가 검색 요청 없음
+PASS coupons-8 쿠폰 지급 시트: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS rules-1 {"mid":["CI User B"],"fin":["CI User A"],"reqs":2}
+FAIL rules-1 membership-rules 지정 회원: A 요청 1.8초 지연 → B 먼저 완료 → 최종 B 유지(늦은 A 응답이 덮지 않음) — mid=CI User B final=CI User A
+OBS rules-2 {"mid":["CI User A"],"fin":["CI User B"],"reqs":3}
+FAIL rules-2 membership-rules 지정 회원: A → B(응답 지연) → A 빠른 전환: 최종 A 유지, 늦은 B 응답이 덮지 않음 — mid=CI User A final=CI User B
+OBS rules-3 {"mid":[],"fin":["CI User A"],"reqs":1}
+FAIL rules-3 membership-rules 지정 회원: 검색어를 지우면 결과 초기화, 지운 뒤 늦은 응답이 결과를 되살리지 않음 — mid= final=CI User A
+OBS rules-4 {"failed":[],"retry":["CI User B"],"crash":false}
+PASS rules-4 membership-rules 지정 회원: 검색 실패(500) → 기존 폴백(빈 결과·크래시 없음), 다시 검색하면 정상 결과 — failed= retry=CI User B
+OBS rules-5 {"before":["CI User A"],"after":[],"lateAfter":["CI User A"]}
+FAIL rules-5 membership-rules 지정 회원: 센터 변경 시 이전 센터 검색 결과 제거(결과 없는 센터), 변경 뒤 도착한 이전 센터 응답도 무시 — before=CI User A after= lateAfter=CI User A
+OBS rules-6 {"val":"","mid":["CI User A"],"fin":["CI User A"]}
+FAIL rules-6 membership-rules 지정 회원: 검색 중 시트를 닫았다 다시 열면 입력·결과가 비어 있고, 늦은 응답이 결과를 채우지 않음 — input="" mid=CI User A final=CI User A
+OBS rules-7 {"requests":1,"names":["CI User A"]}
+PASS rules-7 membership-rules 지정 회원: 연속 입력(글자 간격 40ms)은 디바운스되어 검색 요청 1회 — 요청 1회 결과=CI User A
+PASS rules-7b membership-rules 지정 회원: 입력 멈춘 뒤 추가 검색 요청 없음
+PASS rules-8 membership-rules 지정 회원: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS coupons-9 {"chips":["CI User A","CI User B"],"count":"선택 2명","sentCount":2}
+PASS coupons-9 회원 체크 상태(칩·'선택 N명')와 실제 지급 대상 ID 일치 — 지급 RPC 는 모의 응답(DB 변경 없음) — chips=CI User A,CI User B count=선택 2명 sent=2/기대 2
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+OBS total-center_members-requests 38
+SUMMARY pass=11 fail=10 blocked=0

@@ -266,19 +266,21 @@ export default function MembershipRulesPage() {
   const visSearchEnabled = !!centerId && pVisType === "selected_members" && !!visMemberSearch.trim();
   const visSearchKey = visSearchEnabled ? `${centerId}|${visMemberSearch.trim()}` : null;
   const [visSettledKey, setVisSettledKey] = useState<string | null>(null);
-  // 검색 조건이 없어지면 결과와 완료 키를 비운다(렌더 중 초기화: 조건이 true→false 로 바뀔 때만).
-  useResetOnChange([visSearchEnabled], () => { if (!visSearchEnabled) { setVisMemberResults([]); setVisSettledKey(null); } });
+  // 검색 조건이 없어지거나 센터가 바뀌면 결과와 완료 키를 비운다(렌더 중 초기화 — 검색어만 바뀌는 A→B 에서는 이전 결과를 새 응답이 올 때까지 유지).
+  useResetOnChange([visSearchEnabled, centerId], () => { setVisMemberResults([]); setVisSettledKey(null); });
   const visMemberSearchBusy = visSearchKey !== null && visSettledKey !== visSearchKey;
+  // Issue #283 — 응답(성공·실패·완료 표시)은 이 effect 가 아직 살아 있을 때만 반영한다(검색어/센터/공개범위가 바뀌거나 시트가 닫히거나 언마운트되면 cleanup 이 cancelled 로 표시).
   useEffect(() => {
     if (!visSearchEnabled || visSearchKey === null) return;
     const kw = visMemberSearch.trim();
+    let cancelled = false;
     const t = setTimeout(() => {
       fetchMembers(centerId, { keyword: kw })
-        .then((rows) => setVisMemberResults(rows.slice(0, 30))) // 회원 많아도 버벅이지 않게 상한
-        .catch(() => setVisMemberResults([]))
-        .finally(() => setVisSettledKey(visSearchKey));
+        .then((rows) => { if (!cancelled) setVisMemberResults(rows.slice(0, 30)); }) // 회원 많아도 버벅이지 않게 상한
+        .catch(() => { if (!cancelled) setVisMemberResults([]); })
+        .finally(() => { if (!cancelled) setVisSettledKey(visSearchKey); });
     }, 150);
-    return () => clearTimeout(t);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [centerId, pVisType, visMemberSearch, visSearchEnabled, visSearchKey]);
 
   async function handleCreateProduct() {

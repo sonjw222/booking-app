@@ -1,24 +1,29 @@
 # CHANGELOG
 
-## 2026-12-02 — 매니저 비목록형 마운트 fetch 4건 정리 (Issue #274 Batch 4A, `refactor/react-hooks-manager-fetch-batch4a-20261201`, 운영 미반영)
+## 2026-12-06 — 쿠폰 지급·지정 회원 검색 비동기 경쟁 수정 (Issue #283 Part A, `fix/coupon-member-search-race-20261206`, 기준 `2e4e5d59`, 운영 미반영 — PR 단계)
+- 결함(기존, 수정 전 main 에서 재현): 쿠폰 지급 시트(`manager/coupons`)와 수강권 공개범위 "지정 회원"(`manager/membership-rules`) 검색 effect 가 cleanup 에서 **타이머만** 지워, 이미 나간 이전 요청의 늦은 응답이 ① 최신 검색(B) 결과를 덮고(A→B) ② A→B→A 의 최종 결과를 B 로 바꾸고 ③ 검색어를 지운 뒤 결과를 되살리고 ④ 센터 변경 뒤 이전 센터 결과를 보이고 ⑤ 닫은 시트를 다시 열었을 때 이전 결과가 남았다.
+- 수정: 각 effect 에 `cancelled` 플래그(cleanup 에서 true) 를 두어 성공·실패·완료 표시 모두 effect 가 살아 있을 때만 반영하고, 렌더 중 초기화 조건에 `centerId` 를 추가(`useResetOnChange([검색 조건, centerId])`)해 센터 변경 시 결과를 즉시 비움. 150ms 디바운스·요청 수·체크/지급 대상 ID 로직·지급 RPC·DB 변경 없음. 공통 훅 변경 없음(`useLatestRequest` 대신 기존 이 화면의 "effect 수명" 패턴이 가장 작은 수정).
+- 검증: 수정 전 main 10 FAIL(쿠폰 5 + 규칙 5) → 수정 후 21/21 PASS(`tests/qa/managerFetch/memberSearch.mjs`), 요청 수 증가 0, ESLint 116 E/28 W·`set-state-in-effect` 41 유지. 남은 Issue #283 결함 2(checkout 상품 전환 중 이전 쿠폰 잔존)는 별도 PR(Part B), 이슈 OPEN 유지.
+
+## 2026-12-02 — 매니저 비목록형 마운트 fetch 4건 정리 (Issue #274 Batch 4A, `refactor/react-hooks-manager-fetch-batch4a-20261201`, PR #285 병합 `2e4e5d59` → Production `dpl_EC9bBNXmQjXSxZAMVQwsaHXkTam4` READY, 2026-12-06 확인)
 - `react-hooks/set-state-in-effect` **45 → 41**(4건 해결), ESLint 에러 120 → **116**, 경고 28 유지, 새 경고·이동 0. 대상: `manager/settings`·`manager/center-info`(센터별 값 조회 폼), `manager/alimtalk/send`(등급·템플릿·애드온 메타 조회), `manager/page`(센터 목록 최초 조회).
 - Batch 3 훅 재사용(`useLatestRequest`·`useResetOnChange`). settings·center-info·manager/page 는 조회 함수를 Promise 체인으로 두고 최신 요청일 때만 상태 반영, 센터 전환 로딩은 렌더 중 표시. 알림톡 발송은 조회 순서·실패 폴백(빈 목록/애드온 허용)을 유지하고 센터가 바뀌면 남은 조회를 시작하지 않으며 센터 전환 시 등급·템플릿·애드온을 첫 진입 값으로 되돌림.
 - 수정 전 main 브라우저 QA 로 재현한 결함 해소(5건 FAIL → 0): settings·center-info·alimtalk/send 에서 빠른 A→B→A 시 늦은 이전 센터 응답이 덮음, center-info·alimtalk/send 센터 전환 직후 이전 센터 값 1프레임 이상 노출.
 - 보류(고위험): announcements·settlement·class-revenue·sales·staff/permissions·membership-rules·subscription·progress/record — 사유는 QA 보고서. 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 3,359, `next build`, Integration, 브라우저 QA `tests/qa/managerFetch/batch4a.mjs` 27/0/0(수정 전 22/5), Batch 3 회귀 64/0/0, 요청 수 증가 0. 상세 `docs/qa/react-hooks-manager-fetch-batch4a-20261201/REPORT.md`. SQL·RLS·결제 변경 없음.
 
-## 2026-12-01 — 매니저 목록형 화면 마운트 fetch 12건 정리 `useLatestRequest` (Issue #274 Batch 3, `refactor/react-hooks-manager-fetch-batch3-20261201`, 운영 미반영)
+## 2026-12-01 — 매니저 목록형 화면 마운트 fetch 12건 정리 `useLatestRequest` (Issue #274 Batch 3, `refactor/react-hooks-manager-fetch-batch3-20261201`, PR #284 병합 `a054edd1` → Production `dpl_3syeSS79srQuoftwdUEcdggjLMLS`)
 - `react-hooks/set-state-in-effect` **57 → 45**(12건 해결), ESLint 에러 132 → **120**, 경고 28 유지, 새 경고·이동 0. 대상: rooms·leads·goods·holidays·reviews·coupons·orders·staff·alimtalk/rules·alimtalk/templates·progress·admin-assignments.
 - 공통 훅 `app/components/useLatestRequest.ts`(최신 요청만 반영·cancel 로 무효화) + `useResetOnChange`(센터 전환 시 같은 렌더에서 로딩 표시). 조회 함수는 Promise 체인으로 두고 상태 변경은 최신 요청일 때만 then/catch/finally 콜백에서 수행, 수동 재조회 `load()`·권한 훅·요청 수는 그대로.
 - 동작 개선(수정 전 main 브라우저 QA 로 재현한 기존 결함 해소): 센터 전환 직후 이전 센터 데이터 1프레임 노출 제거, 늦게 도착한 이전 센터/이전 필터 응답이 새 화면을 덮던 문제 제거(수정 전 19건 FAIL → 0).
 - 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 전체·Integration 52 files/328·`next build`, 브라우저 QA `tests/qa/managerFetch/batch3.mjs` 64/0/0(수정 전 main 은 센터 격리·늦은 응답·A→B→A 시나리오 FAIL), **요청 수 375 → 375 동일**, 기존 회귀(태블릿 nav·센터 권한·예약·결제·NICEPAY) 동일. 소스 문자열 단언 테스트 1건(`perfManagerProductsSales` staff)은 같은 의도를 새 코드에 맞게 갱신. 상세 `docs/qa/react-hooks-manager-fetch-batch3-20261201/REPORT.md`. SQL·RLS·결제 변경 없음.
 
-## 2026-11-25 — 의존값 변경 시 상태 초기화 13건 정리 `useResetOnChange` (Issue #274 Batch 2, `refactor/react-hooks-state-reset-batch2-20261125`, 운영 미반영)
+## 2026-11-25 — 의존값 변경 시 상태 초기화 13건 정리 `useResetOnChange` (Issue #274 Batch 2, `refactor/react-hooks-state-reset-batch2-20261125`, PR #282 병합·운영 반영)
 - `react-hooks/set-state-in-effect` **70 → 57**(Batch 2 대상 15건 중 **13건 해결**, 예약 화면 2건은 위험 항목으로 보류), ESLint 에러 145 → **132**, 경고 28 유지, 새 경고·이동 0.
 - 공통 훅 `app/components/useResetOnChange.ts`(React 공식 "렌더 중 이전 렌더 정보로 상태 조정" 패턴, deps 비교는 useEffect 와 같은 Object.is): `useExpandableNavRail`(2건), `MemberAddSheet`, `admin-assignments`, `classes`(2), `coupons`, `membership-rules`(2), `manager/page`, `search`, `checkout`(쿠폰 목록). `CountPriceEditor` 는 effect 없이 파생값(입력 중 글자 `maxDraft` + 평소엔 실제 행 수). `membership-rules` 회원 검색의 "검색 중…" 표시는 완료 키 비교로 파생(150ms 안에 검색어를 지우면 "검색 중…" 이 남던 기존 문제도 함께 해소).
 - 동작 유지: 초기화 조건·내용 동일(렌더 중에 바로 실행돼 이전 값이 한 프레임도 커밋되지 않음), ref 갱신·타이머·네트워크는 effect 에 그대로, 사용자 입력 보존 정책 유지. 소스 문자열을 단언하는 기존 테스트 2건(`releaseQaFollowup`·`releaseQaRaceAndAutoName`)은 같은 의도를 새 코드에 맞게 갱신(삭제·skip 없음).
 - 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 3,348(훅 단위 7건 추가), `next build`, Integration 52 files/328, 격리 브라우저 QA `tests/qa/stateReset/batch2.mjs` 23/23(정리 전 main 도 23/23, 관찰값·API 요청 수 동일). 상세 `docs/qa/react-hooks-state-reset-batch2-20261125/REPORT.md`. SQL·RLS·결제 변경 없음.
 
-## 2026-11-24 — 매니저 권한 초기화 공통 훅 `useMyEffectivePerms` (Issue #274 Batch 1, `refactor/manager-permissions-hook-batch1-20261124`, 운영 미반영)
+## 2026-11-24 — 매니저 권한 초기화 공통 훅 `useMyEffectivePerms` (Issue #274 Batch 1, `refactor/manager-permissions-hook-batch1-20261124`, PR #281 병합·운영 반영)
 - 매니저 18개 화면(`app/manager/**/page.tsx`)이 똑같이 복사해 쓰던 "내 유효 권한 조회" `useEffect`(effect 본문 동기 `setMyPerms(null)` 2곳)를 `app/components/useMyEffectivePerms.ts` 한 곳으로 통합. 조회 결과를 "어느 센터 기준인지(key)"와 함께 저장하고 반환값을 렌더 중에 파생 → `react-hooks/set-state-in-effect` **88 → 70**(18건 해결), ESLint 에러 163 → **145**, 경고 28 유지, 새 경고·이동 0.
 - 동작 유지: 오너 null(전권)·비오너 조회 중 null(메뉴 숨김)·`[center]` 의존성(객체가 바뀔 때 재조회)·실패 시 각 화면 `setError`·권한 조회 요청 수 동일(화면당 4회). 개선: 센터 전환 직후 이전 센터 권한이 한 렌더 남던 현상 제거(격리 브라우저 QA 에서 정리 전 main 은 센터 전환 후 stale 1프레임, 수정 후 0).
 - 검증: tsc 0, `npm run lint` 새 에러 0, Vitest 전체 통과(훅 단위 테스트 9건 추가), `next build`, 격리 브라우저 QA `tests/qa/managerPerms/batch1.mjs` 16/16(정리 전 main 은 15/16). 상세: `docs/qa/manager-perms-batch1-20261124/REPORT.md`. SQL·RLS·결제 변경 없음.
