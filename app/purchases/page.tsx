@@ -23,6 +23,7 @@ import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import BackButton from "../components/BackButton";
 import { USAGE_LABEL } from "../../lib/membershipStatus";
+import { useLatestRequest } from "../components/useLatestRequest";
 
 const STATUS_LABEL: Record<string, string> = {
   active: "이용중",
@@ -50,13 +51,21 @@ export default function PurchasesPage() {
 
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2200); }
 
+  // Issue #274 Batch 4B — 조회 응답은 최신 요청일 때만 반영(상태 변경은 then/catch/finally 콜백 안)하고, 언마운트·재요청 때 이전 응답은 버린다.
+  //  첫 진입은 초기 상태(loading=true, error=null)에서 바로 조회하고, "다시 시도"·환불/주문취소 직후 재조회는 예전처럼 로딩 표시 → 오류 초기화 → 조회(load). 환불·취소 액션 자체는 변경 없음.
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    const current = latest.start();
+    return fetchMyPurchases()
+      .then((list) => { if (current()) setItems(list); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
   const load = useCallback(async () => {
     setLoading(true); setError(null);
-    try { setItems(await fetchMyPurchases()); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, []);
-  useEffect(() => { load(); }, [load]);
+    await fetchData();
+  }, [fetchData]);
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   function handleRefund(it: PurchaseItem) {
     setRefundTarget(it);

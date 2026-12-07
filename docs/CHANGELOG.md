@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-07 — 마이페이지·구매내역 마운트 fetch 5건 정리 (Issue #274 Batch 4B, `refactor/react-hooks-mypage-fetch-batch4b-20261207`, 기준 `b8cad441`, 운영 미반영 — PR 단계)
+- `react-hooks/set-state-in-effect` **41 → 36**(5건 해결), ESLint 에러 116 → **111**, 경고 27 유지, 신규 0. 대상: `mypage/page`·`mypage/calendar`·`mypage/coupons`·`mypage/points`·`purchases`.
+- Batch 3·4A 의 `useLatestRequest` 재사용: 조회 함수를 Promise 체인으로 두고 최신 요청일 때만 상태 반영, 언마운트 시 늦은 응답 무시, 첫 진입은 초기 상태(loading=true)에서 바로 조회. 수동 재조회(다시 시도·환불/주문취소 직후)는 `load` 래퍼로 유지. 마이페이지의 앱 복귀 재조회(PERF-013)는 `fetchData({ background: true })`(조용히 교체) — 겹침 시 최근 요청 완료 기준으로 로딩 표시를 내림. 환불·취소·주문 상태 변경 로직, 쿠폰·포인트·구매내역 응답 의미·계산·UI 변경 없음.
+- 검증: 격리 브라우저 QA `tests/qa/managerFetch/mypageBatch4b.mjs` 수정 전·후 40/40(프레임 시퀀스·요청 수 동일, 계정 A→B 전환 시 A 데이터 노출 0프레임 — 이전 계정 요청 2초 지연 포함), 회귀(Part A·B, Batch 1~4A, NICEPAY 27/27, sheetCheckout 41/41 등) 동일, Integration 328/328(16:53 KST). Integration 자정 시각 의존은 수정 전 main 에서도 동일 — 조사 기록·Issue 초안은 QA 보고서 §7. SQL·RLS·결제 변경 없음.
+
 ## 2026-12-06 — checkout 쿠폰 목록 상품 범위 수정 (Issue #283 Part B, `fix/checkout-coupon-product-scope-20261206`, 기준 `20b71eb1`, 운영 미반영 — PR 단계)
 - 결함(기존, 수정 전 main 에서 재현): 쿠폰 적용 가능 상품끼리(A→B) 같은 checkout 화면에서 바뀔 때 B 의 쿠폰 조회 완료 전까지 A 전용 쿠폰이 B 화면에 남았고(응답이 느리면 수 초), A 전용 쿠폰을 골라 둔 채 B 로 가면 선택 id 가 남아 화면은 비선택 상태가 되고 A 로 돌아오면 선택이 되살아났다.
 - 수정: 조회 결과를 `{ key: 센터|상품 id, list }` 로 저장하고 현재 key 와 같을 때만 표시(파생값, 적용 불가·상품 없음은 항상 빈 목록). 새 목록에 없는 쿠폰 선택은 해제(현재 상품에 유효한 공통 쿠폰 선택은 유지), 쿠폰 적용 불가 상품이면 렌더 중 초기화로 선택 해제. 효과 의존성에 `centerId` 추가. 주문 payload 의 쿠폰 id(`memberCouponId`)는 원본 선택 상태가 아니라 "현재 센터·상품 목록에 실제로 있는 선택"(파생값 `selectedMemberCouponId`)을 읽게 해, 상품 전환 직후 새 목록 도착 전에 결제해도 이전 상품 전용 쿠폰 id 가 B 주문에 실리지 않는다(원안 `e7eb4e64` 에서 응답 전 결제 payload 검사로 발견 — 수정 전 main 은 A 쿠폰 id·할인이 B 주문에 실렸음). 금액·할인 계산·쿠폰 자격 판정·서버 재검증·주문 생성·NICEPAY 호출·payload 구성 코드·공통 훅 변경 없음. 금액(횟수)은 key 에 넣지 않음(횟수만 바뀔 때 깜빡임 방지, 기존 동작 유지).
