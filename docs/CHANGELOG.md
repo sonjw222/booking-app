@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-06 — checkout 쿠폰 목록 상품 범위 수정 (Issue #283 Part B, `fix/checkout-coupon-product-scope-20261206`, 기준 `20b71eb1`, 운영 미반영 — PR 단계)
+- 결함(기존, 수정 전 main 에서 재현): 쿠폰 적용 가능 상품끼리(A→B) 같은 checkout 화면에서 바뀔 때 B 의 쿠폰 조회 완료 전까지 A 전용 쿠폰이 B 화면에 남았고(응답이 느리면 수 초), A 전용 쿠폰을 골라 둔 채 B 로 가면 선택 id 가 남아 화면은 비선택 상태가 되고 A 로 돌아오면 선택이 되살아났다.
+- 수정: 조회 결과를 `{ key: 센터|상품 id, list }` 로 저장하고 현재 key 와 같을 때만 표시(파생값, 적용 불가·상품 없음은 항상 빈 목록). 새 목록에 없는 쿠폰 선택은 해제(현재 상품에 유효한 공통 쿠폰 선택은 유지), 쿠폰 적용 불가 상품이면 렌더 중 초기화로 선택 해제. 효과 의존성에 `centerId` 추가. 주문 payload 의 쿠폰 id(`memberCouponId`)는 원본 선택 상태가 아니라 "현재 센터·상품 목록에 실제로 있는 선택"(파생값 `selectedMemberCouponId`)을 읽게 해, 상품 전환 직후 새 목록 도착 전에 결제해도 이전 상품 전용 쿠폰 id 가 B 주문에 실리지 않는다(원안 `e7eb4e64` 에서 응답 전 결제 payload 검사로 발견 — 수정 전 main 은 A 쿠폰 id·할인이 B 주문에 실렸음). 금액·할인 계산·쿠폰 자격 판정·서버 재검증·주문 생성·NICEPAY 호출·payload 구성 코드·공통 훅 변경 없음. 금액(횟수)은 key 에 넣지 않음(횟수만 바뀔 때 깜빡임 방지, 기존 동작 유지).
+- 검증: 수정 전 main 13 PASS/4 FAIL → 수정 후 `tests/qa/managerFetch/checkoutCoupon.mjs` 17/17 + 응답 전 결제 payload 검사 `checkoutPayload.mjs` 8/8(수정 전 main·원안 6/2), 쿠폰 조회 요청 26 → 26, ESLint 116 E/27 W(경고 28→27)·`set-state-in-effect` 41 유지, sheetCheckout 41/41·NICEPAY 심사 경로 27/27·Part A 21/21·매니저 Batch 1~4A 회귀 동일. SQL·RLS·결제 변경 없음. Part A(PR #286, 병합 `20b71eb1`, Production `dpl_4kjkHFDzYX9CqifGSrzSqAVihq2Z`)와 함께 Issue #283 완료 조건 — 병합 확인 후 종료.
+
 ## 2026-12-06 — 쿠폰 지급·지정 회원 검색 비동기 경쟁 수정 (Issue #283 Part A, `fix/coupon-member-search-race-20261206`, 기준 `2e4e5d59`, 운영 미반영 — PR 단계)
 - 결함(기존, 수정 전 main 에서 재현): 쿠폰 지급 시트(`manager/coupons`)와 수강권 공개범위 "지정 회원"(`manager/membership-rules`) 검색 effect 가 cleanup 에서 **타이머만** 지워, 이미 나간 이전 요청의 늦은 응답이 ① 최신 검색(B) 결과를 덮고(A→B) ② A→B→A 의 최종 결과를 B 로 바꾸고 ③ 검색어를 지운 뒤 결과를 되살리고 ④ 센터 변경 뒤 이전 센터 결과를 보이고 ⑤ 닫은 시트를 다시 열었을 때 이전 결과가 남았다.
 - 수정: 각 effect 에 `cancelled` 플래그(cleanup 에서 true) 를 두어 성공·실패·완료 표시 모두 effect 가 살아 있을 때만 반영하고, 렌더 중 초기화 조건에 `centerId` 를 추가(`useResetOnChange([검색 조건, centerId])`)해 센터 변경 시 결과를 즉시 비움. 150ms 디바운스·요청 수·체크/지급 대상 ID 로직·지급 RPC·DB 변경 없음. 공통 훅 변경 없음(`useLatestRequest` 대신 기존 이 화면의 "effect 수명" 패턴이 가장 작은 수정).

@@ -1,0 +1,54 @@
+OBS settings-1 [true,false]
+PASS settings-1 settings: UX 센터 값 표시(UX 값만) — ux=true c2=false
+OBS settings-R true
+PASS settings-R settings: 새로고침 후 같은 값 표시
+OBS settings-2 {"stale":0,"c2":true,"ux":false}
+PASS settings-2 settings: 센터 A→B 전환 후 C2 값만 표시, 이전 센터 값 노출 0프레임 — stale=0 c2=true ux=false
+OBS settings-3 [true,false]
+PASS settings-3 settings: 이전 요청 2초 지연 + 빠른 A→B→A: 최종 A 값만, 늦은 B 응답이 덮지 않음 — ux=true c2=false
+OBS settings-4 true
+PASS settings-4 settings: 조회 실패 시 오류 표시, 재시도(센터 재진입) 후 정상 값·오류 해제 — 오류 true → 재시도 후 오류 0 값 true
+OBS settings-5 true
+PASS settings-5 settings: 데이터 없는 센터 전환 후 정상 렌더링(오류 경계 없음)
+PASS settings-6 settings: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS settings-req {"rpc":7,"notifications":3,"profiles":6,"accounts":3,"manager_centers":6,"classes":1,"center_settings":12}
+OBS center-info-1 [true,false]
+PASS center-info-1 center-info: UX 센터 값 표시(UX 값만) — ux=true c2=false
+OBS center-info-R true
+PASS center-info-R center-info: 새로고침 후 같은 값 표시
+OBS center-info-2 {"stale":0,"c2":true,"ux":false}
+PASS center-info-2 center-info: 센터 A→B 전환 후 C2 값만 표시, 이전 센터 값 노출 0프레임 — stale=0 c2=true ux=false
+OBS center-info-3 [true,false]
+PASS center-info-3 center-info: 이전 요청 2초 지연 + 빠른 A→B→A: 최종 A 값만, 늦은 B 응답이 덮지 않음 — ux=true c2=false
+OBS center-info-4 true
+PASS center-info-4 center-info: 조회 실패 시 오류 표시, 재시도(센터 재진입) 후 정상 값·오류 해제 — 오류 true → 재시도 후 오류 0 값 true
+OBS center-info-5 true
+PASS center-info-5 center-info: 데이터 없는 센터 전환 후 정상 렌더링(오류 경계 없음)
+PASS center-info-6 center-info: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS center-info-req {"rpc":7,"notifications":3,"service_categories":8,"profiles":6,"accounts":3,"manager_centers":6,"centers":12,"classes":1}
+OBS alimtalk-send-1 [true,false]
+PASS alimtalk-send-1 alimtalk-send: UX 센터 값 표시(UX 값만) — ux=true c2=false
+OBS alimtalk-send-R true
+PASS alimtalk-send-R alimtalk-send: 새로고침 후 같은 값 표시
+OBS alimtalk-send-2 {"stale":0,"c2":true,"ux":false}
+PASS alimtalk-send-2 alimtalk-send: 센터 A→B 전환 후 C2 값만 표시, 이전 센터 값 노출 0프레임 — stale=0 c2=true ux=false
+OBS alimtalk-send-3 [true,false]
+PASS alimtalk-send-3 alimtalk-send: 이전 요청 2초 지연 + 빠른 A→B→A: 최종 A 값만, 늦은 B 응답이 덮지 않음 — ux=true c2=false
+OBS alimtalk-send-4 {"silent":true,"valueDuringFailure":false}
+PASS alimtalk-send-4 alimtalk-send: 메타 조회 실패는 오류 표시 없이 빈 목록 폴백(기존 정책), 재시도(센터 재진입) 후 정상 값 — 오류표시 false 실패중값 false → 재시도 후 값 true
+OBS alimtalk-send-5 true
+PASS alimtalk-send-5 alimtalk-send: 데이터 없는 센터 전환 후 정상 렌더링(오류 경계 없음)
+PASS alimtalk-send-6 alimtalk-send: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS alimtalk-send-req {"rpc":12,"notifications":3,"profiles":6,"accounts":3,"manager_centers":6,"classes":1,"memberships":5,"member_grades":12,"alimtalk_templates":9,"center_subscriptions":9,"center_members":9}
+OBS MP-1 [true,true]
+PASS MP-1 최초 진입: 센터 칩(UX·C2) 표시
+OBS MP-R [true,true]
+PASS MP-R 새로고침 후 센터 칩 표시
+OBS MP-4 [true,true]
+PASS MP-4 센터 목록 조회 실패: 오류 + '다시 시도' 표시, 재시도 후 정상 복구 — retry버튼=true 복구=true
+OBS MP-req {"rpc":10,"notifications":3,"profiles":6,"accounts":3,"manager_centers":7,"classes":3}
+OBS PB-1 {"ux":true,"c2":true,"leak":false}
+PASS PB-1 스태프(제한/확장 역할): 센터별 센터 정보 조회, 센터 전환 후 이전 센터 값 없음 — {"ux":true,"c2":true,"leak":false}
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=27 fail=0 blocked=0

@@ -59,6 +59,9 @@ const EASY_PAY_BY_METHOD: Record<string, "KAKAOPAY" | "TOSSPAY" | undefined> = {
   toss: "TOSSPAY",
 };
 
+// 쿠폰 목록이 없을 때 쓰는 고정 빈 배열(렌더마다 새 배열을 만들지 않음).
+const NO_COUPONS: MemberCoupon[] = [];
+
 export default function CheckoutPage() {
   return (
     <Suspense fallback={<Loading />}>
@@ -122,8 +125,11 @@ function CheckoutContent() {
   // 프로모코드)은 2026-10-01에 제거됨. 여기서 미리보기로 계산/표시하는 할인액은 UX용이고, 실제
   // 자격/금액은 결제 확정 RPC(fulfill_order/_issue_membership_and_record_payment)가 공통 함수
   // _order_expected_amount로 다시 검증·계산한다(소유자 확인, 센터 일치, 유효기간, 최소금액 등).
-  const [applicableCoupons, setApplicableCoupons] = useState<MemberCoupon[]>([]);
-  const [selectedMemberCouponId, setSelectedMemberCouponId] = useState<string | null>(null);
+  // Issue #283 Part B — 조회한 쿠폰 목록은 "어느 센터·상품 기준으로 조회했는지"(key)와 함께 저장하고, 현재 센터·상품의 key 와 같을 때만 화면에 쓴다(아래 applicableCoupons).
+  //  상품이 바뀌면(같은 page 컴포넌트에서 product 쿼리만 바뀌는 경우 포함) 이전 상품 쿠폰이 새 응답이 올 때까지 한 프레임도 보이지 않는다.
+  const [couponResult, setCouponResult] = useState<{ key: string; list: MemberCoupon[] } | null>(null);
+  // 사용자가 고른 쿠폰 id(원본 상태). 화면 표시·할인 계산·주문 payload(createOrder 의 memberCouponId)에는 "현재 목록에 실제로 있는 선택"인 selectedMemberCouponId(아래 파생값)만 쓴다.
+  const [pickedMemberCouponId, setSelectedMemberCouponId] = useState<string | null>(null);
   const [autoBook, setAutoBook] = useState(true);
   // 2026-10-01(Batch C, C-9) — 구매 시 요일/시간 선택형 수강권. product.weekdaySelectable일
   // 때만 의미 있고, 선택 후보(scheduleOptions)는 이 상품의 기존 예약조건에서 계산된다
@@ -205,17 +211,27 @@ function CheckoutContent() {
   // couponEligible=false면 조회 자체를 안 한다(UI에 아예 안 보여줌). 실제 자격은 어차피
   // 결제 확정 RPC가 다시 막지만(_issue_membership_and_record_payment), 여기서 먼저
   // 걸러야 "쓸 수 없는 쿠폰을 굳이 보여줬다가 결제 시점에 막히는" 혼란을 안 준다.
-  // 이 상품이 쿠폰 적용 불가가 되면(또는 상품이 없으면) 이전에 조회한 쿠폰 목록을 비운다 — 렌더 중 초기화(적용 가능 → 불가로 바뀔 때만; 가능한 상품끼리 바뀔 때는 예전처럼 새 응답이 올 때까지 이전 목록 유지).
-  const couponsApplicable = !!product && product.couponEligible;
-  useResetOnChange([couponsApplicable], () => { if (!couponsApplicable) setApplicableCoupons([]); });
+  // 쿠폰 목록은 "센터|상품" key 와 함께 저장하고 현재 key 와 같을 때만 표시한다(파생값) — 쿠폰 적용 불가 상품이거나 상품이 없으면 key 가 null 이라 항상 빈 목록.
+  //  (예전엔 적용 가능 → 불가로 바뀔 때만 목록을 비워서, 가능한 상품끼리 바뀔 때 새 응답이 올 때까지 이전 상품 쿠폰이 새 상품 화면에 남았다.)
+  //  key 에 금액(횟수 선택)은 넣지 않는다: 같은 상품에서 횟수만 바꾸면 예전처럼 새 응답이 올 때까지 목록이 유지돼 깜빡임이 없다(쿠폰 자격은 어차피 서버가 재검증).
+  const couponScopeKey = product && product.couponEligible ? `${centerId}|${product.id}` : null;
+  const applicableCoupons = couponScopeKey !== null && couponResult?.key === couponScopeKey ? couponResult.list : NO_COUPONS;
+  // 쿠폰 적용 불가 상품(또는 상품 없음)으로 바뀌면 선택도 해제한다 — 렌더 중 초기화(예전엔 목록이 비면서 파생값만 null 이 되고 선택 id 는 남아 있었다).
+  useResetOnChange([couponScopeKey], () => { if (couponScopeKey === null) setSelectedMemberCouponId(null); });
   useEffect(() => {
     if (!product || !product.couponEligible) return;
     let mounted = true;
+    const key = `${centerId}|${product.id}`;
     fetchApplicableCoupons(product.id, baseAmount, centerId)
-      .then((list) => { if (mounted) setApplicableCoupons(list); })
-      .catch(() => { if (mounted) setApplicableCoupons([]); });
+      .then((list) => {
+        if (!mounted) return;
+        setCouponResult({ key, list });
+        // 새 목록에 없는 쿠폰(다른 상품 전용 등)을 골라 둔 채 상품이 바뀐 경우 선택 해제 — 현재 상품에 유효한 선택은 그대로 둔다.
+        setSelectedMemberCouponId((cur) => (cur !== null && list.some((c) => c.id === cur) ? cur : null));
+      })
+      .catch(() => { if (mounted) { setCouponResult({ key, list: [] }); setSelectedMemberCouponId(null); } });
     return () => { mounted = false; };
-  }, [product, baseAmount]);
+  }, [product, baseAmount, centerId]);
   // 고른 횟수·사이즈를 주소에 반영(history.replaceState — 이력 항목을 늘리지 않는다): NICEPAY 결제창을 닫고 돌아올 때 같은 선택으로 복원된다.
   useEffect(() => {
     if (loading || !product || typeof window === "undefined") return;
@@ -472,7 +488,10 @@ function CheckoutContent() {
 
   function won(n: number) { return n.toLocaleString("ko-KR") + "원"; }
 
-  const selectedMemberCoupon = applicableCoupons.find((c) => c.id === selectedMemberCouponId) ?? null;
+  const selectedMemberCoupon = applicableCoupons.find((c) => c.id === pickedMemberCouponId) ?? null;
+  // Issue #283 Part B — 주문 payload·선택 표시에 쓰는 쿠폰 id 는 항상 "현재 센터·상품 목록에 있는 선택"이다. 상품이 바뀐 직후 새 목록이 오기 전(이전 상품 전용 쿠폰 id 가 아직 원본 상태에 남아 있는 구간)에는 null 이라
+  //  이전 상품 쿠폰 id 가 새 상품의 주문에 실리지 않고, 화면의 할인 금액(memberCouponDiscount)·선택 표시와 항상 같은 쿠폰을 가리킨다.
+  const selectedMemberCouponId = selectedMemberCoupon?.id ?? null;
   const memberCouponDiscount = product && selectedMemberCoupon ? previewDiscount(baseAmount, selectedMemberCoupon) : 0;
   // 포인트는 (상품가 - 센터 쿠폰 할인) 범위 안에서만, 보유량 한도로 사용
   const afterCoupon = product ? Math.max(0, baseAmount - memberCouponDiscount) : 0;
