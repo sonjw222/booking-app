@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState } from "react";
 import Loading from "../../components/Loading";
 import EmptyState from "../../components/EmptyState";
 import { fetchMyCoupons, type MemberCoupon } from "../../../lib/coupons";
+import { useLatestRequest } from "../../components/useLatestRequest";
 
 const STATUS_LABEL: Record<string, string> = {
   available: "사용 가능", used: "사용 완료", expired: "만료됨", revoked: "회수됨",
@@ -36,14 +37,22 @@ export default function MyCouponsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Issue #274 Batch 4B — 조회 응답은 최신 요청일 때만 반영(상태 변경은 then/catch/finally 콜백 안)하고, 언마운트·재요청 때 이전 응답은 버린다.
+  //  첫 진입은 초기 상태(loading=true, error=null)에서 바로 조회하고, "다시 시도"는 예전처럼 로딩 표시 → 오류 초기화 → 조회(load).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    const current = latest.start();
+    return fetchMyCoupons()
+      .then((list) => { if (current()) setCoupons(list); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
   const load = useCallback(async () => {
     setLoading(true); setError(null);
-    try { setCoupons(await fetchMyCoupons()); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, []);
+    await fetchData();
+  }, [fetchData]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const available = coupons.filter((c) => c.status === "available");
   const others = coupons.filter((c) => c.status !== "available");

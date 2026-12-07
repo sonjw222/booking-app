@@ -20,6 +20,7 @@ import UiIcon from "../components/UiIcon";
 
 import { todayKstYmd } from "../../lib/membershipExpiry";
 import { remainingPercent } from "../../lib/membershipStatus";
+import { useLatestRequest } from "../components/useLatestRequest";
 function daysLeft(dateStr: string | null): number | null {
   if (!dateStr) return null; // 기간 무제한
   const today = new Date();
@@ -52,19 +53,21 @@ export default function MyPage() {
   const [toast, setToast] = useState<string | null>(null);
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2400); }
 
-  const load = useCallback(async (opts?: { background?: boolean }) => {
-    // background(PERF-013 앱 복귀 재조회): 스피너/에러 화면 전환 없이 조용히 수강권 잔액만 교체
-    if (!opts?.background) { setLoading(true); setError(null); }
-    try {
-      const data = await fetchMyPage();
-      setProfile(data.profile);
-      setMemberships(data.memberships);
-    } catch (e) {
-      if (!opts?.background) setError(errMsg(e) || "불러오지 못했어요");
-    } finally {
-      if (!opts?.background) setLoading(false);
-    }
-  }, []);
+  // Issue #274 Batch 4B — 조회 응답은 최신 요청일 때만 반영(상태 변경은 then/catch/finally 콜백 안)하고, 언마운트·재요청 때 이전 응답은 버린다.
+  //  background(PERF-013 앱 복귀 재조회): 스피너/에러 화면 전환 없이 조용히 수강권 잔액만 교체(실패해도 기존 화면 유지). 가장 최근에 시작한 요청이 끝나면 로딩 표시를 내린다(background 가 이전 요청을 대체해도 스피너가 남지 않게).
+  const latest = useLatestRequest();
+  const fetchData = useCallback((opts?: { background?: boolean }) => {
+    const current = latest.start();
+    return fetchMyPage()
+      .then((data) => { if (!current()) return; setProfile(data.profile); setMemberships(data.memberships); })
+      .catch((e) => { if (current() && !opts?.background) setError(errMsg(e) || "불러오지 못했어요"); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
+  // 로딩 표시 → 오류 초기화 → 조회(환불 직후 재조회). 첫 진입은 초기 상태(loading=true, error=null)에서 fetchData 를 바로 호출한다.
+  const load = useCallback(async () => {
+    setLoading(true); setError(null);
+    await fetchData();
+  }, [fetchData]);
 
   useEffect(() => {
     const expiredPasses = memberships.filter((m) => {
@@ -79,11 +82,9 @@ export default function MyPage() {
     return () => { mounted = false; };
   }, [memberships]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
   // PERF-013: 5분 이상 백그라운드였다가 돌아오면 수강권 잔액을 조용히 재조회
-  useResumeRefresh(() => load({ background: true }));
+  useResumeRefresh(() => fetchData({ background: true }));
 
   async function handleRefund(m: Membership) {
     if (m.origin === "free_grant") { showToast(FREE_GRANT_REFUND_NOTE); return; }

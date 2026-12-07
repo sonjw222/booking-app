@@ -1,0 +1,73 @@
+OBS mypage-1 {"kinds":["other","content"],"okA":true,"leakB":false,"reqs":{"total":12,"rpc/my_account_id":2,"profiles":4,"accounts":2,"manager_centers":1,"memberships":1,"reservations":1,"payments":1}}
+PASS mypage-1 mypage: 최초 진입 — A 데이터 표시, B 데이터 노출 없음 — A=true Bleak=false
+OBS mypage-2 {"kinds":["other","content"],"reqs":{"total":12,"rpc/my_account_id":2,"profiles":4,"accounts":2,"manager_centers":1,"memberships":1,"reservations":1,"payments":1}}
+PASS mypage-2 mypage: 새로고침 후 동일 표시
+OBS mypage-3 {"crash":false,"dataDuringFailure":false,"retryBtn":0,"recovered":true}
+PASS mypage-3 mypage: 조회 실패(500) 시 크래시 없음·오류 상태, 다시 시도/재진입 후 정상 복구 — retry버튼=0 복구=true
+PASS mypage-4 mypage: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS mypage-5 {"total":0}
+PASS mypage-5 mypage: 로딩 후 6초 유휴 동안 추가 조회 요청 0건 — {"total":0}
+OBS mypage-6 {"usedLogoutUI":true,"kinds":["other","content"],"okB":true,"leakA":false}
+PASS mypage-6 mypage: 로그아웃 → B 로그인 → B 화면에 A 데이터가 한 프레임도 없음(A 요청 2초 지연 포함), B 데이터 표시 — B=true Aleak=false logoutUI=true
+OBS mypage-7 {"reqs":{"total":10,"rpc/my_account_id":2,"profiles":4,"accounts":2,"manager_centers":1,"memberships":1},"leak":false,"tail":"빈 빈계정 님 프로필 수정 › 수강권 보유한 수강권이 없어요 내 활동 알림함 › 예약 내역 › 구매 내역 › 포인트 내역 › 내 쿠폰 › 계정 프로필 관리 › 내 정보 관리 › 고객지원 1:1 문의 › 약관 및 정책"}
+PASS mypage-7 mypage: 데이터 없는 계정 — 다른 계정 데이터 노출 없음, 크래시 없음 — leak=false
+OBS calendar-1 {"kinds":["other","content"],"okA":true,"leakB":false,"reqs":{"total":7,"rpc/my_account_id":2,"profiles":3,"accounts":1,"reservations":1}}
+PASS calendar-1 calendar: 최초 진입 — A 데이터 표시, B 데이터 노출 없음 — A=true Bleak=false
+OBS calendar-2 {"kinds":["other","content"],"reqs":{"total":7,"rpc/my_account_id":2,"profiles":3,"accounts":1,"reservations":1}}
+PASS calendar-2 calendar: 새로고침 후 동일 표시
+OBS calendar-3 {"crash":false,"dataDuringFailure":false,"retryBtn":0,"recovered":true}
+PASS calendar-3 calendar: 조회 실패(500) 시 크래시 없음·오류 상태, 다시 시도/재진입 후 정상 복구 — retry버튼=0 복구=true
+PASS calendar-4 calendar: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS calendar-5 {"total":0}
+PASS calendar-5 calendar: 로딩 후 6초 유휴 동안 추가 조회 요청 0건 — {"total":0}
+OBS calendar-6 {"usedLogoutUI":true,"kinds":["other","content"],"okB":true,"leakA":false}
+PASS calendar-6 calendar: 로그아웃 → B 로그인 → B 화면에 A 데이터가 한 프레임도 없음(A 요청 2초 지연 포함), B 데이터 표시 — B=true Aleak=false logoutUI=true
+OBS calendar-7 {"reqs":{"total":7,"rpc/my_account_id":2,"profiles":3,"accounts":1,"reservations":1},"leak":false,"tail":"‹ 예약 캘린더 내 캘린더에 추가 ‹ 2026.12 › 일 월 화 수 목 금 토 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 "}
+PASS calendar-7 calendar: 데이터 없는 계정 — 다른 계정 데이터 노출 없음, 크래시 없음 — leak=false
+OBS coupons-1 {"kinds":["other","content"],"okA":true,"leakB":false,"reqs":{"total":6,"rpc/my_account_id":2,"profiles":2,"accounts":1,"rpc/my_member_coupons":1}}
+PASS coupons-1 coupons: 최초 진입 — A 데이터 표시, B 데이터 노출 없음 — A=true Bleak=false
+OBS coupons-2 {"kinds":["other","content"],"reqs":{"total":6,"rpc/my_account_id":2,"profiles":2,"accounts":1,"rpc/my_member_coupons":1}}
+PASS coupons-2 coupons: 새로고침 후 동일 표시
+OBS coupons-3 {"crash":false,"dataDuringFailure":false,"retryBtn":1,"recovered":true}
+PASS coupons-3 coupons: 조회 실패(500) 시 크래시 없음·오류 상태, 다시 시도/재진입 후 정상 복구 — retry버튼=1 복구=true
+PASS coupons-4 coupons: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS coupons-5 {"total":0}
+PASS coupons-5 coupons: 로딩 후 6초 유휴 동안 추가 조회 요청 0건 — {"total":0}
+OBS coupons-6 {"usedLogoutUI":true,"kinds":["other","content"],"okB":true,"leakA":false}
+PASS coupons-6 coupons: 로그아웃 → B 로그인 → B 화면에 A 데이터가 한 프레임도 없음(A 요청 2초 지연 포함), B 데이터 표시 — B=true Aleak=false logoutUI=true
+OBS coupons-7 {"reqs":{"total":6,"rpc/my_account_id":2,"profiles":2,"accounts":1,"rpc/my_member_coupons":1},"leak":false,"tail":"‹ 내 쿠폰 보유한 쿠폰이 없어요 센터에서 쿠폰을 지급하면 여기에 표시돼요. 홈 찾기 예약 마이"}
+PASS coupons-7 coupons: 데이터 없는 계정 — 다른 계정 데이터 노출 없음, 크래시 없음 — leak=false
+OBS points-1 {"kinds":["other","content"],"okA":true,"leakB":false,"reqs":{"total":10,"rpc/my_account_id":2,"profiles":4,"accounts":1,"point_transactions":1,"rpc/my_point_balances":1,"center_settings":1}}
+PASS points-1 points: 최초 진입 — A 데이터 표시, B 데이터 노출 없음 — A=true Bleak=false
+OBS points-2 {"kinds":["other","content"],"reqs":{"total":10,"rpc/my_account_id":2,"profiles":4,"accounts":1,"point_transactions":1,"rpc/my_point_balances":1,"center_settings":1}}
+PASS points-2 points: 새로고침 후 동일 표시
+OBS points-3 {"crash":false,"dataDuringFailure":false,"retryBtn":0,"recovered":true}
+PASS points-3 points: 조회 실패(500) 시 크래시 없음·오류 상태, 다시 시도/재진입 후 정상 복구 — retry버튼=0 복구=true
+PASS points-4 points: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS points-5 {"total":0}
+PASS points-5 points: 로딩 후 6초 유휴 동안 추가 조회 요청 0건 — {"total":0}
+OBS points-6 {"usedLogoutUI":true,"kinds":["other","content"],"okB":true,"leakA":false}
+PASS points-6 points: 로그아웃 → B 로그인 → B 화면에 A 데이터가 한 프레임도 없음(A 요청 2초 지연 포함), B 데이터 표시 — B=true Aleak=false logoutUI=true
+OBS points-7 {"reqs":{"total":9,"rpc/my_account_id":2,"profiles":4,"accounts":1,"point_transactions":1,"rpc/my_point_balances":1},"leak":false,"tail":"‹ 포인트 내역 보유 포인트 0P 포인트 내역이 없어요 후기 작성이나 이벤트 참여로 포인트를 받을 수 있어요. 홈 찾기 예약 마이"}
+PASS points-7 points: 데이터 없는 계정 — 다른 계정 데이터 노출 없음, 크래시 없음 — leak=false
+OBS purchases-1 {"kinds":["other","content"],"okA":true,"leakB":false,"reqs":{"total":9,"rpc/my_account_id":2,"profiles":3,"accounts":1,"memberships":1,"payments":1,"orders":1}}
+PASS purchases-1 purchases: 최초 진입 — A 데이터 표시, B 데이터 노출 없음 — A=true Bleak=false
+OBS purchases-2 {"kinds":["other","content"],"reqs":{"total":9,"rpc/my_account_id":2,"profiles":3,"accounts":1,"memberships":1,"payments":1,"orders":1}}
+PASS purchases-2 purchases: 새로고침 후 동일 표시
+OBS purchases-3 {"crash":false,"dataDuringFailure":true,"retryBtn":0,"recovered":true}
+PASS purchases-3 purchases: 조회 실패(500) 시 크래시 없음·오류 상태, 다시 시도/재진입 후 정상 복구 — retry버튼=0 복구=true
+PASS purchases-4 purchases: 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS purchases-5 {"total":0}
+PASS purchases-5 purchases: 로딩 후 6초 유휴 동안 추가 조회 요청 0건 — {"total":0}
+OBS purchases-6 {"usedLogoutUI":true,"kinds":["other","content"],"okB":true,"leakA":false}
+PASS purchases-6 purchases: 로그아웃 → B 로그인 → B 화면에 A 데이터가 한 프레임도 없음(A 요청 2초 지연 포함), B 데이터 표시 — B=true Aleak=false logoutUI=true
+OBS purchases-7 {"reqs":{"total":8,"rpc/my_account_id":2,"profiles":3,"accounts":1,"memberships":1,"orders":1},"leak":false,"tail":"‹ 구매 내역 전체 수강권 상품 날짜 선택 ~ 날짜 선택 구매 내역이 없어요 센터에서 수강권과 상품을 살펴보세요. 센터 찾아보기 홈 찾기 예약 마이"}
+PASS purchases-7 purchases: 데이터 없는 계정 — 다른 계정 데이터 노출 없음, 크래시 없음 — leak=false
+OBS mypage-8 {"reqs":{"total":8,"rpc/my_account_id":1,"profiles":2,"accounts":1,"manager_centers":1,"memberships":1,"reservations":1,"payments":1},"spinnerOrBlankFrames":0}
+PASS mypage-8 앱 복귀 재조회: 수강권 조회 1회 추가, 화면은 계속 A 수강권을 표시(스피너·빈 화면 프레임 0) — {"total":8,"rpc/my_account_id":1,"profiles":2,"accounts":1,"manager_centers":1,"memberships":1,"reservations":1,"payments":1}
+OBS mypage-9 {"shown":true}
+PASS mypage-9 초기 조회(2초 지연) 중 복귀 재조회가 겹쳐도 스피너가 남지 않고 A 수강권 표시, 늦게 온 응답 후에도 유지 — 표시까지 1759ms
+PASS X-nowrite 조회 외 쓰기 요청(환불·취소·쿠폰 사용 등) 0건
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=40 fail=0 blocked=0

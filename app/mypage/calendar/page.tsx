@@ -12,6 +12,7 @@ import Loading from "../../components/Loading";
 import CalendarAddSheet from "../../components/CalendarAddSheet";
 import { addCalendarEvents, describeCalendarResult, detectCalendarPlatform, type CalendarAddResult } from "../../../lib/calendarAdd";
 import { filterEventsByMonth, reservationToEvent, type CalendarEventItem } from "../../../lib/calendarEvents";
+import { useLatestRequest } from "../../components/useLatestRequest";
 import {
   fetchMyReservationsForCalendar, updateReservationMemo,
   type CalReservation,
@@ -35,13 +36,16 @@ export default function CalendarPage() {
   // 앱(iOS/Android)에서는 선택 시트, 웹/구버전 앱은 기존처럼 바로 .ics 내보내기.
   const [sheet, setSheet] = useState<{ items: CalendarEventItem[]; subtitle?: string; mode: "select" | "single" } | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try { setResv(await fetchMyReservationsForCalendar()); }
-    catch (e: any) { setError(e.message); }
-    finally { setLoading(false); }
-  }, []);
-  useEffect(() => { load(); }, [load]);
+  // Issue #274 Batch 4B — 조회 응답은 최신 요청일 때만 반영하고(상태 변경은 then/catch/finally 콜백 안), 언마운트 때 늦은 응답은 버린다. 첫 진입은 초기 상태(loading=true, error=null)에서 바로 조회(월 이동은 받아 둔 목록을 거를 뿐 재조회 없음).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    const current = latest.start();
+    return fetchMyReservationsForCalendar()
+      .then((list) => { if (current()) setResv(list); })
+      .catch((e: any) => { if (current()) setError(e.message); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   const pad = (n: number) => String(n).padStart(2, "0");
   // 점은 센터 기준으로 색을 구분한다(요청: 같은 날 예약이 여러 건이어도 같은 센터면 점 하나만,

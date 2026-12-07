@@ -14,6 +14,7 @@ import Loading from "../../components/Loading";
 import EmptyState from "../../components/EmptyState";
 import { fetchMyPointHistory, type PointHistoryItem } from "../../../lib/mypage";
 import { fetchAllMyPoints, type PointBalance } from "../../../lib/reviews";
+import { useLatestRequest } from "../../components/useLatestRequest";
 
 function fmtDateHeader(d: string) {
   const dt = new Date(d + "T00:00:00+09:00");
@@ -28,18 +29,18 @@ export default function PointHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const [history, myBalances] = await Promise.all([fetchMyPointHistory(), fetchAllMyPoints()]);
-      setItems(history);
-      setBalances(myBalances);
-    }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, []);
+  // Issue #274 Batch 4B — 조회 응답은 최신 요청일 때만 반영하고(상태 변경은 then/catch/finally 콜백 안), 언마운트 때 늦은 응답은 버린다.
+  //  첫 진입은 초기 상태(loading=true, error=null)에서 바로 조회한다(수동 재조회 없는 화면).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    const current = latest.start();
+    return Promise.all([fetchMyPointHistory(), fetchAllMyPoints()])
+      .then(([history, myBalances]) => { if (!current()) return; setItems(history); setBalances(myBalances); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   // 날짜별 그룹
   const byDate: Record<string, PointHistoryItem[]> = {};
