@@ -1,0 +1,31 @@
+[main-full-w1] KST 12-07 23:41:47 exit=1  Test Files 1 failed | 51 passed (52)  Tests 10 failed | 318 passed | 3 skipped (331) 
+[main-full-w1]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-full-w1] KST 12-07 23:43:35 exit=1  Test Files 1 failed | 51 passed (52)  Tests 3 failed | 325 passed | 3 skipped (331) 
+[fix-full-w1]      3  FAIL  tests/integration/account-deletion-anonymization.test.ts 
+[main-solo-w1] KST 12-07 23:44:09 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-w1]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-w1] KST 12-07 23:44:44 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 1 done 23:44
+[main-full-w2] KST 12-07 23:46:17 exit=1  Test Files 1 failed | 51 passed (52)  Tests 10 failed | 318 passed | 3 skipped (331) 
+[main-full-w2]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-full-w2] KST 12-07 23:47:55 exit=0  Test Files 52 passed (52)  Tests 328 passed | 3 skipped (331) 
+[main-solo-w2] KST 12-07 23:48:29 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-w2]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-w2] KST 12-07 23:49:04 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 2 done 23:49
+[main-full-w3] KST 12-07 23:50:43 exit=1  Test Files 1 failed | 51 passed (52)  Tests 10 failed | 318 passed | 3 skipped (331) 
+[main-full-w3]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-full-w3] KST 12-07 23:52:28 exit=0  Test Files 52 passed (52)  Tests 328 passed | 3 skipped (331) 
+[main-solo-w3] KST 12-07 23:53:03 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-w3]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-w3] KST 12-07 23:53:39 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 3 done 23:53
+[main-full-w4] KST 12-07 23:55:23 exit=1  Test Files 1 failed | 51 passed (52)  Tests 10 failed | 318 passed | 3 skipped (331) 
+[main-full-w4]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-full-w4] KST 12-07 23:57:17 exit=1  Test Files 1 failed | 51 passed (52)  Tests 1 failed | 327 passed | 3 skipped (331) 
+[fix-full-w4]      1  FAIL  tests/integration/class-cancel-deadline-override.test.ts 
+[main-solo-w4] KST 12-07 23:57:55 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-w4]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-w4] KST 12-07 23:58:28 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 4 done 23:58
+ALLDONE
