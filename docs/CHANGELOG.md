@@ -1,9 +1,14 @@
 # CHANGELOG
 
+## 2026-12-07 — Integration `manager-set-attendance` memberships fixture 순서 의존 수정 (Issue #289, `fix/integration-membership-fixture-order-20261207`, 기준 `f4558598`, 운영 미반영 — PR 단계)
+- 결함(테스트 fixture, 앱 RLS 결함 아님): `tests/integration/manager-set-attendance-membership-integrity.test.ts` 가 회원(userB) 세션으로 `createTestMembership` 을 호출 — 회원에게는 `memberships` INSERT RLS 가 없어, 다른 파일이 같은 "통합테스트 수강권" 행을 미리 만들어 둔 경우에만 통과하고 새 DB 단독 실행은 `new row violates row-level security policy for table "memberships"` 로 10건 실패. 전수 추적 결과(108회 호출 중) **회원 세션에서 이 헬퍼를 부르는 파일은 이 파일 하나**(나머지 20개 파일은 매니저 세션).
+- 수정(테스트 전용): `createTestMembership` 에 `fixtureAdmin` 옵션 추가(기본 false = 기존 동작 그대로, 매니저 세션 호출부 영향 없음) — true 면 찾기·만들기를 fixture admin(service_role)으로 수행, 반환값에 `created` 추가. 이 파일만 `fixtureAdmin:true` 로 직접 준비하고 **이 파일이 새로 만든 수강권 행만 id 로 추적해 afterAll 에서 정리**(다른 파일이 만든 공유 행 보존). 만료일 계산을 `tests/helpers/fixtureDates.ts`(`testMembershipExpiryDate`, 동작 동일)로 분리하고 고정 시각 단위 테스트(`tests/unit/integrationFixtureDates.test.ts`, KST 오후·23:59·00:01·UTC/KST 날짜 상이·월말·연말·윤년) 추가. 앱 코드·SQL·RLS·결제 변경 없음.
+- 검증: 수정 전 main 새 DB 단독 실행 10건 실패 재현 → 수정 후 단독 11/11 ×3(같은 DB 연속), 전체 Integration 52 files/328 passed(기본·셔플 시드 1·2·3·7), 단독 후 전체 328, 누수 0(수강권·수업·예약 행 수 불변), Vitest 3,371, tsc 0, ESLint 111 E/27 W 유지·`set-state-in-effect` 36, build PASS. 자정(KST) 전후 실제 시계 검증과 순서 의존 vs 날짜 경계 분리 결과는 QA 보고서 `docs/qa/integration-membership-fixture-order-20261207/REPORT.md`. 관련 #279(다른 파일), 이전 Batch 4B 조사 기록(Issue #289 등록 완료).
+
 ## 2026-12-07 — 마이페이지·구매내역 마운트 fetch 5건 정리 (Issue #274 Batch 4B, `refactor/react-hooks-mypage-fetch-batch4b-20261207`, 기준 `b8cad441`, 운영 미반영 — PR 단계)
 - `react-hooks/set-state-in-effect` **41 → 36**(5건 해결), ESLint 에러 116 → **111**, 경고 27 유지, 신규 0. 대상: `mypage/page`·`mypage/calendar`·`mypage/coupons`·`mypage/points`·`purchases`.
 - Batch 3·4A 의 `useLatestRequest` 재사용: 조회 함수를 Promise 체인으로 두고 최신 요청일 때만 상태 반영, 언마운트 시 늦은 응답 무시, 첫 진입은 초기 상태(loading=true)에서 바로 조회. 수동 재조회(다시 시도·환불/주문취소 직후)는 `load` 래퍼로 유지. 마이페이지의 앱 복귀 재조회(PERF-013)는 `fetchData({ background: true })`(조용히 교체) — 겹침 시 최근 요청 완료 기준으로 로딩 표시를 내림. 환불·취소·주문 상태 변경 로직, 쿠폰·포인트·구매내역 응답 의미·계산·UI 변경 없음.
-- 검증: 격리 브라우저 QA `tests/qa/managerFetch/mypageBatch4b.mjs` 수정 전·후 40/40(프레임 시퀀스·요청 수 동일, 계정 A→B 전환 시 A 데이터 노출 0프레임 — 이전 계정 요청 2초 지연 포함), 회귀(Part A·B, Batch 1~4A, NICEPAY 27/27, sheetCheckout 41/41 등) 동일, Integration 328/328(16:53 KST). Integration 자정 시각 의존은 수정 전 main 에서도 동일 — 조사 기록·Issue 초안은 QA 보고서 §7. SQL·RLS·결제 변경 없음.
+- 검증: 격리 브라우저 QA `tests/qa/managerFetch/mypageBatch4b.mjs` 수정 전·후 40/40(프레임 시퀀스·요청 수 동일, 계정 A→B 전환 시 A 데이터 노출 0프레임 — 이전 계정 요청 2초 지연 포함), 회귀(Part A·B, Batch 1~4A, NICEPAY 27/27, sheetCheckout 41/41 등) 동일, Integration 328/328(16:53 KST). Integration 자정 시각 의존은 수정 전 main 에서도 동일 — 조사 기록은 QA 보고서 §7, 별도 Issue #289 로 등록(2026-12-07). SQL·RLS·결제 변경 없음.
 
 ## 2026-12-06 — checkout 쿠폰 목록 상품 범위 수정 (Issue #283 Part B, `fix/checkout-coupon-product-scope-20261206`, 기준 `20b71eb1`, 운영 미반영 — PR 단계)
 - 결함(기존, 수정 전 main 에서 재현): 쿠폰 적용 가능 상품끼리(A→B) 같은 checkout 화면에서 바뀔 때 B 의 쿠폰 조회 완료 전까지 A 전용 쿠폰이 B 화면에 남았고(응답이 느리면 수 초), A 전용 쿠폰을 골라 둔 채 B 로 가면 선택 id 가 남아 화면은 비선택 상태가 되고 A 로 돌아오면 선택이 되살아났다.

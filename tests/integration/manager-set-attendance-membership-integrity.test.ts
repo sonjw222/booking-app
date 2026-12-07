@@ -37,6 +37,16 @@ let centerAId: string;
 let originalSettings: CenterSettings;
 
 const cleanupClassIds: string[] = [];
+// [Issue #289] 이 파일이 새로 만든 수강권 행의 id — afterAll 에서 이 행만 지운다(다른 파일이 만든 공유 "통합테스트 수강권" 행은 건드리지 않음).
+const createdMembershipIds: string[] = [];
+
+// 이 파일은 회원(userB) 세션에서도 수강권이 필요하다. 회원에게는 memberships INSERT 권한(RLS)이 없으므로 앱 정책은 그대로 두고, 테스트 fixture 만 fixture admin 경로로 직접 준비한다
+// — 다른 테스트 파일이 먼저 만들어 둔 수강권에 기대지 않는다(단독 실행·순서 변경에서도 동일).
+async function prepareMembership(profileId: string): Promise<{ id: string; remainingCount: number | null }> {
+  const m = await createTestMembership(centerAId, profileId, { remainingCount: 3, fixtureAdmin: true });
+  if (m.created) createdMembershipIds.push(m.id);
+  return m;
+}
 
 // 이 describe 스위트 전체가 makeConfirmedReservation()/makeWaitlistedReservation()을
 // 여러 번 호출하며 매번 userB로 새 수업을 예약한다. 공유 테스트센터에 daily_book_limit이
@@ -77,7 +87,7 @@ async function makeConfirmedReservation(): Promise<{ reservationId: string; memb
   const cls = await createFutureTestClass(centerAId, { title: "ATT-SEC 확정", capacity: 8, hoursFromNow: nextHoursFromNow(48) });
   cleanupClassIds.push(cls.id);
   await asUserB();
-  await createTestMembership(centerAId, userB.profileId, { remainingCount: 3 });
+  await prepareMembership(userB.profileId);
   const res = await reserveAsCurrentUser(cls.id, userB.profileId);
   expect(res.status).toBe("confirmed");
   // reserve_class()는 p_membership_id를 받지 않고 내부적으로 알아서 소진할 membership을
@@ -103,12 +113,12 @@ async function makeWaitlistedReservation(): Promise<{ reservationId: string; mem
   cleanupClassIds.push(cls.id);
 
   await asUserB();
-  await createTestMembership(centerAId, userB.profileId, { remainingCount: 3 });
+  await prepareMembership(userB.profileId);
   const fillerRes = await reserveAsCurrentUser(cls.id, userB.profileId);
   expect(fillerRes.status).toBe("confirmed");
 
   await asManagerA();
-  const mem = await createTestMembership(centerAId, managerA.profileId, { remainingCount: 3 });
+  const mem = await prepareMembership(managerA.profileId);
   const remainingBefore = (await fetchMembershipRemaining(mem.id)) ?? 0;
   const res = await reserveAsCurrentUser(cls.id, managerA.profileId);
   expect(res.status).toBe("waitlisted");
@@ -141,6 +151,11 @@ afterAll(async () => {
     try { await cleanupTestClassAdmin(classId); } catch (e) { errors.push(errorMessage(e)); }
   }
   try { await saveSettings(centerAId, originalSettings); } catch (e) { errors.push(errorMessage(e)); }
+  // 수업·예약을 먼저 지운 뒤(위), 이 파일이 새로 만든 수강권 행만 id 로 지운다.
+  if (createdMembershipIds.length > 0) {
+    const { error } = await getFixtureAdminClient().from("memberships").delete().in("id", createdMembershipIds);
+    if (error) errors.push(`수강권 정리 실패: ${error.message}`);
+  }
   if (errors.length > 0) throw new Error("정리 실패:\n" + errors.join("\n"));
 }, 30000);
 

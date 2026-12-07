@@ -1,0 +1,6 @@
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/qa-int-base-g40
+      Running tests with seed "2"
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)
+   Start at  19:09:26
+   Duration  60.97s (transform 394ms, setup 279ms, import 1.79s, tests 55.91s, environment 2ms)

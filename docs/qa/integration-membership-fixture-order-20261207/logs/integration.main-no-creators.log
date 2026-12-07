@@ -1,0 +1,5 @@
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/qa-int-base-g40
+ Test Files  47 passed (47)
+      Tests  291 passed | 3 skipped (294)
+   Start at  19:13:06
+   Duration  59.49s (transform 463ms, setup 263ms, import 1.72s, tests 54.69s, environment 2ms)
