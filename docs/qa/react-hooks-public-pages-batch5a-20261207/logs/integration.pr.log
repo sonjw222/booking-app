@@ -1,0 +1,7 @@
+> booking-app@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/refactor-public-batch5a-20261207
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)
+   Start at  00:09:20
+   Duration  60.23s (transform 427ms, setup 257ms, import 1.69s, tests 55.41s, environment 2ms)

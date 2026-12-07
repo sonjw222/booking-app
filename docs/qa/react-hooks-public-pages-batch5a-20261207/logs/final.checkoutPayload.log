@@ -1,0 +1,15 @@
+OBS setup {"price1":36000,"price2":64000,"hasIds":true}
+OBS P1 {"inflight":true,"shown":[],"discountRow":"","order":{"product":"P2","amount":64000,"discount_amount":0,"member_coupon_id":null}}
+PASS P1 응답 도착 전 결제(쿠폰 응답 대기 중 확인): A 전용 쿠폰 id 가 B 주문에 실리지 않음, 할인 0, 금액 = B 정가(화면 선택·할인과 payload 일치) — coupon=null discount=0 amount=64000(정가 64000)
+OBS P2 {"discountRow":"","order":{"amount":64000,"discount_amount":0,"member_coupon_id":null}}
+PASS P2 공통 쿠폰 선택 후 B 로 변경, 응답 전 결제(응답 대기 중 확인): A 전용 id 없음, payload 의 쿠폰·할인·금액이 서로 일치(쿠폰 없음+정가 또는 공통 쿠폰+할인) — coupon=null discount=0 amount=64000
+OBS P3 {"shown":["[QA] 쿠폰-공통"],"discountRow":"쿠폰 할인\n-500원","order":{"amount":63500,"discount_amount":500,"member_coupon_id":"b12bbb34-e32f-4088-8dcd-137fa5c61dbd"}}
+PASS P3 응답 도착 후 결제: 현재 상품(B)에도 유효한 공통 쿠폰 선택 유지 — payload 의 공통 쿠폰 id·할인 500·금액 일치, 화면 선택과 동일 — coupon=공통 discount=500 amount=63500
+OBS P4 {"shown":["쿠폰 사용 안 함"],"order":{"amount":64000,"discount_amount":0,"member_coupon_id":null}}
+PASS P4 응답 도착 후 결제: 무효화된 A 전용 선택은 해제되어 payload 에 쿠폰 id 없음("쿠폰 사용 안 함" 표시와 일치) — coupon=null discount=0 amount=64000
+OBS P5 {"order":{"amount":35000,"discount_amount":1000,"member_coupon_id":"1f75e248-74a3-4ec9-bd94-15f993ff5408"}}
+PASS P5 상품 전환 없이 A 전용 쿠폰 선택 후 결제: payload 에 A 쿠폰 id·할인 1000·금액 = 정가-1000 (정상 경로 그대로) — coupon=A전용 discount=1000 amount=35000(정가 36000)
+PASS X-noorder 실제 주문 생성 0건(주문 insert 는 차단 응답, DB orders 행 수 불변) — 전 0 후 0
+PASS X-pageerror pageerror 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=8 fail=0 blocked=0

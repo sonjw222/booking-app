@@ -50,16 +50,19 @@ let homeDataCache: {
 const HOME_CACHE_TTL_MS = 30_000;
 
 export default function Home() {
-  const [centers, setCenters] = useState<HomeCenter[]>([]);
-  const [classes, setClasses] = useState<HomeClass[]>([]);
+  // Issue #274 Batch 5A — 홈 탭 재진입 시 TTL 이내의 캐시를 "첫 렌더부터" 보여준다(마운트 때 한 번만 읽음 — 예전엔 effect 안에서 상태를 채워 한 프레임 빈 목록이 먼저 그려졌다).
+  //  캐시는 클라이언트 조회가 끝난 뒤에만 채워지므로 서버 렌더·첫 하이드레이션에서는 항상 비어 있어(null) 서버/클라이언트 첫 렌더가 일치한다. 아래 effect 는 캐시와 무관하게 항상 새로 조회한다(데이터 정확성·권한은 캐시가 결정하지 않음).
+  const [initialCache] = useState(() => (homeDataCache && Date.now() - homeDataCache.at < HOME_CACHE_TTL_MS ? homeDataCache : null));
+  const [centers, setCenters] = useState<HomeCenter[]>(initialCache?.centers ?? []);
+  const [classes, setClasses] = useState<HomeClass[]>(initialCache?.classes ?? []);
   const [myUpcoming, setMyUpcoming] = useState<HomeClass[]>([]);
   const [nextReservation, setNextReservation] = useState<NextReservation | null>(null);
   const [unread, setUnread] = useState(0);
-  const [banners, setBanners] = useState<HomeBanner[]>([]);
-  const [catList, setCatList] = useState<ServiceCategory[]>([]);
+  const [banners, setBanners] = useState<HomeBanner[]>(initialCache?.banners ?? []);
+  const [catList, setCatList] = useState<ServiceCategory[]>(initialCache?.categories ?? []);
   const [bannerIdx, setBannerIdx] = useState(0);
   const touchStartX = useRef(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCache);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [isManager, setIsManager] = useState(false);
   const [isNicepayReviewer, setIsNicepayReviewer] = useState(false);
@@ -234,17 +237,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    // 탭을 옮겼다 홈으로 돌아왔을 때(TTL 이내) 마지막 결과를 먼저 보여줘 목록이 잠깐
-    // 비었다 채워지는 게 안 보이게 한다 — 아래에서 항상 새로 fetch하므로 데이터
-    // 정확성에는 영향 없다(자세한 설명은 파일 상단 homeDataCache 주석 참고).
-    if (homeDataCache && Date.now() - homeDataCache.at < HOME_CACHE_TTL_MS) {
-      setCenters(homeDataCache.centers);
-      setClasses(homeDataCache.classes);
-      setBanners(homeDataCache.banners);
-      setCatList(homeDataCache.categories);
-      setLoading(false);
-    }
-
     (async () => {
       // 홈은 전국 센터를 기본 조회한다. 20km 조건은 검색 페이지에서 사용자가
       // '내 주변 20km' 버튼을 눌렀을 때만 적용하므로 홈 진입 시 GPS를 요청하지 않는다.
