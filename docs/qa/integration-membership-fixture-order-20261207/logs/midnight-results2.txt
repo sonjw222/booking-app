@@ -1,0 +1,16 @@
+[main-full-b1] KST 12-08 00:01:30 exit=1  Test Files 2 failed | 50 passed (52)  Tests 12 failed | 316 passed | 3 skipped (331) 
+[main-full-b1]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[main-full-b1]      2  FAIL  tests/integration/reservation-cancel-grace-period.test.ts 
+[fix-full-b1] KST 12-08 00:03:01 exit=0  Test Files 52 passed (52)  Tests 328 passed | 3 skipped (331) 
+[main-solo-b1] KST 12-08 00:03:35 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-b1]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-b1] KST 12-08 00:04:09 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 1 done 00:04
+[main-full-b2] KST 12-08 00:05:45 exit=1  Test Files 1 failed | 51 passed (52)  Tests 10 failed | 318 passed | 3 skipped (331) 
+[main-full-b2]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-full-b2] KST 12-08 00:07:23 exit=0  Test Files 52 passed (52)  Tests 328 passed | 3 skipped (331) 
+[main-solo-b2] KST 12-08 00:07:58 exit=1  Test Files 1 failed (1)  Tests 10 failed | 1 passed (11) 
+[main-solo-b2]     10  FAIL  tests/integration/manager-set-attendance-membership-integrity.test.ts 
+[fix-solo-b2] KST 12-08 00:08:31 exit=0  Test Files 1 passed (1)  Tests 11 passed (11) 
+--- window 2 done 00:08
+ALLDONE

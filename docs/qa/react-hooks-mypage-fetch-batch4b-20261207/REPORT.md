@@ -51,7 +51,7 @@ Issue #283 Part A `memberSearch` 21/21 · Part B `checkoutCoupon` 17/17 · `chec
 - **수정 전 main 도 같은 시각에 동일 실패**(2026-12-06 23:58: 6개 파일 20건, 12-07 00:03: 같은 파일 10건), PR/브랜치 코드 유무와 무관(통합 테스트는 `app/*` 화면 코드를 import 하지 않음). 같은 코드가 다른 시각에는 통과: 12-06 오후 328/328, 23:51(main)·23:54(PR) 통과, **12-07 16:53 KST 328/328**. 같은 시간대 안에서도 통과·실패가 섞여 있어 "시각 창"만으로는 설명되지 않는 간헐성(스택 재기동 후 첫 실행도 포함).
 - 재현 조건: 새 스택(`stack.sh down → up → bootstrapEphemeral`) 직후 전체 실행, 위 시각대. 단독 실행(해당 파일만)은 **언제든 실패** — 이 파일은 `userB` 세션으로 `createTestMembership`(회원은 `memberships` INSERT RLS 없음 → 이미 존재하는 "통합테스트 수강권" 행이 있어야 admin UPDATE 경로로 통과)를 호출하므로 앞선 파일이 그 행을 만들어 두는 **파일 순서 의존**이 있다.
 - 원인 가설(미확정): (1) 파일 순서 의존 픽스처 + 자정 부근 시각에서 앞선 파일의 수강권/수업 생성이 달라짐(`hoursFromNow`·KST 일자 계산) (2) 시각대별 DB 상태 차이. 확정하려면 시각을 고정(예: 가짜 시계)한 재현이 필요 — 시각을 바꾸는 것만으로 해결로 판단하지 않았고 테스트는 수정하지 않았다.
-- GitHub Issue 중복 확인: `integration 시각/자정`·`manager-set-attendance-membership-integrity` 검색 결과 **중복 없음**(열린 이슈 #274, #275 만 존재) → **별도 Issue 등록 권장**(초안은 `docs/qa/react-hooks-mypage-fetch-batch4b-20261207/INTEGRATION_TIME_DEPENDENCE_ISSUE_DRAFT.md`). 현재는 TODO P3 로만 기록되어 있다.
+- GitHub Issue 중복 확인: `integration 시각/자정`·`manager-set-attendance-membership-integrity` 검색 결과 **중복 없음**(열린 이슈 #274, #275 만 존재) → 별도 Issue **#289** 로 등록됨(2026-12-07, 초안 `INTEGRATION_TIME_DEPENDENCE_ISSUE_DRAFT.md`).
 
 ## 8. BLOCKED / 한계
 - 실기기 전용(iOS/Android 제스처·카드사 앱 실복귀) — 이번 변경과 무관.
