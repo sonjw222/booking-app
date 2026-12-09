@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabaseClient";
+import { testMembershipExpiryDate } from "../helpers/fixtureDates";
 
 export function requireEnv(name: string): string {
   const value = process.env[name];
@@ -640,18 +641,22 @@ export async function createKstSameDayFutureClass(
 // 요청받은 상태로 덮어쓴다. 상태(active/expired)가 달라도 같은 행을 재사용해 그 상태로
 // 되돌린다 — 이 헬퍼를 쓰는 테스트들은 "정확히 이 속성을 가진 나만의 수강권 1개"만 필요로
 // 하지, 과거 호출과 동시에 여러 개 공존해야 하는 케이스는 없다(파일별 감사로 확인).
+//
+// [Issue #289] fixtureAdmin:true 면 "행이 이미 있는지 찾기 + 없을 때 만들기"까지 fixture admin(service_role)으로 한다. 기본값(false)은 예전처럼 현재 세션(supabase 싱글턴)으로 찾고 만든다 —
+// 매니저 세션 호출부(이 헬퍼를 쓰는 거의 모든 파일)는 그대로다. 회원(userB) 세션에서 이 헬퍼를 부르면 회원에게는 memberships INSERT RLS 가 없어서, 다른 파일이 같은 행을 미리 만들어 둔 경우에만 통과하고
+// 새 DB 에서 단독 실행하면 RLS 로 실패했다(파일 실행 순서 의존). 그 세션에서 호출하는 파일은 fixtureAdmin:true 를 넘겨 다른 파일에 기대지 않고 직접 준비한다(앱 RLS 정책은 그대로 — 테스트 fixture 만 admin).
+// 반환값의 created 는 이 호출이 행을 새로 만들었는지(true) 이미 있던 행을 갱신했는지(false) — 호출 파일이 "자기가 만든 행만" 정리할 때 쓴다.
 export async function createTestMembership(
   centerId: string,
   profileId: string,
-  opts?: { remainingCount?: number; expired?: boolean }
-): Promise<{ id: string; remainingCount: number | null }> {
+  opts?: { remainingCount?: number; expired?: boolean; fixtureAdmin?: boolean }
+): Promise<{ id: string; remainingCount: number | null; created: boolean }> {
+  const db = opts?.fixtureAdmin ? getFixtureAdminClient() : supabase;
   const expired = opts?.expired ?? false;
   const remaining = opts?.remainingCount ?? 5;
-  const expiresAt = expired
-    ? new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10)
-    : new Date(Date.now() + 60 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const expiresAt = testMembershipExpiryDate(expired);
 
-  const { data: existing, error: findErr } = await supabase
+  const { data: existing, error: findErr } = await db
     .from("memberships")
     .select("id")
     .eq("profile_id", profileId)
@@ -678,10 +683,10 @@ export async function createTestMembership(
       .select("id, remaining_count")
       .single();
     if (error || !data) throw new Error(`테스트 수강권 갱신 실패: ${error?.message ?? "no data"}`);
-    return { id: data.id, remainingCount: data.remaining_count };
+    return { id: data.id, remainingCount: data.remaining_count, created: false };
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("memberships")
     .insert({
       profile_id: profileId,
@@ -696,7 +701,7 @@ export async function createTestMembership(
     .select("id, remaining_count")
     .single();
   if (error || !data) throw new Error(`테스트 수강권 생성 실패: ${error?.message ?? "no data"}`);
-  return { id: data.id, remainingCount: data.remaining_count };
+  return { id: data.id, remainingCount: data.remaining_count, created: true };
 }
 
 export async function fetchMembershipRemaining(membershipId: string): Promise<number | null> {

@@ -1,0 +1,6 @@
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/fix-int-membership-20261207
+      Running tests with seed "1"
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)
+   Start at  19:02:47
+   Duration  63.53s (transform 401ms, setup 262ms, import 1.76s, tests 58.51s, environment 2ms)
