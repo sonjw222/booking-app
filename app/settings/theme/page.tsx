@@ -7,7 +7,7 @@
 */
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { syncNativeWebViewBackground, syncNativeStatusBarStyle } from "../../../lib/nativeTheme";
 
 import { resolveThemePreviewMode, isThemeOptionSelected, type Theme, type PreviewMode } from "../../../lib/themeSettings";
@@ -66,17 +66,31 @@ function applyTheme(theme: Theme) {
   void syncNativeStatusBarStyle(effective === "charcoal");
 }
 
+// "지금 실제 OS가 다크모드인지" 구독 — 지금 고른 테마가 "system"이 아니어도(예: 다크 모드를 명시적으로 골라둔 상태) "시스템 설정 따르기" 옵션의 미리보기 스와치는
+// 실제 OS 설정이 바뀌면 그 즉시 갱신돼야 한다(예전에는 항상 구독하는 별도 effect 가 하던 일).
+function subscribeSystemDark(onChange: () => void) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+function getSystemDark() { return window.matchMedia("(prefers-color-scheme: dark)").matches; }
+function getSystemDarkOnServer() { return false; }
+
 export default function ThemeSettingsPage() {
   const [theme, setTheme] = useState<Theme>("system");
-  // "지금 실제 OS가 다크모드인지" — 미리보기 전용 상태다(앱에 실제 적용되는 테마 로직인
+  // "지금 실제 OS가 다크모드인지" — 미리보기 전용 값이다(앱에 실제 적용되는 테마 로직인
   // applyTheme()/resolveEffectiveTheme()와는 별개, 13번 요구사항: preview가 현재 시스템
   // 테마에 오염되면 안 되는 다른 두 옵션과 달리, "시스템 설정 따르기" 옵션의 preview만은
   // 반대로 이 값을 실시간으로 따라가야 한다).
-  const [systemDark, setSystemDark] = useState(false);
+  // Issue #274 Batch 5B — matchMedia 는 외부 저장소이므로 useSyncExternalStore 로 구독한다(구독 내용은 예전 effect 와 같다: "change" 이벤트 시 갱신). 서버 스냅샷은 false —
+  //  서버/첫 하이드레이션 렌더는 예전 초기값(false)과 같고, 마운트 뒤 실제 OS 값으로 갱신되는 동작도 같다(하이드레이션 불일치 없음).
+  const systemDark = useSyncExternalStore(subscribeSystemDark, getSystemDark, getSystemDarkOnServer);
 
   useEffect(() => {
-    const saved = (localStorage.getItem("app_theme") as Theme) || "system";
-    setTheme(saved);
+    // 저장된 테마 복원은 마운트 직후 한 번만(effect 본문에서 동기 setState 를 하지 않도록 마이크로태스크로 미룸 — 알림 설정·검색의 복원과 같은 방식). 저장소 접근 실패 시 기본값("system")을 유지한다.
+    let saved: Theme = "system";
+    try { saved = (localStorage.getItem("app_theme") as Theme) || "system"; } catch { /* 저장소 접근 실패 — 기본값 */ }
+    void Promise.resolve().then(() => setTheme(saved));
   }, []);
 
   useEffect(() => {
@@ -88,17 +102,6 @@ export default function ThemeSettingsPage() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [theme]);
-
-  // 위 effect와 별개로 항상 구독한다 — 지금 고른 테마가 "system"이 아니어도(예: 다크
-  // 모드를 명시적으로 골라둔 상태) "시스템 설정 따르기" 옵션의 미리보기 스와치는 실제
-  // OS 설정이 바뀌면 그 즉시 갱신돼야 한다.
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    setSystemDark(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   function choose(t: Theme) {
     setTheme(t);

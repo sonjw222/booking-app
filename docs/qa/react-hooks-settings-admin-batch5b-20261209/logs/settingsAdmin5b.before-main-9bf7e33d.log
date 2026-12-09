@@ -1,0 +1,41 @@
+OBS N1 {"앱을 닫아도 알림 받기":"false","예약 확정·취소 알림":"true","대기 승격 알림":"true","수업 리마인더":"true","혜택·이벤트 알림":"false"}
+PASS N1 저장된 설정 없음: 기본값(예약·대기 승격·리마인더 켜짐, 혜택 꺼짐), 하이드레이션 오류 0 — {"앱을 닫아도 알림 받기":"false","예약 확정·취소 알림":"true","대기 승격 알림":"true","수업 리마인더":"true","혜택·이벤트 알림":"false"}
+OBS N3 {"stored":{"reservation":true,"waitlist":true,"reminder":true,"marketing":true},"afterReload":"true","afterRevisit":"true"}
+PASS N3 토글한 설정이 저장되고 새로고침·다른 화면 이동 후 재진입에도 유지
+OBS N2 {"seq":["\"none\"","\"true\"","\"false\""],"final":{"예약":"false","대기":"true","리마인더":"false","혜택":"true"},"ssrDefaultOn":true}
+PASS N2 저장된 설정(예약 꺼짐·혜택 켜짐 등): 마운트 뒤 저장값으로 표시, 하이드레이션 오류 0 — {"앱을 닫아도 알림 받기":"false","예약 확정·취소 알림":"false","대기 승격 알림":"true","수업 리마인더":"false","혜택·이벤트 알림":"true"}
+OBS N5 {"A":"true","B":"true"}
+PASS N5 계정이 바뀌어도 이 기기에 저장된 알림 설정 정책 동일(A·B 같은 값)
+OBS N6 {"crashed":false,"defaults":"true","afterToggle":"false"}
+PASS N6 저장소 접근 실패: 크래시 없이 기본값 표시, 토글은 세션 안에서 반영
+OBS T1 {"attr":"burgundy","cs":"light","stored":null,"checked":["시스템 설정 따르기"]}
+PASS T1 저장된 테마 없음: '시스템 설정 따르기' 선택, 하이드레이션 오류 0 — {"attr":"burgundy","cs":"light","stored":null,"checked":["시스템 설정 따르기"]}
+OBS T4 {"afterChoose":{"attr":"burgundy","cs":"light","stored":"burgundy","checked":["기본 (라이트)"]},"afterReload":{"attr":"burgundy","cs":"light","stored":"burgundy","checked":["기본 (라이트)"]}}
+PASS T4 라이트를 고르면 저장(app_theme=burgundy)·<html data-theme=burgundy> 적용, 새로고침 후에도 선택·적용 유지
+OBS T5 {"dark":"charcoal","light":"burgundy"}
+PASS T5 '시스템 설정 따르기' 상태에서 OS 다크/라이트 변경 시 <html data-theme> 이 charcoal/burgundy 로 따라감 — dark=charcoal light=burgundy
+OBS T8 [{"bg":"rgb(255, 255, 255)","color":"rgb(23, 23, 25)","border":"rgb(10, 36, 70)","swatch":"rgba(0, 0, 0, 0)"},{"bg":"rgb(255, 255, 255)","color":"rgb(23, 23, 25)","border":"rgb(222, 222, 218)","swatch":"rgb(251, 251, 250)"},{"bg":"rgb(255, 255, 255)","color":"rgb(23, 23, 25)","border":"rgb(222, 222, 218)","swatch":"rgb(23, 24, 28)"}]
+PASS T8 라이트 모드 테마 설정 카드 스타일(배경·글자·테두리·스와치) 3개 옵션이 정상 렌더
+OBS T2 {"seq":["{\"attr\":null,\"sel\":\"\"}","{\"attr\":\"charcoal\",\"sel\":\"시스템 설정 따르기\"}","{\"attr\":\"charcoal\",\"sel\":\"다크 모드\"}"],"final":{"attr":"charcoal","cs":"dark","stored":"charcoal","checked":["다크 모드"]}}
+PASS T2 저장된 테마(다크 모드): 마운트 뒤 '다크 모드' 선택·data-theme=charcoal, 하이드레이션 오류 0 — {"attr":"charcoal","cs":"dark","stored":"charcoal","checked":["다크 모드"]}
+OBS T6 {"crashed":true,"errors":[]}
+FAIL T6 저장소 접근 실패: 화면이 크래시 없이 열림(옵션 3개 표시) — crashed=true
+OBS R4 {"denied":true,"reportsRequests":0}
+PASS R4 비운영자: 접근 불가 안내 표시, 신고 목록 조회 요청 0건 — {"total":6,"rpc/my_account_id":2,"profiles":2,"accounts":2}
+OBS R1 {"seq":["{\"d1\":false,\"d2\":false,\"rev\":false,\"dis\":false}","{\"d1\":true,\"d2\":true,\"rev\":false,\"dis\":false}"],"reqs":{"total":7,"rpc/my_account_id":2,"profiles":2,"accounts":2,"review_reports":1}}
+PASS R1 운영자 최초 조회: '대기' 탭에 대기 신고 2건만 표시 — {"d1":true,"d2":true,"rev":false,"dis":false}
+OBS R2 {"reviewed":true,"dismissed":true,"pending":true,"reqs":3}
+PASS R2 탭 전환(확인 완료·기각·대기)마다 해당 상태만 표시, 탭마다 목록 조회 1회 — {"total":3,"review_reports":3}
+OBS R5 {"errorShown":true,"recovered":true}
+PASS R5 신고 목록 조회 실패(500): 오류 표시, 다른 탭으로 이동하면 정상 조회·오류 해제 — err=true
+OBS R6 {"seq":["{\"pending\":false,\"dismissed\":false}","{\"pending\":false,\"dismissed\":true}"],"final":{"pending":false,"dismissed":true}}
+PASS R6 대기 탭 응답이 늦게 도착해도 최종 화면은 마지막 선택(기각) 목록만 — 늦은 이전 응답이 덮지 않음 — {"pending":false,"dismissed":true}
+PASS R7 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS R9 {"review_reports":1,"accounts":2}
+PASS R9 운영자 최초 진입: 신고 목록 조회 1회(중복 없음) — {"total":7,"rpc/my_account_id":2,"profiles":2,"accounts":2,"review_reports":1}
+OBS injected-storage-errors 4
+PASS X-nowrite 조회 외 쓰기 요청(신고 처리·삭제) 0건
+PASS X-pageerror 전 과정 pageerror 0건
+PASS X-hydration 하이드레이션 오류 전 과정 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=21 fail=1 blocked=0

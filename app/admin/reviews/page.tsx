@@ -17,6 +17,8 @@ import {
 } from "../../../lib/reviews";
 import { checkPlatformAdmin } from "../../../lib/admin";
 import Loading from "../../components/Loading";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 const STATUS_TABS: { key: ReviewReportStatus; label: string }[] = [
   { key: "pending", label: "대기" },
@@ -35,27 +37,39 @@ export default function AdminReviewReportsPage() {
 
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2000); }
 
+  // Issue #274 Batch 5B — 조회 응답은 "가장 최근에 시작한 요청"일 때만 반영(상태 변경은 then/catch/finally 콜백 안)하고, 탭(상태) 변경·재요청·언마운트 때 이전 응답은 버린다.
+  //  운영자 확인(checkPlatformAdmin)은 그대로 먼저 하고(비운영자는 조회 요청을 보내지 않음), 운영자일 때만 현재 상태 탭의 목록을 조회한다 — 예전의 두 effect(마운트 후 조회·상태 변경 시 재조회)를 하나로 합쳐 같은 시점에 같은 요청 수로 조회한다.
+  const latest = useLatestRequest();
+  const fetchData = useCallback((s: ReviewReportStatus) => {
+    const current = latest.start();
+    return fetchReviewReportsForAdmin(s)
+      .then((list) => { if (current()) setReports(list); })
+      .catch((e) => { if (current()) setError(errMsg(e)); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [latest]);
+  // 처리(확인/기각/삭제) 직후 재조회 — 로딩 표시 → 오류 초기화 → 조회(예전 load 와 동일).
   const load = useCallback(async (s: ReviewReportStatus) => {
     setLoading(true); setError(null);
-    try { setReports(await fetchReviewReportsForAdmin(s)); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, []);
+    await fetchData(s);
+  }, [fetchData]);
 
   useEffect(() => {
-    (async () => {
-      const admin = await checkPlatformAdmin();
+    let mounted = true;
+    void checkPlatformAdmin().then((admin) => {
+      if (!mounted) return;
       setIsAdmin(admin);
-      if (admin) await load(status);
-      else setLoading(false);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      if (!admin) setLoading(false);
+    });
+    return () => { mounted = false; };
   }, []);
 
+  // 탭(상태)이 바뀌면 같은 렌더에서 로딩 표시 + 오류 초기화(운영자 확인이 끝난 뒤에만 — 확인 전에는 처음부터 loading=true 라 그대로).
+  useResetOnChange([status], () => { if (isAdmin) { setLoading(true); setError(null); } });
   useEffect(() => {
-    if (isAdmin) load(status);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+    if (!isAdmin) return;
+    void fetchData(status);
+    return () => latest.cancel();
+  }, [isAdmin, status, fetchData, latest]);
 
   async function handleResolve(reportId: string, next: "reviewed" | "dismissed") {
     setBusyId(reportId);
