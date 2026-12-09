@@ -14,14 +14,21 @@ describe("app/page.tsx — 홈 재진입 캐시(homeDataCache)", () => {
     expect(source).toContain("const HOME_CACHE_TTL_MS = 30_000;");
   });
 
-  it("effect 시작 시 TTL 이내면 캐시된 값으로 먼저 state를 채운다", () => {
-    const idx = source.indexOf("if (homeDataCache && Date.now() - homeDataCache.at < HOME_CACHE_TTL_MS)");
+  // Issue #274 Batch 5A — 캐시 복원을 effect 안(동기 setState)에서 "첫 렌더의 초기 state"로 옮겼다. 의도는 같다: TTL 이내면 캐시된 값으로 먼저 보여주고(빈 목록 깜빡임 방지), 아래 effect 가 항상 새로 조회한다.
+  it("마운트 시 TTL 이내면 캐시된 값으로 state 를 먼저 채운다(초기 state)", () => {
+    const idx = source.indexOf("homeDataCache && Date.now() - homeDataCache.at < HOME_CACHE_TTL_MS");
     expect(idx).toBeGreaterThan(-1);
-    const after = source.slice(idx, idx + 300);
-    expect(after).toContain("setCenters(homeDataCache.centers)");
-    expect(after).toContain("setClasses(homeDataCache.classes)");
-    expect(after).toContain("setBanners(homeDataCache.banners)");
-    expect(after).toContain("setCatList(homeDataCache.categories)");
+    expect(source.slice(idx - 80, idx + 200)).toContain("useState(() =>");   // 마운트 때 한 번만 읽는 lazy 초기값
+    expect(source).toContain("useState<HomeCenter[]>(initialCache?.centers ?? [])");
+    expect(source).toContain("useState<HomeClass[]>(initialCache?.classes ?? [])");
+    expect(source).toContain("useState<HomeBanner[]>(initialCache?.banners ?? [])");
+    expect(source).toContain("useState<ServiceCategory[]>(initialCache?.categories ?? [])");
+    expect(source).toContain("useState(!initialCache)");   // 캐시가 있으면 로딩 표시 없이 시작
+  });
+
+  it("effect 안에서는 더 이상 캐시로 state 를 동기 설정하지 않고(set-state-in-effect), 항상 새로 조회한다", () => {
+    expect(source).not.toContain("setCenters(homeDataCache.centers)");
+    expect(source).toContain("fetchHomeCenters(), fetchHomeClasses()");
   });
 
   it("fetch가 끝나면 항상 캐시를 최신 결과로 갱신한다(신선도 유지 — 캐시가 fetch를 대신하지 않음)", () => {

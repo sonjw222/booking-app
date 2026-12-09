@@ -47,6 +47,8 @@ import { isFixedExpiryPassed } from "../../../lib/servicePeriod";
 import { useKstToday } from "../../../lib/useKstToday";
 import { loginHrefWithReturnToHere } from "../../../lib/postLoginReturn";
 import { shareLink } from "../../../lib/nativeShare";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 
 // 수강권 대분류(group_label) 기준으로 묶는다 — 라벨 없는 상품은 맨 위에 헤더 없이,
 // 라벨 있는 상품은 처음 등장한 순서대로 그룹 헤더를 붙여 보여준다(add_product_group_label.sql).
@@ -149,9 +151,12 @@ function CenterDetailContent() {
     else if (r === "unsupported") showToast("이 기기에서는 공유할 수 없어요");
   }
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
+  // Issue #274 Batch 5A — 센터 상세 조회. 응답은 "가장 최근에 시작한 요청"일 때만 화면 상태에 반영하고(상태 변경은 모두 then/catch/finally 콜백 안), 센터가 바뀌거나(A→B→A 빠른 이동 포함) 언마운트되면 이전 요청의 늦은 응답은 버린다.
+  //  조회 순서·병렬 구조·필수/선택 실패 처리(필수=notFound, 선택=조용히 무시)는 그대로이고, 예전처럼 응답이 모두 도착한 뒤(loading 해제 시점)에 화면이 나타난다(그동안은 로딩 화면만 보여 중간 상태가 보이지 않는다).
+  const latest = useLatestRequest();
+  const fetchData = useCallback(() => {
+    const current = latest.start();
+    return (async () => {
       // PERF-003 — 의존 관계: 상품(products) → 예약조건(rules)만 직렬(passIds 필요).
       // 나머지(상세/수업/상품체인/허용수강권/후기/내후기/보유이용권)는 서로 입력을 쓰지 않아
       // 전부 먼저 시작해 두고, 아래에서 기존과 같은 순서·같은 오류 처리로 결과만 기다린다.
@@ -174,25 +179,35 @@ function CenterDetailContent() {
       const hasPassP = settle(hasActivePassAtCenter(centerId));
 
       const detail = unwrap(await detailP);
-      if (!detail) { setNotFound(true); setLoading(false); return; }
-      setCenter(detail);
-      setClasses(unwrap(await classesP));
+      if (!detail) return { kind: "notFound" as const };
+      const classes = unwrap(await classesP);
       const { fetchedProducts, shown } = unwrap(await productsP);
-      setProducts(fetchedProducts);
-      setPassRules(shown.rules);
-      setRulesLoadFailed(shown.failed);
-      const allowed = await allowedP; if (allowed.ok) setAllowedPasses(allowed.value);
-      const rv = await reviewsP; if (rv.ok) setReviews(rv.value);
-      const mine = await myReviewP; if (mine.ok) setMyReview(mine.value);
-      const pass = await hasPassP; if (pass.ok) setHasPass(pass.value);
-    } catch {
-      setNotFound(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [centerId]);
+      return { kind: "ok" as const, detail, classes, fetchedProducts, shown, allowed: await allowedP, rv: await reviewsP, mine: await myReviewP, pass: await hasPassP };
+    })()
+      .then((r) => {
+        if (!current()) return;
+        if (r.kind === "notFound") { setNotFound(true); return; }
+        setCenter(r.detail);
+        setClasses(r.classes);
+        setProducts(r.fetchedProducts);
+        setPassRules(r.shown.rules);
+        setRulesLoadFailed(r.shown.failed);
+        if (r.allowed.ok) setAllowedPasses(r.allowed.value);
+        if (r.rv.ok) setReviews(r.rv.value);
+        if (r.mine.ok) setMyReview(r.mine.value);
+        if (r.pass.ok) setHasPass(r.pass.value);
+      })
+      .catch(() => { if (current()) setNotFound(true); })
+      .finally(() => { if (current()) setLoading(false); });
+  }, [centerId, latest]);
 
-  useEffect(() => { load(); }, [load]);
+  // 센터가 바뀌면(같은 page 컴포넌트에서 [id] 만 바뀌는 이동) 이전 센터의 값을 같은 렌더에서 첫 진입 상태로 되돌리고 로딩 화면으로 — 새 센터의 선택 조회가 실패해도 이전 센터의 후기·허용 수강권·보유 여부가 남지 않는다.
+  useResetOnChange([centerId], () => {
+    setLoading(true); setNotFound(false);
+    setCenter(null); setClasses([]); setProducts([]); setPassRules({}); setRulesLoadFailed(false);
+    setAllowedPasses({}); setReviews([]); setMyReview(null); setHasPass(false);
+  });
+  useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   // 예약창에서 "수강권 구매하기"로 들어오면 구매 시트 자동 오픈
   useEffect(() => {

@@ -46,7 +46,11 @@ export default function SearchPage() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
-      if (Array.isArray(saved)) setRecent(saved.filter((x): x is string => typeof x === "string").slice(0, 5));
+      if (Array.isArray(saved)) {
+        const list = saved.filter((x): x is string => typeof x === "string").slice(0, 5);
+        // 마운트 직후 한 번만 하는 복원 — effect 본문에서 동기 setState를 하지 않도록 마이크로태스크로 미룬다(아래 복원 effect 와 같은 방식). localStorage 는 서버에 없으므로 서버/첫 하이드레이션 렌더는 빈 목록이고 마운트 뒤에 채워진다(예전과 동일).
+        void Promise.resolve().then(() => setRecent(list));
+      }
     } catch { /* 잘못된 저장값은 무시 */ }
   }, []);
 
