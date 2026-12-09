@@ -105,7 +105,9 @@ export default function ThemeSettingsPage() {
 
   function choose(t: Theme) {
     setTheme(t);
-    localStorage.setItem("app_theme", t);
+    // Issue #294 — 저장소 쓰기가 막힌 환경(사생활 모드·저장 용량 초과·정책 차단)에서 setItem 이 던지는 예외가 사용자 화면(uncaught pageerror)으로 새지 않게 한다.
+    //  선택(상태·<html data-theme> 적용)은 이 세션에서 그대로 반영되고, 저장이 실패하면 새로고침 뒤에는 기존 저장값(없으면 "system")으로 복원된다 — 알림 설정(toggle)의 저장 실패 처리와 같은 방식.
+    try { localStorage.setItem("app_theme", t); } catch { /* 저장 실패 — 이 세션에서만 적용 */ }
   }
 
   return (

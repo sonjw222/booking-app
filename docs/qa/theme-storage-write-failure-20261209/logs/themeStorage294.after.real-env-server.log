@@ -1,0 +1,21 @@
+OBS 1 {"dark":{"sel":"다크 모드","attr":"charcoal","stored":"charcoal"},"light":{"sel":"기본 (라이트)","attr":"burgundy","stored":"burgundy"},"reload":{"sel":"다크 모드","attr":"charcoal","stored":"charcoal"},"revisit":{"sel":"다크 모드","attr":"charcoal","stored":"charcoal"},"clickErrors":[]}
+PASS 1 정상 저장: 다크/라이트 선택 → 저장값·data-theme 적용, 새로고침·재진입에도 유지, 클릭 예외 0
+OBS 8-9 {"system":{"sel":"시스템 설정 따르기","attr":"burgundy","stored":"system"},"osDark":"charcoal","osLight":"burgundy"}
+PASS 8-9 시스템 선택·OS 다크/라이트 변경: stored=system, data-theme 이 OS 설정을 따라감 — os dark=charcoal light=burgundy
+OBS V2 {"radios":3,"crashed":false,"clickErrors":[],"dark":"다크 모드/charcoal","light":"기본 (라이트)/burgundy","system":"시스템 설정 따르기/burgundy"}
+PASS V2 setItem 만 차단 · QuotaExceededError: 크래시 0·클릭 시 uncaught 예외 0·선택이 세션 내 적용(다크=charcoal, 라이트=burgundy) — crashed=false clickErrors=0
+OBS V5 {"radios":3,"crashed":false,"clickErrors":[],"dark":"다크 모드/charcoal","light":"기본 (라이트)/burgundy","system":"시스템 설정 따르기/burgundy"}
+PASS V5 setItem 만 차단 · SecurityError: 크래시 0·클릭 시 uncaught 예외 0·선택이 세션 내 적용(다크=charcoal, 라이트=burgundy) — crashed=false clickErrors=0
+OBS V3 {"radios":3,"crashed":false,"clickErrors":[],"dark":"다크 모드/charcoal","light":"기본 (라이트)/burgundy","system":"시스템 설정 따르기/burgundy"}
+PASS V3 getItem·setItem 모두 차단 · SecurityError: 크래시 0·클릭 시 uncaught 예외 0·선택이 세션 내 적용(다크=charcoal, 라이트=burgundy) — crashed=false clickErrors=0
+OBS V3q {"radios":3,"crashed":false,"clickErrors":[],"dark":"다크 모드/charcoal","light":"기본 (라이트)/burgundy","system":"시스템 설정 따르기/burgundy"}
+PASS V3q getItem·setItem 모두 차단 · QuotaExceededError: 크래시 0·클릭 시 uncaught 예외 0·선택이 세션 내 적용(다크=charcoal, 라이트=burgundy) — crashed=false clickErrors=0
+OBS 10b {"duringSession":"다크 모드/charcoal","afterReload":"기본 (라이트)/burgundy","stored":"burgundy","clickErrors":[]}
+PASS 10b 저장 실패(기존 저장값=라이트) 후 새로고침: 세션 내 다크 적용 → 새로고침하면 기존 저장값(라이트)으로 복원
+OBS 10c {"afterReload":"시스템 설정 따르기/burgundy"}
+PASS 10c 저장 실패(저장값 없음) 후 새로고침: 기본(시스템 설정 따르기)으로 복원
+OBS 12 {"designFingerprint":["rgb(255, 255, 255)|rgb(23, 23, 25)|rgb(10, 36, 70)|rgba(0, 0, 0, 0)","rgb(255, 255, 255)|rgb(23, 23, 25)|rgb(222, 222, 218)|rgb(251, 251, 250)","rgb(255, 255, 255)|rgb(23, 23, 25)|rgb(222, 222, 218)|rgb(23, 24, 28)"],"hydrationErrors":0}
+PASS 12 라이트 모드 디자인 지문 3개 옵션 렌더·하이드레이션 오류 0
+PASS X-hydration 하이드레이션 오류 전 과정 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=11 fail=0

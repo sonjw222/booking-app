@@ -1,0 +1,7 @@
+> booking-app@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/fix-theme-storage-20261209
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)
+   Start at  18:10:24
+   Duration  64.97s (transform 388ms, setup 258ms, import 1.69s, tests 60.15s, environment 2ms)
