@@ -1,0 +1,44 @@
+OBS C1 {"seq":["-","A"],"reqs":{"total":13,"rpc/my_account_id":4,"centers":1,"classes":2,"rpc/fetch_public_storefront_products":1,"center_reviews":1,"rpc/fetch_public_storefront_product_periods":1,"class_allowed_products":1,"class_reservation_counts":1,"rpc/fetch_public_product_schedule_rules":1},"intro":true}
+PASS C1 센터 A 최초 진입: A 정보 표시
+OBS C2 {"seq":["A","-","B"],"staleFramesAfterSwitch":0,"reqs":{"total":11,"rpc/my_account_id":3,"centers":1,"classes":2,"rpc/fetch_public_storefront_products":1,"center_reviews":1,"rpc/fetch_public_storefront_product_periods":1,"class_reservation_counts":1,"rpc/fetch_public_product_schedule_rules":1}}
+PASS C2 센터 A→B: 최종 B 정보, 전환 뒤 A 정보 노출 0프레임 — seq=A,-,B stale=0
+OBS C3 {"seq":["-","A"],"finalA":true}
+PASS C3 A→B(B 응답 1.8초 지연)→A: 최종 A, 늦게 온 B 응답이 A 화면을 덮지 않음 — seq=-,A B가 뒤늦게 보임=false
+OBS C4 {"failedShowsNotFound":true,"afterSwitch":["nf","-","B"]}
+PASS C4 센터 A 조회 실패(500) → 찾을 수 없음 표시, 이어서 센터 B 로 이동하면 B 정상 표시 — A실패=true B=B
+OBS C5 {"leakOfPreviousCenterReview":false,"onB":true}
+PASS C5 센터 B 의 후기 조회가 실패해도 이전 센터 A 의 후기가 B 화면에 남지 않음 — A후기노출=false
+OBS C6 {"back":"A","fwd":"B","urlBack":null}
+PASS C6 A→B 후 뒤로가기=A, 앞으로가기=B — back=A fwd=B
+OBS C7 {"opened":true,"stillOpenAfterClose":false}
+PASS C7 ?buy=1 진입 시 상품 시트가 열리고 상품이 표시됨(자동 열기 동작 불변)
+PASS C8 화면을 떠난 뒤 늦은 응답이 도착해도 pageerror 없음
+OBS H1 {"settled":true,"loadingFrames":true,"reqs":{"total":12,"rpc/my_account_id":6,"centers":1,"classes":1,"class_reservation_counts":1,"notifications":1,"home_banners":1,"service_categories":1}}
+PASS H1 홈 최초 진입: 로딩이 끝나고 종목 그리드·수업 영역 표시
+PASS H1h 홈 최초 진입: 하이드레이션 오류 0건
+PASS H2 홈 새로고침: 정상 표시·하이드레이션 오류 0
+OBS H3 {"loadingFramesOnReturn":0,"firstSettledFrame":"frame0","refetched":true,"reqs":{"total":11,"rpc/my_account_id":5,"centers":1,"classes":1,"class_reservation_counts":1,"notifications":1,"home_banners":1,"service_categories":1}}
+PASS H3 홈 복귀(캐시 TTL 이내): 새 데이터도 다시 조회(요청 발생)하고 화면이 채워짐
+OBS H4 {"loadingFramesOnReturn":false,"settled":true}
+PASS H4 홈 복귀(캐시 만료): 새 조회 후 정상 표시
+OBS H5 {"onCat":true,"backHome":true}
+PASS H5 카테고리 이동 → 뒤로가기로 홈 복귀 정상 — cat=true back=true href=/category/%ED%94%BC%EA%B2%A8%EC%8A%A4%EC%BC%80%EC%9D%B4%ED%8C%85
+OBS H6 {"total":0}
+PASS H6 홈 로딩 후 6초 유휴: 추가 조회 요청 0(무한 재조회 없음) — {"total":0}
+OBS S1 {"chips":[]}
+PASS S1 최근 검색어 없음: 칩 없음·하이드레이션 오류 0
+OBS S2 {"stored":"[\"피겨\"]","chipsAfterReload":["피겨"]}
+PASS S2 검색한 검색어가 저장되고 새로고침 뒤 최근 검색어 칩으로 복원 — stored=["피겨"] chips=피겨
+OBS S3 {"cleared":true}
+PASS S3 검색어를 지우면 입력이 비워지고 오류 없음
+OBS S4 {"value":"요가"}
+PASS S4 빠른 검색어 변경(이전 요청 1.8초 지연): 입력은 마지막 검색어, 화면 오류 없음
+OBS S5 {"ssrHasRecent":false,"chipsAfterMount":["피겨","요가"]}
+PASS S5 저장된 최근 검색어: 서버 HTML 에는 없고(서버/첫 렌더 일치) 마운트 뒤 칩으로 표시, 하이드레이션 오류 0 — chips=피겨,요가
+OBS S6 {"A":["피겨","요가"],"B":["피겨","요가"]}
+PASS S6 계정 변경 뒤에도 기기 저장 최근 검색어 정책 동일(A·B 같은 칩)
+PASS X-nowrite 조회 외 쓰기 요청(예약·주문·결제) 0건
+PASS X-pageerror 전 과정 pageerror·무한 렌더링 경고 0건
+PASS X-hydration 하이드레이션 오류 전 과정 0건
+PASS X-external 외부 호스트 요청은 모두 차단 — 없음
+SUMMARY pass=25 fail=0 blocked=0

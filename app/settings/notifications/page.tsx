@@ -44,7 +44,10 @@ export default function NotificationSettingsPage() {
   const [pushPermDenied, setPushPermDenied] = useState(false);
 
   useEffect(() => {
-    setPrefs(getNotiPrefs());
+    // Issue #274 Batch 5B — 저장된 알림 설정 복원은 마운트 직후 한 번만(effect 본문에서 동기 setState 를 하지 않도록 마이크로태스크로 미룸 — 홈·검색 화면의 복원과 같은 방식).
+    //  localStorage 는 서버에 없으므로 서버/첫 하이드레이션 렌더는 기본값(NOTI_PREF_DEFAULTS)이고 마운트 뒤 저장값으로 채워지는 동작은 예전과 같다.
+    //  (저장소 접근 실패 시 기존처럼 기본값 유지·토글은 세션 안에서만 반영 — 상태를 저장소에서 파생하지 않는 이유.)
+    void Promise.resolve().then(() => setPrefs(getNotiPrefs()));
     getPushStatus().then(setPushStatus);
   }, []);
 
