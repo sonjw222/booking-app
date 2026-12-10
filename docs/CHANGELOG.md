@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-09 — 테마 설정 저장 실패 처리 (Issue #294, `fix/theme-storage-write-failure-20261209`, 기준 `50a1a76e`, 운영 미반영 — PR 단계)
+- 결함(기존): `app/settings/theme/page.tsx` `choose()` 의 `localStorage.setItem` 이 try/catch 없이 호출돼 저장소 쓰기가 막힌 환경(사생활 모드·용량 초과·정책 차단)에서 클릭마다 uncaught 예외 발생(선택은 세션 내 반영되나 콘솔 오류·미저장). 수정: `setItem` 을 try/catch 로 보호(알림 설정 `toggle` 과 같은 방식) — 선택은 세션 내 적용, 저장 실패 시 새로고침 뒤 기존 저장값/기본값으로 복원, 저장 가능한 환경은 기존과 동일. 새 UI·토스트 없음, 디자인·다크 모드 기능·네이티브 테마 동작 불변.
+- 검증: `tests/qa/managerFetch/themeStorage294.mjs` 수정 전 6/5 FAIL → 수정 후 11/11(쓰기만/읽기·쓰기 차단 × Quota/Security 클릭 예외 3 → 0, 선택·새로고침 복원 값 동일, 하이드레이션 오류 0), Batch 5B 회귀 22/22, Vitest 3,372, Integration 328/328, tsc 0, ESLint 104 E/27 W 유지. 다른 `setItem` 호출부 점검: 보호되지 않은 곳은 모두 로그인·OAuth 경로(remember-me·네이버/카카오 state·next 저장)라 범위 밖(보고만). 미사용 Docker 이미지 3개 정리(볼륨·컨테이너 보존). 상세 `docs/qa/theme-storage-write-failure-20261209/REPORT.md`. SQL·RLS·결제·로그인 변경 없음.
+
 ## 2026-12-09 — 설정 화면·운영자 후기 신고 조회 정리 (Issue #274 Batch 5B, `refactor/react-hooks-settings-admin-batch5b-20261209`, 기준 `9bf7e33d`, 운영 미반영 — PR 단계)
 - `react-hooks/set-state-in-effect` **33 → 29**(4건 해결), ESLint 에러 108 → **104**, 경고 27 유지, 신규 0. 대상: `app/settings/notifications`(저장 알림 설정 복원 → 마운트 직후 마이크로태스크, 홈·검색과 같은 방식), `app/settings/theme`(저장 테마 복원 동일 + 저장소 접근 실패 시 기본값 폴백, 시스템 다크 여부는 `useSyncExternalStore`), `app/admin/reviews`(탭 변경 조회 → `useLatestRequest` + `useResetOnChange([status])`, 두 effect 를 하나로 합치고 기존 `eslint-disable` 2개 제거). 로그인(`app/login`) 2건은 **분석만**(`docs/qa/react-hooks-settings-admin-batch5b-20261209/LOGIN_ANALYSIS.md`, 코드 미변경).
 - 기존 결함 해소: ① 운영자 후기 신고에서 늦게 온 이전 탭 응답이 마지막 선택 탭 목록을 덮던 문제(수정 전 main 재현) ② 저장소 접근 실패 시 테마 설정 화면 크래시. 다크 모드·테마 기능·디자인·접근 권한(운영자 확인)·요청 수 변경 없음.
