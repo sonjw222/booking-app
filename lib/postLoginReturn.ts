@@ -42,12 +42,17 @@ export function sanitizeNextPath(next: string | null | undefined): string | null
 
 export function stashPostLoginNext(next: string | null | undefined): void {
   const safe = sanitizeNextPath(next);
-  if (safe) sessionStorage.setItem(KEY, safe);
+  // Issue #296 — sessionStorage 쓰기가 막힌 환경(용량 초과·정책 차단)에서도 로그인 화면은 정상 표시돼야 한다.
+  // 저장 실패 시 복귀 경로 없이 진행(로그인 후 홈 도착) — 외부 이동·인증 실패는 생기지 않는다. 허용 경로 검증은 그대로.
+  if (safe) { try { sessionStorage.setItem(KEY, safe); } catch { /* 저장 실패 — 복귀 경로 없이 진행 */ } }
 }
 
 export function consumePostLoginNext(): string | null {
-  const v = sessionStorage.getItem(KEY);
-  if (v) sessionStorage.removeItem(KEY);
+  let v: string | null = null;
+  try {
+    v = sessionStorage.getItem(KEY);
+    if (v) sessionStorage.removeItem(KEY);
+  } catch { /* 읽기·삭제 실패 — 복귀 경로 없이 기본 경로(홈) */ }
   return sanitizeNextPath(v);   // 저장된 값도 이동 직전에 다시 검증한다(방어적 이중 확인)
 }
 

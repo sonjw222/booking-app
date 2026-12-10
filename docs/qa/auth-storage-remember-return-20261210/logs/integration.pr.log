@@ -1,0 +1,8 @@
+> booking-app@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+ RUN  v4.1.10 /Users/sonjw/Documents/mwhabit-automation/worktrees/fix-auth-storage-20261210
+◇ injected env (0) from .env.test.local // tip: ⌘ override existing { override: true }
+ Test Files  52 passed (52)
+      Tests  328 passed | 3 skipped (331)
+   Start at  16:12:57
+   Duration  66.33s (transform 434ms, setup 304ms, import 1.92s, tests 60.84s, environment 2ms)
