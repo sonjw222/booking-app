@@ -66,7 +66,14 @@
 ## 8. 보완(2026-12-11 2차 리뷰) — 결제 후속 처리(`billing=success`) 노출 경계
 - **결함**: `/manager/subscription` 의 후속 처리 effect(`billing=success` + `authKey` + `customerKey` → `confirmCenterBilling()`)가 마운트 즉시(권한 확인·화면 숨김과 무관하게) 실행돼, 숨겨진 일반 관리자도 URL 로 결제 확정 호출을 시작할 수 있었고 쿼리도 확인 전에 소비됐다. 구독 정보 읽기도 숨김 여부와 무관하게 실행됐다.
 - **수정**: effect 를 "플랫폼 관리자 확인이 끝났고(`cardUi.ready`) 카드 UI 가 보이는 사용자"로 한정(`billingHandled` ref 로 1회). 숨겨진 사용자는 쿼리만 소비(새로고침 중복 방지)하고 **`confirmCenterBilling` 호출 0**, 확인 전에는 쿼리를 지우지 않음. `loadSubscription` 도 숨겨진 사용자에게는 구독 정보를 읽지 않는다.
-- **브라우저 QA**(일반 오너 vs 플랫폼 관리자, `billing=success`·`billing=fail`): 결제 확정 API 호출·구독 읽기/쓰기 요청 수·카드 관련 문구·쿼리 소비 확인(결과는 로그 `launchVisibility.v3.*`).
+- **브라우저 QA**(`launchVisibility.mjs` v3, 수정 전 main vs 수정 후, 로그 `launchVisibility.v3.*`):
+  | 시나리오 | 결제확정 API 호출 | 구독정보 읽기 | 구독 쓰기 | 화면 |
+  |---|---|---|---|---|
+  | 일반 오너 `?billing=success&authKey&customerKey` — **수정 전** | **1** | 3 | 0 | 구독 화면 |
+  | 일반 오너 `?billing=success…` — **수정 후** | **0** | **0** | 0 | "지금은 이용할 수 없는 화면", 쿼리는 소비 |
+  | 일반 오너 `?billing=fail` — 수정 전 → 후 | 0 → 0 | 3 → **0** | 0 | 카드 관련 안내 → 숨김 |
+  | 플랫폼 관리자 `?billing=success` / `fail` | 1 / 0 (수정 전과 동일) | 3 | 0 | 기존 흐름 유지 |
+  스태프·계정 전환·지연·판정 실패 시나리오는 이전과 같은 결과(A 일반 숨김 → B 플랫폼 표시 → A 숨김 → B 표시 → 로그아웃 숨김 / A 의 늦은 true 무시 / 판정 실패 시 숨김 → 새로고침 후 표시). 확인 중에는 `confirmCenterBilling` 이 시작되지 않는다.
 - **서버 측 권한(읽기 전용 조사 — 프런트 가드만으로 안전하다고 보지 않음)**
   | 경로 | 서버 검사 | 평가 |
   |---|---|---|
