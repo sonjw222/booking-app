@@ -10,6 +10,7 @@ import { refundMembershipApi } from "./payments/tossPaymentApi";
 import { fetchMembershipOrigins, type MembershipOrigin } from "./membershipOrigin";
 import { getMyAccountId } from "./authAccount";
 import { disableNativePush } from "./nativePush";
+import { LOGOUT_FAILED_MESSAGE } from "./authStorageError";
 
 import { todayKstYmd } from "./membershipExpiry";
 import { one, rowsOf } from "./embed";
@@ -395,7 +396,26 @@ export async function fetchMyReservationHistory(): Promise<HistoryItem[]> {
   });
 }
 
-export async function logout() {
+// Issue #296 PR-2a — 로그아웃은 "완료됐을 때만" /login 으로 이동한다. 실패를 성공처럼 처리하거나 무조건 이동하지 않고, 호출 화면이 실패 안내·재시도를 할 수 있게 결과를 돌려준다.
+export type LogoutResult = { ok: true } | { ok: false; message: string };
+let logoutInFlight: Promise<LogoutResult> | null = null;
+
+// 실제 로컬 세션이 남아 있는지(저장소 읽기 실패·판단 불가는 "남아 있음"으로 취급 — 로그아웃 완료로 단정하지 않는다).
+async function hasLocalSession(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return !!data.session;
+  } catch {
+    return true;
+  }
+}
+
+export function logout(): Promise<LogoutResult> {
+  if (!logoutInFlight) logoutInFlight = runLogout().finally(() => { logoutInFlight = null; });   // 중복 클릭은 같은 요청에 합류
+  return logoutInFlight;
+}
+
+async function runLogout(): Promise<LogoutResult> {
   // 로그아웃 전에 이 기기의 네이티브 푸시 토큰(FCM)을 계정에서 떼어낸다 — signOut() 이후엔
   // getMyAccountId()가 세션이 없어 동작하지 않으므로 반드시 signOut()보다 먼저 호출해야
   // 한다. 안 하면 같은 기기에서 다른 계정으로 재로그인할 때 native_push_tokens의 UPDATE
@@ -404,8 +424,20 @@ export async function logout() {
   // disableNativePush 참고). 웹에서는 isNativePlatform()이 false라 즉시 { ok: true }로
   // 넘어가 비용이 거의 없다.
   await disableNativePush().catch(() => {});
-  await supabase.auth.signOut();
+  let failed = false;
+  try {
+    const { error } = await supabase.auth.signOut();   // 오류 객체 반환(서버 오류 등)과
+    failed = !!error;
+  } catch {
+    failed = true;                                      // 예외(저장소 removeItem 실패 등)를 구분 없이 "미완료 후보"로 보고 아래에서 실제 상태를 확인한다.
+  }
+  if (failed && (await hasLocalSession())) {
+    // 서버 로그아웃 요청은 이미 나갔을 수 있으나 로컬 세션이 남아 있다 — 완료로 처리하지 않고 안내·재시도(저장소 복구 후 다시 누르면 남은 세션을 지운다).
+    return { ok: false, message: LOGOUT_FAILED_MESSAGE };
+  }
+  // 정상 또는 "서버 폐기 확인은 못 했지만 이 기기의 로컬 세션은 삭제됨"(supabase-js 는 서버 오류에서도 로컬 세션을 지운다).
   window.location.href = "/login";
+  return { ok: true };
 }
 
 /* ============================================================
