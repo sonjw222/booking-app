@@ -3,6 +3,7 @@
 ## 2026-12-11 — 1차 출시 결제·알림톡 기능 노출 제한 (`feat/launch-payment-feature-visibility-20261211`, 기준 `88e696aa`, Draft PR — 계좌이체 BLOCKED, 운영 미반영)
 - 일반 센터 관리자에게 유료 알림톡(메뉴·보내기·템플릿·자동발송 규칙·회원 발송 버튼)과 플랫폼 구독 카드 UI 를 숨김(`lib/launchPolicy.ts` 단일 스위치, 플랫폼 관리자 예외, 권한 확인 중 숨김, 직접 URL 게이트 `LaunchFeatureGate`). NICEPAY 공식 심사 화면·서버 결제/발송·자동 알림·기존 구현 파일 무변경. 재활성화는 환경변수 2개. 회원 결제수단은 PG OFF 에서 직접결제만(기존 정책)으로 단위 테스트 고정.
 - 계좌이체는 오프라인 입금 기능 부재(기존 transfer 는 PG 항목)로 BLOCKED — 센터 입금계좌 저장 SQL 별도 승인 필요, 최소 구현안은 `docs/qa/launch-payment-feature-visibility-20261211/REPORT.md` §3. 수정 전후 브라우저 QA 22개 관찰, Vitest 3,393. SQL·RLS·결제 변경 없음.
+- 보완(리뷰): 플랫폼 관리자 판정을 계정별 확인기(`lib/platformAdminCheck.ts`, 인증 상태 변경 시 무효화·늦은 응답 폐기·fail-closed)로 교체하고, 플랫폼 구독 카드 UI 는 전역 billingEnabled/심사 override 와 무관하게 정책으로 가림. 스태프·계정 전환·지연·실패 QA 추가.
 
 ## 2026-12-10 — 일반 로그인 저장소 오류 개선 PR-1 (Issue #296, `fix/auth-storage-remember-return-20261210`, 기준 `287f15fc`, 운영 미반영 — PR 단계)
 - 결함(기존): `handleLogin` 의 `localStorage.setItem(REMEMBER_ME_KEY)` 가 보호 없이 `signInWithPassword` 앞에서 실행돼 쓰기 차단 환경에서 인증 요청 0회·버튼 "처리 중..." 고착, `stashPostLoginNext` 의 sessionStorage 쓰기 예외로 `/login?next=…` 화면 크래시. 수정: remember-me 저장(`saveRememberMe`, 일반·소셜 버튼 공통)과 `postLoginReturn` 저장·조회·삭제를 try/catch — 저장 실패해도 로그인 요청 진행, 복귀 경로는 없으면 홈. `sanitizeNextPath`·OAuth state 저장/검증(카카오·네이버 fail-closed)·Supabase 어댑터 불변.

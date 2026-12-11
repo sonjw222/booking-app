@@ -64,7 +64,18 @@ describe("진입점·직접 URL 게이트(소스 계약)", () => {
     expect(s).toContain('useLaunchFeature("cardBilling")');
     expect(s.match(/<NicepaySubscriptionReview centerId=\{centerId\} entry \/>/g)?.length).toBe(2);
   });
+  it("플랫폼 구독 화면의 카드 UI 는 전역 billingEnabled·심사 override 와 무관하게 정책으로 가린다", () => {
+    const s = read("app/manager/subscription/page.tsx");
+    expect(s).toContain("if (!cardUi.visible) {");
+    expect(s).not.toContain("!cardUi.visible && !billingEnabled");
+  });
+  it("정책 훅은 계정별 확인기(캐시 키=계정 id)와 인증 상태 변경 시 재확인을 쓴다", () => {
+    const s = read("app/components/useLaunchVisibility.ts");
+    expect(s).toContain("createPlatformAdminChecker");
+    expect(s).toContain("adminChecker.invalidate()");
+    expect(s).toContain("onAuthStateChange");
+  });
   it("정책 훅은 서버 결제·발송 코드를 건드리지 않는다(숨김은 UI 에만)", () => {
-    for (const f of ["lib/launchPolicy.ts", "app/components/useLaunchVisibility.ts", "app/components/LaunchFeatureGate.tsx"]) expect(read(f)).not.toMatch(/NICEPAY_|PG_CHECKOUT|process\.env\.(?!NEXT_PUBLIC_LAUNCH)/);
+    for (const f of ["lib/launchPolicy.ts", "lib/platformAdminCheck.ts", "app/components/useLaunchVisibility.ts", "app/components/LaunchFeatureGate.tsx"]) expect(read(f)).not.toMatch(/NICEPAY_|PG_CHECKOUT|process\.env\.(?!NEXT_PUBLIC_LAUNCH)/);
   });
 });

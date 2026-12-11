@@ -192,10 +192,10 @@ function ManagerSubscriptionContent() {
     );
   }
 
-  // 1차 출시: 카드 등록·자동결제·플랜 변경·애드온 안내는 일반 센터 오너에게 보이지 않는다(플랫폼 관리자·전역 BILLING 플래그·센터 심사 override 는 예외, 확인 중에도 열지 않는다).
-  // NICEPAY 공식 심사 화면(NicepaySubscriptionReview)은 자체 서버 권한으로만 열리므로 그대로 둔다.
-  if (!cardUi.visible && !billingEnabled) {
-    if (loading || subLoading || !cardUi.ready) return <Loading />;
+  // 1차 출시: 카드 등록·자동결제·플랜 변경·애드온 안내는 일반 센터 오너에게 보이지 않는다 — 전역 BILLING_ENABLED·센터 심사 override(billingEnabled)가 켜져 있어도
+  // 이 정책이 우선한다(예외는 플랫폼 관리자뿐, 권한 확인 중·실패에도 열지 않는다). NICEPAY 공식 심사 화면(NicepaySubscriptionReview)은 자체 서버 권한으로만 열리므로 그대로 둔다.
+  if (!cardUi.visible) {
+    if (!cardUi.ready) return <Loading />;
     return (
       <div className="app-shell">
         <div className="back-header">
