@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-11 — 로그인·로그아웃 저장소 예외 처리 PR-2a (Issue #296, `fix/auth-storage-login-logout-errors-20261211`, 기준 `88e696aa`, 운영 미반영 — PR 단계)
+- 결함(기존): 저장소 쓰기가 막힌 환경에서 서버 인증이 성공해도 `signInWithPassword` 가 예외를 던져 로그인 버튼이 영구 고착, `logout()` 은 `removeItem` 실패 예외가 화면으로 새고 안내 없음·중복 클릭 시 서버 요청 2회. 수정: `handleLogin` try/catch + 저장 실패 안내 + 성공 응답 후 세션 확인(서버 인증 성공 ≠ 앱 로그인 성공), `logout()` 은 푸시 토큰 해제 → signOut 순서 유지·로컬 세션이 실제로 남으면 이동하지 않고 실패 안내/재시도(서버 오류로 로컬 세션이 지워졌으면 이동)·중복 호출 합류, `mypage/info` 로그아웃 경로 통일. 어댑터·세션 저장 위치·remember-me·OAuth·복귀 경로 불변, 메모리 폴백 없음.
+- 검증: `tests/qa/managerFetch/authLoginLogout296b.mjs` 수정 전후 23개 관찰(성공 응답+쓰기 차단 4조합 고착→안내, 로그아웃 removeItem 실패 uncaught→토스트·재시도 성공, 중복 클릭 2→1), 단위 8+2건, Vitest 3,392, Integration 328, tsc 0, ESLint 104E/27W(Hook 29). PR-2b 사전 위험·다른 인증 진입점 후보는 `docs/qa/auth-login-logout-errors-20261211/REPORT.md`. SQL·RLS·결제 변경 없음.
+- 보완(리뷰): `hasLocalSession()` 이 `getSession()` 의 오류 반환(session null + error)을 "확인 못 함"으로 보고 로그아웃 완료로 단정하지 않게, 로그인 성공 후 세션 확인도 `error` 를 무시하지 않게 수정. 단위 테스트 +6건.
+
 ## 2026-12-11 — 1차 출시 결제·알림톡 기능 노출 제한 (`feat/launch-payment-feature-visibility-20261211`, 기준 `88e696aa`, Draft PR — 계좌이체 BLOCKED, 운영 미반영)
 - 일반 센터 관리자에게 유료 알림톡(메뉴·보내기·템플릿·자동발송 규칙·회원 발송 버튼)과 플랫폼 구독 카드 UI 를 숨김(`lib/launchPolicy.ts` 단일 스위치, 플랫폼 관리자 예외, 권한 확인 중 숨김, 직접 URL 게이트 `LaunchFeatureGate`). NICEPAY 공식 심사 화면·서버 결제/발송·자동 알림·기존 구현 파일 무변경. 재활성화는 환경변수 2개. 회원 결제수단은 PG OFF 에서 직접결제만(기존 정책)으로 단위 테스트 고정.
 - 계좌이체는 오프라인 입금 기능 부재(기존 transfer 는 PG 항목)로 BLOCKED — 센터 입금계좌 저장 SQL 별도 승인 필요, 최소 구현안은 `docs/qa/launch-payment-feature-visibility-20261211/REPORT.md` §3. 수정 전후 브라우저 QA 22개 관찰, Vitest 3,393. SQL·RLS·결제 변경 없음.

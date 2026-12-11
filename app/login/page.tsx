@@ -28,6 +28,7 @@ import {
 import { clearSocialNameStash } from "../../lib/socialName";
 import { signInWithGoogleNative, GoogleSignInCancelledError, isGoogleNativeSignInSupported } from "../../lib/googleAuth";
 import { stashPostLoginNext } from "../../lib/postLoginReturn";
+import { LOGIN_STORAGE_ERROR_MESSAGE, isStorageError } from "../../lib/authStorageError";
 import { sendPhoneOtp, verifyPhoneOtp } from "../../lib/phoneVerification";
 import { toUserMessage } from "../../lib/userError";
 import { checkEmailAvailable } from "../../lib/emailSignupCheck";
@@ -204,7 +205,17 @@ export default function LoginPage() {
     setLoading(true);
     setMessage(null);
     saveRememberMe(rememberMe);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    let result: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
+    try {
+      result = await supabase.auth.signInWithPassword({ email, password });
+    } catch (e) {
+      // Issue #296 PR-2a — 서버 인증이 성공해도 세션 저장(저장소 쓰기)이 실패하면 supabase-js 는 오류 객체가 아니라 예외를 던진다.
+      // 로딩을 풀고 안내한다(로그인 성공으로 처리하지 않음, 다시 시도 가능). 네트워크·자격 증명 오류는 아래 error 분기가 그대로 처리한다.
+      setLoading(false);
+      setMessage({ type: "error", text: isStorageError(e) ? LOGIN_STORAGE_ERROR_MESSAGE : toUserMessage(e) });
+      return;
+    }
+    const { error } = result;
     setLoading(false);
     if (error) {
       const msg = /load failed|failed to fetch|network/i.test(error.message)
@@ -215,6 +226,12 @@ export default function LoginPage() {
         ? "이메일 인증이 아직 완료되지 않았어요. 메일함을 확인해주세요"
         : toUserMessage(error);
       setMessage({ type: "error", text: msg });
+      return;
+    }
+    // 서버 인증 성공 ≠ 앱 로그인 성공 — 세션이 실제로 읽히는지 확인한 뒤에만 이동한다(읽기 실패·세션 없음이면 이동하지 않고 안내).
+    const persisted = await supabase.auth.getSession().then((r) => !r.error && !!r.data.session, () => false);   // 오류 반환·예외·세션 없음은 모두 "확보 못 함"
+    if (!persisted) {
+      setMessage({ type: "error", text: LOGIN_STORAGE_ERROR_MESSAGE });
       return;
     }
     // 릴리스 폴리시 배치 8차(2026-09-17) — 로그인 성공 → 홈 이동은 replace로: push를 쓰면

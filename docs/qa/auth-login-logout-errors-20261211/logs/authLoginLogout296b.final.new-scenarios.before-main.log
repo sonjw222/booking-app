@@ -1,0 +1,15 @@
+OBS G1:로그인 성공 + 만료된 세션 + 갱신 실패 → getSession { session:null, error } {"서버인증요청":1,"갱신요청":6,"버튼":"(이동함)","비활성":null,"메시지":"","이동":"/"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('button.login-submit').first()[22m
+
+    at /Users/sonjw/Documents/mwhabit-automation/worktrees/fix-auth-login-logout-20261211/tests/qa/managerFetch/authLoginLogout296b.mjs:69:176 {
+  log: [ "  - waiting for locator('button.login-submit').first()" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.18.0
