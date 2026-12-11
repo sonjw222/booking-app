@@ -1,5 +1,6 @@
 "use client";
 
+import { useLaunchVisibility } from "../../components/useLaunchVisibility";
 import { errMsg } from "../../components/errorMessage";
 import MemberAddSheet from "../../components/MemberAddSheet";
 import SheetOverlay from "../../components/SheetOverlay";
@@ -339,7 +340,8 @@ function MembersContent() {
   // 정보 탭(메모/주소/등급/상태 저장)은 모두 customer.member.update RLS 하나로 묶여있다.
   const canUpdateMember = canDo("customer.member.update");
   // 알림톡 발송 진입점은 알림톡 메뉴와 같은 권한(message.alimtalk.view)이 있을 때만 보인다. 서버(send-alimtalk)도 같은 권한을 확인한다(관리자 QA #239).
-  const canSendAlimtalk = canDo("message.alimtalk.view");
+  const launch = useLaunchVisibility();   // 1차 출시 노출 정책(lib/launchPolicy.ts) — 일반 관리자에게 유료 알림톡/SMS 발송 진입점을 숨긴다
+  const canSendAlimtalk = canDo("message.alimtalk.view") && launch.paidMessaging;
   const canCreateMember = canDo("customer.member.create");
   // 수강권 발급(customer.member.issue_pass)과 결제 등록(pass.payment.create) 둘 다 필요 —
   // memberships/payments insert RLS가 각각 이 두 키를 요구한다(fix_membership_rls.sql,

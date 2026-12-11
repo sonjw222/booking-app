@@ -1,0 +1,36 @@
+/*
+  1차 출시 노출 정책 브라우저 QA — 일반 센터 오너 vs 플랫폼 관리자: 유료 알림톡·카드 구독 진입점/직접 URL, 유지돼야 하는 관리 화면.
+  placeholder Supabase URL 로 빌드한 서버 + 모의 응답(가짜 세션), 외부 호스트 차단. 실제 계정·카드·알림톡 발송 없음.
+  수정 전(main)·수정 후 빌드에 같은 시나리오를 돌려 OBS 줄을 비교한다. 사용: BASE=http://127.0.0.1:3850 node tests/qa/managerFetch/launchVisibility.mjs
+*/
+import { createRequire } from "node:module";
+const require = createRequire(process.cwd() + "/package.json"); const { chromium } = require("playwright");
+const BASE = process.env.BASE ?? "http://127.0.0.1:3850", KEY = "sb-dummy-auth-token", ACC = "00000000-0000-4000-8000-0000000000b1";
+const b = await chromium.launch(); const OBS = (id, v) => console.log(`OBS ${id} ${JSON.stringify(v)}`);
+const SESSION = { access_token: "a.b.c", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "r", user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } };
+const CENTERS = [{ id: "00000000-0000-4000-8000-0000000000c1", role_id: "00000000-0000-4000-8000-0000000000d1", status: "active", centers: { id: "00000000-0000-4000-8000-0000000000e1", name: "QA 센터", status: "approved" }, center_roles: { name: "오너", is_owner: true } }];
+async function open(admin, width = 430) {
+  const c = await b.newContext({ viewport: { width, height: 900 } }); await c.addInitScript(([k, s]) => { localStorage.setItem(k, JSON.stringify(s)); }, [KEY, SESSION]);
+  const hit = { alimtalkSend: 0, billing: 0 };
+  await c.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.origin === new URL(BASE).origin) return r.continue();
+    if (u.hostname === "dummy.supabase.co") { const obj = (r.request().headers()["accept"] ?? "").includes("vnd.pgrst.object"); const path = u.pathname; let body = path.includes("/rest/") ? (obj ? "{}" : "[]") : "{}";
+      if (path.endsWith("/rpc/my_account_id")) body = JSON.stringify(ACC); else if (path.endsWith("/rpc/manager_dashboard_summary")) body = JSON.stringify({ todayRevenue: 0, monthRevenue: 0, periodRevenue: 0, periodPaymentCount: 0, periodMembershipRevenue: 0, periodGoodsRevenue: 0, unpaidTotal: 0, byMethod: { card: 0, cash: 0, transfer: 0, point: 0 }, daily: [] }); else if (path.endsWith("/rest/v1/manager_centers")) body = JSON.stringify(CENTERS); else if (path.endsWith("/rest/v1/accounts")) body = obj ? JSON.stringify({ id: ACC, is_platform_admin: admin, name: "QA", is_member: true, is_manager: true }) : JSON.stringify([{ id: ACC, is_platform_admin: admin, name: "QA" }]);
+      else if (path.endsWith("/rest/v1/profiles")) body = JSON.stringify([{ id: "00000000-0000-4000-8000-0000000000a1", account_id: ACC, name: "QA", is_primary: true }]);
+      if (path.includes("send-alimtalk")) hit.alimtalkSend++; if (path.includes("/billing")) hit.billing++;
+      return r.fulfill({ status: 200, contentType: "application/json", headers: path.endsWith("/rest/v1/manager_centers") ? { "content-range": `0-0/${CENTERS.length}`, "access-control-allow-origin": "*", "access-control-expose-headers": "content-range" } : {}, body }); }
+    return r.abort(); });
+  const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 40))); return { c, p, hit, errs }; }
+const text = async (p) => (await p.locator("body").innerText()).replace(/\s+/g, " ");
+const has = (t, re) => re.test(t);
+for (const [who, admin] of [["일반 센터 오너", false], ["플랫폼 관리자", true]]) {
+  { const { c, p, errs } = await open(admin); await p.goto(`${BASE}/manager`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500); const t = await text(p);
+    OBS(`${who}|관리자 홈`, { 알림톡메뉴: has(t, /알림톡/), 플랫폼구독메뉴: has(t, /플랫폼 구독/), 주문유지: has(t, /주문/), 회원유지: has(t, /회원/), 예외: errs }); await c.close(); }
+  { const { c, p } = await open(admin, 1280); await p.goto(`${BASE}/manager`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500); const nav = (await p.locator(".desktop-nav-item").evaluateAll((els) => els.map((e) => e.textContent).join(" "))).replace(/\s+/g, " ");
+    OBS(`${who}|데스크톱 사이드바`, { 알림톡: has(nav, /알림톡/), 플랫폼구독: has(nav, /플랫폼 구독/), 주문: has(nav, /주문/), 회원: has(nav, /회원/) }); await c.close(); }
+  for (const [name, path, re] of [["알림톡 홈 직접 URL", "/manager/alimtalk", /알림톡/], ["알림톡 보내기 직접 URL", "/manager/alimtalk/send", /보내기|발송/], ["알림톡 템플릿 직접 URL", "/manager/alimtalk/templates", /템플릿/], ["알림톡 자동발송 규칙 직접 URL", "/manager/alimtalk/rules", /규칙|자동/], ["플랫폼 구독 직접 URL", "/manager/subscription", /카드 등록|구독 시작|플랜|카드/]]) {
+    const { c, p, errs } = await open(admin); await p.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(4000); const t = await text(p);
+    OBS(`${who}|${name}`, { 안내문구_이용할수없음: has(t, /이용할 수 없는 화면/), 기능화면_문구: has(t, re), 예외: errs }); await c.close(); }
+  { const { c, p } = await open(admin); await p.goto(`${BASE}/manager/members`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(4000); const t = await text(p); OBS(`${who}|회원 목록`, { 알림톡발송버튼: has(t, /알림톡 발송|알림톡 보내기/), 회원목록화면: has(t, /회원/) }); await c.close(); }
+  for (const [name, path] of [["주문 관리", "/manager/orders"], ["매출·결제", "/manager/sales"], ["예약 관리/수업", "/manager/classes"]]) { const { c, p, errs } = await open(admin); await p.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500); const t = await text(p); OBS(`${who}|${name} 유지`, { 이용할수없음안내: has(t, /이용할 수 없는 화면/), 화면렌더: t.length > 40, 예외: errs }); await c.close(); }
+}
+await b.close(); console.log("DONE");

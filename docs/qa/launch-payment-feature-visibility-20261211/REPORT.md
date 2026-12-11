@@ -1,0 +1,49 @@
+# 1차 출시 — 결제·알림톡 기능 노출 제한 (2026-12-11, Draft)
+
+기준 main `88e696aa`, 브랜치 `feat/launch-payment-feature-visibility-20261211`. **계좌이체(오프라인 입금)는 BLOCKED**(§3) — 그래서 Draft PR. 카드결제·알림톡 노출 제한은 독립적으로 구현·검증했다. SQL·RLS·서버 결제/발송 코드·환경변수 변경 없음, 기존 구현 파일 삭제 없음.
+
+## 1. 현재 결제 구조(코드 확인)
+| 수단 | 정체 | 현재 노출 |
+|---|---|---|
+| `direct`(직접결제) | PG 미사용. 주문을 `pending` 으로 접수, 센터가 매니저 주문 화면 **"확정·발급"** 으로 결제 확인 후 수강권 발급 | PG OFF 에서 일반 회원에게 **유일하게** 보임 |
+| `card` | NICEPAY v3 결제창(서버 승인은 카드 3001만 허용) | PG 게이트(`NEXT_PUBLIC_PG_CHECKOUT_ENABLED`, 심사 계정 `pg_checkout_override`)가 켜질 때만 |
+| `kakao`/`toss`/`transfer` | 레거시 PG 항목. `methodsForProvider(…, "nicepay")` 가 **`card`·`direct` 외 전부 제외** | NICEPAY 에서는 어떤 경우에도 보이지 않음 |
+- `transfer`(계좌이체)는 **PG 기반 온라인 계좌이체 항목**이며 NICEPAY 에서는 노출·승인 경로가 없다 → "결제수단 목록에 추가"만으로는 동작하지 않는다.
+- 서버: `POST /api/payments/nicepay/prepare` → **503 `nicepay_not_active`**(운영 확인, 변경 없음). 결제 상태 전이는 서버 게이트(`runtime.ts`: DB 모드 off/reviewer/public)와 `nicepay_review_access` 로 보호.
+- 회원 화면은 이미 "숨겨진 수단이 선택돼 있어도(React 상태·저장값·URL) 실행되지 않음"을 보장한다: 결제 클릭 시 `resolveSelectedPayMethod(payMethod, visibleMethodIds)` 로 허용 수단으로 보정 후 `direct` 분기가 PG 분기보다 먼저 판정되고, 장바구니도 같은 함수를 쓴다(URL·localStorage 로 결제수단을 받는 코드 없음 — 확인).
+
+## 2. 이번 PR 의 변경(UI 진입점만)
+| 대상 | 변경 | 일반 센터 관리자 | 플랫폼 관리자 |
+|---|---|---|---|
+| `lib/launchPolicy.ts`(신규) | 노출 정책 단일 지점. 기본 숨김, `NEXT_PUBLIC_LAUNCH_PAID_MESSAGING_UI` / `NEXT_PUBLIC_LAUNCH_CARD_BILLING_UI` = `true` 로 코드 수정 없이 재활성화 | — | — |
+| `useLaunchVisibility`·`LaunchFeatureGate`(신규) | 플랫폼 관리자(`accounts.is_platform_admin`) 예외, **권한 확인 중·실패는 숨김** | — | — |
+| 관리자 홈 / 데스크톱 사이드바 | 알림톡 행, 플랫폼 구독 행 | **숨김** | 표시 |
+| `/manager/alimtalk/**`(홈·보내기·템플릿·자동발송 규칙·설정) 직접 URL | 게이트 레이아웃 | "지금은 이용할 수 없는 화면이에요" | 기존 화면 |
+| 회원 목록의 "알림톡 발송"(선택 모드·상세 시트) | `canDo(...) && launch.paidMessaging` | **숨김** | 표시 |
+| `/manager/subscription`(카드 등록·자동결제·플랜 변경·구독 취소·사업자 정보 영역) | 일반 오너는 안내만, **NICEPAY 공식 심사 화면(`NicepaySubscriptionReview`)은 그대로 렌더**, 전역 `BILLING_ENABLED`·센터 심사 override 는 기존대로 열림 | 숨김(안내) | 기존 화면 |
+유지(변경 없음): 주문 조회·"확정·발급"·직접결제 확인·수강권 수동 발급·회원·예약·쿠폰·포인트·매출·정산계좌 화면.
+일반 회원에게 숨길 항목: **이미 PG OFF 정책으로 숨겨져 있음**(카드·카카오페이·토스페이·PG 계좌이체·카드 준비 중 안내 없음) — 회원 화면 코드는 변경하지 않고 단위 테스트로 계약을 고정했다(§5).
+
+## 3. 계좌이체 — BLOCKED (정확한 사유)
+- **오프라인 계좌이체(무통장입금) 기능은 코드·DB 에 존재하지 않는다.** `transfer` 는 PG 온라인 계좌이체였고 NICEPAY 연동 범위 밖이라 노출되지 않는다. 센터의 은행 정보(`settlement`/`payouts`)는 **플랫폼이 센터에 정산하는 계좌**이지 회원이 입금할 계좌가 아니다.
+- 직접결제를 "계좌이체"로 이름만 바꾸는 것, 입금 미확인 상태를 결제 완료로 표시하는 것은 금지 — 하지 않았다.
+- **재사용 가능한 기존 구조**: 주문 `pending` 접수 → 매니저 "확정·발급"(입금 확인 담당자 = `pass.order.fulfill` 권한자) → 수강권 발급. 정산 계산은 `pay_method in ('card','kakao','toss')` 일 때만 PG 수납액으로 잡고 그 외는 0 이므로(`add_order_fulfillment.sql` 등) 새 수단 id(예: `bank_transfer`)가 `direct` 처럼 취급된다.
+- **필요한데 없는 것(= 별도 승인 필요)**: ① 센터가 회원에게 보여줄 **입금 계좌 정보 저장소**(예: `centers` 입금계좌 은행·번호·예금주 컬럼 — SQL, 공개 조회 RLS/컬럼 노출 범위 결정) ② 주문 `pay_method` 허용값 확장 검토(현재 제약 없음, 서버 RPC 가 `card/kakao/toss` 외를 0 처리) ③ 센터별 결제수단 설정(`pay_methods`)에 신규 id 추가 시 기존 센터 호환 ④ 회원 결제 화면/구매 완료 화면에 "입금 안내"(계좌·금액·입금자명)와 "입금 확인 후 발급" 문구 ⑤ 매니저 주문 화면에 수단 라벨·입금자명 표시.
+- **안전한 최소 구현안**: 새 수단 `bank_transfer` — `direct` 와 동일 흐름(주문 pending, 매니저 확정·발급) + 센터 입금 계좌 안내 표시. DB 스키마(센터 입금계좌 컬럼)가 필요하므로 **승인 전 구현·SQL 작성 안 함**. 입금 확인 전 "결제 완료"·수강권 발급 표시는 하지 않는다(발급은 기존처럼 매니저 확정 후).
+- 결정이 필요한 정책: 입금자명 대조 방식, 입금 기한·자동 취소 여부, 부분입금·환불 계좌, 센터가 입금계좌를 등록하지 않았을 때 수단 숨김.
+
+## 4. 서버 측 보호 / 알림톡·자동 알림 영향
+- 서버 코드 무변경: NICEPAY prepare 503, 승인·콜백·카드 정기결제 서버 게이트, mock 경로 그대로. 이번 PR 은 UI 진입점과 직접 URL 화면만 막는다 — 서버 API 는 별도(권한·플랫폼 게이트)로 이미 보호되며 변경 시 영향 분석이 필요해 손대지 않았다.
+- **알림톡/SMS 백엔드(예약 알림·자동 발송 규칙·`send-alimtalk` Edge Function)는 중지하지 않았다.** 일반 관리자가 UI 로 새로 발송·설정할 수 없을 뿐, 이미 구성된 자동 발송과 예약 알림은 그대로 동작한다. 자동 발송까지 끄려면 Edge Function/DB 설정·비용 영향 검토가 필요(요금: SMS/알림톡 건당 비용은 센터 애드온 계약 기준) — 별도 승인 후 설계.
+- 직접 URL 로 알림톡 API 를 직접 호출하는 것은 UI 와 무관하게 서버(`message.alimtalk.view` 권한 + 센터 애드온 확인)가 거부/허용한다 — 이번 변경 없음.
+
+## 5. 검증
+- 브라우저(`tests/qa/managerFetch/launchVisibility.mjs`, 모의 응답, 수정 전 main vs 수정 후, 22개 관찰):
+  - 일반 센터 오너: 관리자 홈 알림톡·플랫폼 구독 행 **표시 → 숨김**, 데스크톱 사이드바 동일, `/manager/alimtalk`·`send`·`templates`·`rules` 직접 URL **기능 화면 → 안내**, `/manager/subscription` 카드·구독 UI → 안내(심사 화면 컴포넌트 유지), 회원 목록 "알림톡 발송" **표시 → 숨김**, 주문·매출·수업 화면은 변경 없이 유지.
+  - 플랫폼 관리자: 모든 메뉴·화면 수정 전과 동일(알림톡 직접 URL 안내 없음, 사이드바·홈 행 표시).
+- Vitest `tests/unit/launchPolicy.test.ts` 11건(정책 함수·회원 결제수단 계약·진입점 소스 계약): PG OFF → direct 만, NICEPAY → `card`·`direct` 만, 숨겨진 선택값(`card/kakao/toss/transfer/bogus`) → `direct` 보정.
+- tsc 0, ESLint 104E/27W(변경 없음, Hook 29), Vitest 297 files / 3,393 passed, build PASS. Integration: 같은 전용 스택에서 두 번째 실행이라 `auth-account-bootstrap` 이 "User already registered" 로 실패(기존 테스트가 일회용 계정을 재사용하는 인프라 성질, 앱 코드 무관) — 나머지 51 files PASS, **GitHub CI 의 신규 스택 Integration 으로 최종 확인**.
+- **미검증(한계)**: 회원 결제 화면의 브라우저 비교(상품·센터 데이터 모의 부족)는 코드 경로 확인 + 단위 계약 테스트로 대체. 일반 센터 관리자 실계정·권한 세분화(스태프) 케이스, 실기기, 실제 알림톡/카드/입금은 미실행(요구에 따라 실행 금지).
+
+## 6. 재활성화 방법
+빌드 환경변수 `NEXT_PUBLIC_LAUNCH_PAID_MESSAGING_UI=true`(알림톡 메뉴·보내기·템플릿·규칙·회원 발송 버튼) / `NEXT_PUBLIC_LAUNCH_CARD_BILLING_UI=true`(플랫폼 구독 카드 UI) → 재배포. 카드 결제 자체(회원)는 기존 `NEXT_PUBLIC_PG_CHECKOUT_ENABLED` 와 서버 `NICEPAY_*`/DB 모드로 제어(이번 PR 무관). 코드 삭제 없음.

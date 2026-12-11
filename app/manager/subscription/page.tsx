@@ -16,6 +16,7 @@ import { useSearchParams } from "next/navigation";
 import Loading from "../../components/Loading";
 import UiIcon from "../../components/UiIcon";
 import NicepaySubscriptionReview from "../../components/NicepaySubscriptionReview";
+import { useLaunchFeature } from "../../components/useLaunchVisibility";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import {
   fetchCenterSubscription, requestCenterBillingAuth, confirmCenterBilling, centerChangeOwnSubscriptionPlan,
@@ -59,6 +60,7 @@ function ManagerSubscriptionContent() {
   // pgCheckoutEnabled와 동일한 패턴(2026-09-11, add_center_subscription_billing_
   // reviewer_override.sql). 일반 센터 오너에게는 아무 변화 없음.
   const [billingEnabled, setBillingEnabled] = useState(BILLING_ENABLED);
+  const cardUi = useLaunchFeature("cardBilling");   // 1차 출시 노출 정책(lib/launchPolicy.ts)
 
   useEffect(() => {
     (async () => {
@@ -186,6 +188,23 @@ function ManagerSubscriptionContent() {
         <div className="daylist-empty" style={{ paddingTop: 80 }}>
           스튜디오 오너만 접근할 수 있는 화면이에요
         </div>
+      </div>
+    );
+  }
+
+  // 1차 출시: 카드 등록·자동결제·플랜 변경·애드온 안내는 일반 센터 오너에게 보이지 않는다(플랫폼 관리자·전역 BILLING 플래그·센터 심사 override 는 예외, 확인 중에도 열지 않는다).
+  // NICEPAY 공식 심사 화면(NicepaySubscriptionReview)은 자체 서버 권한으로만 열리므로 그대로 둔다.
+  if (!cardUi.visible && !billingEnabled) {
+    if (loading || subLoading || !cardUi.ready) return <Loading />;
+    return (
+      <div className="app-shell">
+        <div className="back-header">
+          <Link className="side" href="/manager" prefetch={false}>‹</Link>
+          <div className="title">플랫폼 구독</div>
+          <div className="side" />
+        </div>
+        <NicepaySubscriptionReview centerId={centerId} entry />
+        <div className="daylist-empty" style={{ paddingTop: 80 }} role="status">지금은 이용할 수 없는 화면이에요</div>
       </div>
     );
   }
