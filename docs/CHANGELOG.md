@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-11 — 계좌이체(bank_transfer) 구현 설계 + SQL 초안 (문서 전용 브랜치 `docs/bank-transfer-design-20261211`, 앱 코드·운영 SQL 변경 없음)
+- `docs/qa/bank-transfer-design-20261211/REPORT.md`: 기존 구조 조사(오프라인 입금 기능 부재, fulfill_order 분류, 만료 주문 RPC), 권장 구조(`bank_transfer` = 직접결제 흐름 + 센터 입금계좌 스냅샷, 입금 확인=관리자 확정·발급), 신규 DB 구조·RLS, 앱 변경 계획, QA 설계, 승인 항목. SQL 초안 4개(`sql/`, 미적용·각 precheck/verify/rollback)와 PGlite 검증 `tests/sql/bank-transfer-draft.test.mjs`(6건). 운영 적용·구현은 별도 승인.
+
 ## 2026-12-10 — 일반 로그인 저장소 오류 개선 PR-1 (Issue #296, `fix/auth-storage-remember-return-20261210`, 기준 `287f15fc`, 운영 미반영 — PR 단계)
 - 결함(기존): `handleLogin` 의 `localStorage.setItem(REMEMBER_ME_KEY)` 가 보호 없이 `signInWithPassword` 앞에서 실행돼 쓰기 차단 환경에서 인증 요청 0회·버튼 "처리 중..." 고착, `stashPostLoginNext` 의 sessionStorage 쓰기 예외로 `/login?next=…` 화면 크래시. 수정: remember-me 저장(`saveRememberMe`, 일반·소셜 버튼 공통)과 `postLoginReturn` 저장·조회·삭제를 try/catch — 저장 실패해도 로그인 요청 진행, 복귀 경로는 없으면 홈. `sanitizeNextPath`·OAuth state 저장/검증(카카오·네이버 fail-closed)·Supabase 어댑터 불변.
 - 검증: `tests/qa/managerFetch/authStorage296.mjs`(수정 전후 41개 관찰: 쓰기 차단 token 0→1·고착 해소·크래시 해소, OAuth callback 거부 유지), 신규 단위 5건, Vitest 3,377, Integration 328, tsc 0, ESLint 104E/27W 유지. PR-2 로 이관: 어댑터(localStorage.getItem 차단 시 로그인 화면 크래시, 쓰기 차단 시 세션 미저장). 상세 `docs/qa/auth-storage-remember-return-20261210/REPORT.md`. SQL·RLS·결제 변경 없음.

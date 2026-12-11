@@ -1,0 +1,2 @@
+-- [롤백] SQL 4 되돌리기 = add_expired_order_resolution_20261031.sql 의 함수 정의(create or replace function public.manager_resolve_expired_order … $fn$; 부분)와 comment/revoke/grant 를 다시 실행한다.
+-- (함수 본문만 교체되며 테이블·트리거·데이터는 영향 없음. 이미 bank_transfer 주문을 이 RPC 로 처리한 기록은 order_expiry_resolutions 에 남는다.)
