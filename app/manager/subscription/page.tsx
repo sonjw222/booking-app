@@ -11,11 +11,12 @@
 */
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Loading from "../../components/Loading";
 import UiIcon from "../../components/UiIcon";
 import NicepaySubscriptionReview from "../../components/NicepaySubscriptionReview";
+import { useLaunchFeature } from "../../components/useLaunchVisibility";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import {
   fetchCenterSubscription, requestCenterBillingAuth, confirmCenterBilling, centerChangeOwnSubscriptionPlan,
@@ -59,6 +60,7 @@ function ManagerSubscriptionContent() {
   // pgCheckoutEnabled와 동일한 패턴(2026-09-11, add_center_subscription_billing_
   // reviewer_override.sql). 일반 센터 오너에게는 아무 변화 없음.
   const [billingEnabled, setBillingEnabled] = useState(BILLING_ENABLED);
+  const cardUi = useLaunchFeature("cardBilling");   // 1차 출시 노출 정책(lib/launchPolicy.ts)
 
   useEffect(() => {
     (async () => {
@@ -73,8 +75,9 @@ function ManagerSubscriptionContent() {
   }, []);
 
 
+  const cardUiVisible = cardUi.visible;
   const loadSubscription = useCallback(async () => {
-    if (!centerId) return;
+    if (!centerId || !cardUiVisible) return;   // 1차 출시: 카드 구독 UI 가 숨겨진 사용자(일반 관리자·권한 확인 중)는 구독 정보도 읽지 않는다
     setSubLoading(true); setSubError(null);
     try {
       const [sub, planList] = await Promise.all([fetchCenterSubscription(centerId), fetchSubscriptionPlans()]);
@@ -90,7 +93,7 @@ function ManagerSubscriptionContent() {
       }
     } catch (e: any) { setSubError(e.message); }
     finally { setSubLoading(false); setLoading(false); }
-  }, [centerId]);
+  }, [centerId, cardUiVisible]);
 
   useEffect(() => { loadSubscription(); }, [loadSubscription]);
 
@@ -98,11 +101,17 @@ function ManagerSubscriptionContent() {
   // billing=success면 authKey/customerKey를 서버(app/api/billing/confirm)로 넘겨
   // billingKey 교환 + 최초 결제까지 확정한다. 처리 후 쿼리를 지워 새로고침 시 중복
   // 청구되지 않게 한다(app/checkout/success/page.tsx와 동일한 관례).
+  // 1차 출시(Issue #298 보완): 카드 UI 가 숨겨진 사용자(일반 관리자)와 권한 확인 중인 사용자는 이 후속 처리를 시작하지 않는다 — URL 의 billing=success·authKey·customerKey 로
+  // confirmCenterBilling() 이 호출되지 않게 한다(서버 /api/billing/confirm 의 오너 인증·BILLING 게이트와 별개로 클라이언트에서도 시작 자체를 막는다). 확인이 끝나기 전에는 쿼리를 지우지 않는다.
+  const billingHandled = useRef(false);
   useEffect(() => {
+    if (billingHandled.current || !cardUi.ready) return;
     const billing = sp.get("billing");
-    if (!billing) return;
+    if (!billing) { billingHandled.current = true; return; }
+    billingHandled.current = true;
+    window.history.replaceState(null, "", window.location.pathname);   // 처리 여부와 무관하게 쿼리는 한 번만 소비(새로고침 중복 방지)
+    if (!cardUi.visible) return;                                       // 숨겨진 사용자: 후속 처리 없음(confirmCenterBilling 호출 0)
     const qsCenterId = sp.get("center");
-    window.history.replaceState(null, "", window.location.pathname);
     if (billing === "fail") {
       setBillingNotice({ type: "error", message: "카드 등록이 취소됐거나 실패했어요. 다시 시도해주세요." });
       return;
@@ -127,7 +136,7 @@ function ManagerSubscriptionContent() {
     })();
     // 마운트 시점 쿼리만 처리하면 됨(중복 확정 방지) — sp/loadSubscription 재실행 불필요.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [cardUi.ready, cardUi.visible]);
 
   async function handleCardRegister() {
     if (!centerId) return;
@@ -186,6 +195,23 @@ function ManagerSubscriptionContent() {
         <div className="daylist-empty" style={{ paddingTop: 80 }}>
           스튜디오 오너만 접근할 수 있는 화면이에요
         </div>
+      </div>
+    );
+  }
+
+  // 1차 출시: 카드 등록·자동결제·플랜 변경·애드온 안내는 일반 센터 오너에게 보이지 않는다 — 전역 BILLING_ENABLED·센터 심사 override(billingEnabled)가 켜져 있어도
+  // 이 정책이 우선한다(예외는 플랫폼 관리자뿐, 권한 확인 중·실패에도 열지 않는다). NICEPAY 공식 심사 화면(NicepaySubscriptionReview)은 자체 서버 권한으로만 열리므로 그대로 둔다.
+  if (!cardUi.visible) {
+    if (!cardUi.ready) return <Loading />;
+    return (
+      <div className="app-shell">
+        <div className="back-header">
+          <Link className="side" href="/manager" prefetch={false}>‹</Link>
+          <div className="title">플랫폼 구독</div>
+          <div className="side" />
+        </div>
+        <NicepaySubscriptionReview centerId={centerId} entry />
+        <div className="daylist-empty" style={{ paddingTop: 80 }} role="status">지금은 이용할 수 없는 화면이에요</div>
       </div>
     );
   }
