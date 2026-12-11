@@ -11,9 +11,9 @@ const SESSION = { access_token: "a.b.c", token_type: "bearer", expires_in: 3600,
 const CENTERS = [{ id: "00000000-0000-4000-8000-0000000000c1", role_id: "00000000-0000-4000-8000-0000000000d1", status: "active", centers: { id: "00000000-0000-4000-8000-0000000000e1", name: "QA 센터", status: "approved" }, center_roles: { name: "오너", is_owner: true } }];
 async function open(admin, width = 430) {
   const c = await b.newContext({ viewport: { width, height: 900 } }); await c.addInitScript(([k, s]) => { localStorage.setItem(k, JSON.stringify(s)); }, [KEY, SESSION]);
-  const hit = { alimtalkSend: 0, billing: 0 };
-  await c.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.origin === new URL(BASE).origin) return r.continue();
-    if (u.hostname === "dummy.supabase.co") { const obj = (r.request().headers()["accept"] ?? "").includes("vnd.pgrst.object"); const path = u.pathname; let body = path.includes("/rest/") ? (obj ? "{}" : "[]") : "{}";
+  const hit = { alimtalkSend: 0, billing: 0, confirm: 0, subReads: 0, subWrites: 0 };
+  await c.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.origin === new URL(BASE).origin && u.pathname === "/api/billing/confirm") { hit.confirm++; return r.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: "QA 모의 응답", code: "billing_disabled" }) }); } if (u.origin === new URL(BASE).origin) return r.continue();
+    if (u.hostname === "dummy.supabase.co") { if (/center_subscriptions|subscription_plans|center_(change|cancel)_own_subscription/.test(u.pathname)) { if (r.request().method() === "GET") hit.subReads++; else hit.subWrites++; } const obj = (r.request().headers()["accept"] ?? "").includes("vnd.pgrst.object"); const path = u.pathname; let body = path.includes("/rest/") ? (obj ? "{}" : "[]") : "{}";
       if (path.endsWith("/rpc/my_account_id")) body = JSON.stringify(ACC); else if (path.endsWith("/rpc/manager_dashboard_summary")) body = JSON.stringify({ todayRevenue: 0, monthRevenue: 0, periodRevenue: 0, periodPaymentCount: 0, periodMembershipRevenue: 0, periodGoodsRevenue: 0, unpaidTotal: 0, byMethod: { card: 0, cash: 0, transfer: 0, point: 0 }, daily: [] }); else if (path.endsWith("/rest/v1/manager_centers")) body = JSON.stringify(CENTERS); else if (path.endsWith("/rest/v1/accounts")) body = obj ? JSON.stringify({ id: ACC, is_platform_admin: admin, name: "QA", is_member: true, is_manager: true }) : JSON.stringify([{ id: ACC, is_platform_admin: admin, name: "QA" }]);
       else if (path.endsWith("/rest/v1/profiles")) body = JSON.stringify([{ id: "00000000-0000-4000-8000-0000000000a1", account_id: ACC, name: "QA", is_primary: true }]);
       if (path.includes("send-alimtalk")) hit.alimtalkSend++; if (path.includes("/billing")) hit.billing++;
@@ -62,4 +62,11 @@ const A = "00000000-0000-4000-8000-0000000000b1", B2 = "00000000-0000-4000-8000-
 { const w = { accountId: A, owner: true, admins: { [A]: true, [B2]: false }, delay: { [A]: 3000, [B2]: 0 } }; const { c, p } = await openWorld(w, 1280); await p.goto(`${BASE}/manager`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(800);
   const early = await rows(p); w.accountId = B2; await broadcast(p, "SIGNED_IN"); await p.waitForTimeout(5500); OBS("지연 응답|A(플랫폼, 3초 지연) 확인 중 B(일반)로 전환 → A 의 늦은 true 무시", { 확인중: early, 최종: await rows(p) }); await c.close(); }
 { const w = { accountId: A, owner: true, admins: { [A]: true }, fail: true }; const { c, p } = await openWorld(w, 1280); await p.goto(`${BASE}/manager`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500); const f = await rows(p); w.fail = false; await p.reload({ waitUntil: "domcontentloaded" }); await p.waitForTimeout(3500); OBS("판정 API 실패(플랫폼 관리자 계정)→새로고침 후 성공", { 실패시: f, 새로고침후: await rows(p) }); await c.close(); }
+
+// ── B-1: billing=success 후속 처리(결제 확정 호출) — 일반 관리자·권한 확인 중에는 시작되지 않는다
+for (const [who, admin] of [["일반 센터 오너", false], ["플랫폼 관리자", true]]) {
+  for (const [name, qs] of [["billing=success", "billing=success&center=00000000-0000-4000-8000-0000000000e1&authKey=QA_AUTH&customerKey=center-00000000-0000-4000-8000-0000000000e1"], ["billing=fail", "billing=fail"]]) {
+    const { c, p, hit, errs } = await open(admin); await p.goto(`${BASE}/manager/subscription?${qs}`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(4500); const t = await text(p);
+    OBS(`${who}|구독 화면 ?${name}`, { 결제확정API호출: hit.confirm, 구독정보_읽기요청: hit.subReads, 구독_쓰기요청: hit.subWrites, 쿼리소비됨: !new URL(p.url()).search, 카드관련문구: has(t, /카드 등록|카드 등록을 확인|카드 등록이 취소/), 이용할수없음안내: has(t, /이용할 수 없는 화면/), 예외: errs }); await c.close(); }
+}
 await b.close(); console.log("DONE");

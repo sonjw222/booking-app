@@ -62,3 +62,16 @@
   | 판정 API 실패(플랫폼 계정) → 새로고침 후 성공 | 표시 | 실패 시 **숨김(fail-closed)**, 새로고침 후 표시 |
   플랫폼 관리자·일반 오너의 나머지 시나리오(알림톡 4개 직접 URL, 구독 직접 URL, 회원 발송 버튼, 주문·매출·수업 유지)는 이전 결과와 동일.
 - 서버 권한과의 구분: 이 정책은 **프런트 노출만** 숨긴다. 서버(`message.alimtalk.view` 권한 + 센터 애드온 확인, NICEPAY prepare 503, 결제 게이트)는 무변경이며 알림톡 발송·자동 발송은 중지하지 않았다.
+
+## 8. 보완(2026-12-11 2차 리뷰) — 결제 후속 처리(`billing=success`) 노출 경계
+- **결함**: `/manager/subscription` 의 후속 처리 effect(`billing=success` + `authKey` + `customerKey` → `confirmCenterBilling()`)가 마운트 즉시(권한 확인·화면 숨김과 무관하게) 실행돼, 숨겨진 일반 관리자도 URL 로 결제 확정 호출을 시작할 수 있었고 쿼리도 확인 전에 소비됐다. 구독 정보 읽기도 숨김 여부와 무관하게 실행됐다.
+- **수정**: effect 를 "플랫폼 관리자 확인이 끝났고(`cardUi.ready`) 카드 UI 가 보이는 사용자"로 한정(`billingHandled` ref 로 1회). 숨겨진 사용자는 쿼리만 소비(새로고침 중복 방지)하고 **`confirmCenterBilling` 호출 0**, 확인 전에는 쿼리를 지우지 않음. `loadSubscription` 도 숨겨진 사용자에게는 구독 정보를 읽지 않는다.
+- **브라우저 QA**(일반 오너 vs 플랫폼 관리자, `billing=success`·`billing=fail`): 결제 확정 API 호출·구독 읽기/쓰기 요청 수·카드 관련 문구·쿼리 소비 확인(결과는 로그 `launchVisibility.v3.*`).
+- **서버 측 권한(읽기 전용 조사 — 프런트 가드만으로 안전하다고 보지 않음)**
+  | 경로 | 서버 검사 | 평가 |
+  |---|---|---|
+  | `POST /api/billing/confirm` | Bearer 인증 + **센터 오너 확인**(`authorizeBillingConfirm`) → `NEXT_PUBLIC_BILLING_ENABLED` 가 아니면 운영자 지정 심사 센터(`billing_review_override`)만 통과, 아니면 **403 `billing_disabled`** → Toss 키 검사·금액은 서버 플랜 가격 | 현재(BILLING OFF)는 일반 오너 호출도 서버에서 거부. **전역 BILLING 이 켜지면 일반 오너가 호출 가능** — 노출 제한(UI)과 별개로 켜기 전에 재검토 필요 |
+  | RPC `center_change_own_subscription_plan` | 센터 오너 확인만(`_is_owner_of_center`), **결제/출시 게이트 없음** | **서버 갭**: 일반 오너가 REST/RPC 로 직접 플랜 변경 가능(UI 는 가렸지만 서버는 허용). 카드 결제는 일으키지 않으나 구독 상태·한도를 바꾼다 |
+  | RPC `center_cancel_own_subscription` | 센터 오너 확인만(UI 는 `billingEnabled` 일 때만 버튼 동작) | **서버 갭**: 직접 호출 시 구독이 `canceled` 로 바뀜 |
+  → 결제(카드 승인)는 서버가 막고 있으나, **플랜 변경·구독 취소 RPC 는 서버 게이트가 없다.** 이 PR 은 서버·SQL 을 바꾸지 않았다(영향 분석 후 별도 승인 필요: RPC 에 `BILLING` 상태/운영자 승인 조건 추가 등, SQL 변경).
+- **독립 출시 의견**: 이 PR 의 UI 노출 제한(알림톡·카드 구독 숨김, 계정별 관리자 확인, 후속 처리 가드)은 계좌이체 코드와 파일이 겹치지 않아 **독립 출시가 가능**하다. 다만 ① 위 서버 갭(플랜 변경·구독 취소 RPC)은 UI 숨김으로 막히지 않으므로 "일반 관리자가 구독 상태를 못 바꾼다"고 보장하지는 못한다, ② Integration·CI 통과 후, ③ 회원 결제 화면 브라우저 비교 미실시 한계를 승인자가 수용할 때 가능하다. 지금은 Draft 유지.

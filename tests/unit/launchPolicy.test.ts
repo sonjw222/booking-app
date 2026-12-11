@@ -69,6 +69,16 @@ describe("진입점·직접 URL 게이트(소스 계약)", () => {
     expect(s).toContain("if (!cardUi.visible) {");
     expect(s).not.toContain("!cardUi.visible && !billingEnabled");
   });
+  it("결제 후속 처리(billing=success → confirmCenterBilling)는 권한 확인이 끝나고 카드 UI 가 보이는 사용자만 시작한다", () => {
+    const s = read("app/manager/subscription/page.tsx");
+    const i = s.indexOf("const billingHandled = useRef(false);");
+    expect(i).toBeGreaterThan(0);
+    const block = s.slice(i, s.indexOf("[cardUi.ready, cardUi.visible]", i));
+    expect(block).toContain("if (billingHandled.current || !cardUi.ready) return;");
+    expect(block.indexOf("if (!cardUi.visible) return;")).toBeGreaterThan(0);
+    expect(block.indexOf("if (!cardUi.visible) return;")).toBeLessThan(block.indexOf("confirmCenterBilling("));
+    expect(s).toContain("if (!centerId || !cardUiVisible) return;");   // 숨겨진 사용자는 구독 정보도 읽지 않는다
+  });
   it("정책 훅은 계정별 확인기(캐시 키=계정 id)와 인증 상태 변경 시 재확인을 쓴다", () => {
     const s = read("app/components/useLaunchVisibility.ts");
     expect(s).toContain("createPlatformAdminChecker");
