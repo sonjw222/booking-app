@@ -3,6 +3,7 @@ select 'sql1_applied' as check_name, (to_regclass('public.center_deposit_account
 select 'orders_present_and_has_expected_columns' as check_name,
        (select count(*) from information_schema.columns where table_schema='public' and table_name='orders'
           and column_name in ('center_id','profile_id','pay_method','payment_provider','status','amount')) = 6 as ok, 'true' as expected;
+select 'my_profile_ids_present' as check_name, to_regprocedure('public.my_profile_ids()') is not null as ok, 'true' as expected;
 select 'no_existing_bank_transfer_orders' as check_name, (select count(*) from public.orders where pay_method = 'bank_transfer') = 0 as ok, 'true(0건이어야 함 — 0 이 아니면 중단하고 확인)' as expected;
 select 'existing_orders_guard_trigger_present' as check_name,
        exists (select 1 from pg_trigger where tgrelid='public.orders'::regclass and tgname='orders_guard_expired_resolution' and not tgisinternal) as ok, 'true(만료 주문 가드와 공존 — 참고용)' as expected;

@@ -19,8 +19,10 @@ create role authenticated; create role anon; create role service_role;
 create schema auth; create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
 create table accounts(id uuid primary key, auth_id uuid, is_platform_admin boolean default false);
 create table centers(id uuid primary key, name text, status text default 'approved');
+create table profiles(id uuid primary key, account_id uuid);
 create table owners(account_id uuid, center_id uuid); create table perms(account_id uuid, center_id uuid, key text);
 create function my_account_id() returns uuid language sql stable security definer as $$ select id from accounts where auth_id = auth.uid() $$;
+create function my_profile_ids() returns setof uuid language sql stable security definer as $$ select id from profiles where account_id = my_account_id() $$;
 create function _is_owner_of_center(c uuid) returns boolean language sql stable security definer as $$ select exists (select 1 from owners where account_id = my_account_id() and center_id = c) $$;
 create function has_permission(c uuid, k text) returns boolean language sql stable security definer as $$ select exists (select 1 from perms where account_id = my_account_id() and center_id = c and key = k) $$;
 create function is_platform_admin() returns boolean language sql stable security definer as $$ select coalesce((select is_platform_admin from accounts where id = my_account_id()), false) $$;
@@ -43,7 +45,7 @@ async function boot() {
   const db = new PGlite(); await db.exec(schema);
   await db.exec(`insert into accounts values ('${OWNER}','${OWNER}',false),('${STAFF_PM}','${STAFF_PM}',false),('${STAFF_NO}','${STAFF_NO}',false),('${MEMBER}','${MEMBER}',false),('${OTHER_MGR}','${OTHER_MGR}',false);
     insert into centers values ('${C1}','센터1','approved'),('${C2}','센터2','approved'),('${C3}','센터3','pending');
-    insert into owners values ('${OWNER}','${C1}'); insert into perms values ('${STAFF_PM}','${C1}','facility.paymethod'),('${STAFF_PM}','${C1}','pass.payment.create'),('${OWNER}','${C1}','pass.payment.create'),('${OTHER_MGR}','${C2}','pass.payment.create');`);
+    insert into profiles values ('${PROF}','${MEMBER}'); insert into owners values ('${OWNER}','${C1}'); insert into perms values ('${STAFF_PM}','${C1}','facility.paymethod'),('${STAFF_PM}','${C1}','pass.payment.create'),('${OWNER}','${C1}','pass.payment.create'),('${OTHER_MGR}','${C2}','pass.payment.create');`);
   await db.exec(SQL1); return db;
 }
 const as = async (db, acc, fn, role = 'authenticated') => { await db.exec(`select set_config('test.uid','${acc ?? ''}',false); set role ${role}`); try { return await fn(); } finally { await db.exec(`reset role; select set_config('test.uid','',false)`); } };
@@ -101,6 +103,24 @@ test('SQL2: 변경 가드 — 클라이언트는 스냅샷·결제수단 변경�
   await as(db, OWNER, () => db.query(`update orders set status='cancelled' where id='${o.id}'`)); assert.equal((await db.query(`select status from orders where id='${o.id}'`)).rows[0].status, 'cancelled');
   const d = (await as(db, MEMBER, () => mkOrder(db, C1, 'direct'))).rows[0]; await as(db, OWNER, () => db.query(`update orders set status='done' where id='${d.id}'`));
   assert.equal((await db.query(`select status from orders where id='${d.id}'`)).rows[0].status, 'done', '직접결제 주문의 기존 동작 유지');
+});
+
+test('SQL2: 입금자명 수정 — 본인 주문·확인 대기 중·계좌이체 주문만, 관리자·타인·직접 UPDATE 불가', async () => {
+  const db = await boot(); await db.exec(SQL2); await as(db, OWNER, () => upsert(db, C1));
+  const o = (await as(db, MEMBER, () => mkOrder(db, C1, 'bank_transfer', `depositor_name='홍길동'`))).rows[0];
+  const set = (acc, name) => as(db, acc, () => db.query(`select set_order_depositor_name('${o.id}', '${name}')`));
+  await set(MEMBER, '  김철수  '); assert.equal((await db.query(`select depositor_name d from orders where id='${o.id}'`)).rows[0].d, '김철수', '본인 수정(공백 제거)');
+  assert.notEqual(await err(set(OWNER, '관리자수정')), null, '센터 관리자는 수정 불가'); assert.notEqual(await err(set(OTHER_MGR, '타인')), null, '타 센터 관리자 불가');
+  assert.notEqual(await err(as(db, OWNER, () => db.query(`update orders set depositor_name='직접' where id='${o.id}'`))), null, '직접 UPDATE 불가');
+  const d = (await as(db, MEMBER, () => mkOrder(db, C1, 'direct'))).rows[0]; assert.notEqual(await err(as(db, MEMBER, () => db.query(`select set_order_depositor_name('${d.id}','x')`))), null, '직접결제 주문 불가');
+  await as(db, OWNER, () => db.query(`update orders set status='cancelled' where id='${o.id}'`)); assert.notEqual(await err(set(MEMBER, '취소후')), null, '확인 대기가 아니면 불가');
+});
+
+test('SQL1: 계정이 없는 로그인 사용자·권한 확인 실패 시 계좌 노출 없음', async () => {
+  const db = await boot(); await as(db, OWNER, () => upsert(db, C1)); const GHOST = id(99);
+  assert.equal((await as(db, GHOST, () => db.query('select * from center_deposit_accounts'))).rows.length, 0, '계정 행이 없는 사용자 조회 0건');
+  assert.notEqual(await err(as(db, GHOST, () => upsert(db, C1))), null, '계정 없는 사용자 쓰기 거부');
+  assert.equal((await as(db, GHOST, () => db.query('select * from center_deposit_accounts where center_id = $1', [C1]))).rows.length, 0);
 });
 
 test('SQL2+3: 발급(fulfill_order) — 입금 확인자/시각 기록, 매출 분류는 transfer_amount, 직접결제·카드 분류는 불변', async () => {

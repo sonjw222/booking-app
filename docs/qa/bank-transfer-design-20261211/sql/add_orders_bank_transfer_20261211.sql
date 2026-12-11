@@ -6,6 +6,7 @@
 --  · 입금계좌는 "접수 시점 스냅샷"으로 주문에 박제한다 → 접수 후 센터가 계좌를 바꿔도 회원이 안내받은 계좌가 추적된다(분쟁 대비).
 --  · 계좌이체 주문은 센터에 활성 입금계좌가 있을 때만 접수된다(없으면 서버가 거부 — UI 숨김과 무관하게 강제).
 --  · 클라이언트(authenticated/anon)는 스냅샷·결제수단을 바꾸거나 status 를 done/paid 로 직접 바꿀 수 없다 → 발급·매출 기록은 fulfill_order 경유만.
+--  · 입금자명은 접수 시 입력하고, 접수 후에는 회원 본인이 전용 RPC(set_order_depositor_name)로 확인 대기 중에만 수정할 수 있다(관리자·직접 UPDATE 불가).
 --  · 입금 확인자/시각은 done 전환 시 서버가 기록한다(deposit_confirmed_by/at). 은행 API 연동·자동 입금확인은 범위 밖.
 -- 여러 번 실행해도 안전(idempotent). 신규 기능은 앱이 bank_transfer 를 보내기 전까지 동작하지 않는다.
 -- ============================================================
@@ -16,6 +17,7 @@ begin
     if to_regclass('public.center_deposit_accounts') is null then raise exception 'SQL 1(center_deposit_accounts) 먼저 적용해야 해요 — 중단'; end if;
     if to_regclass('public.orders') is null then raise exception 'orders 없음 — 중단'; end if;
     if to_regprocedure('public.my_account_id()') is null then raise exception 'my_account_id() 없음 — 중단'; end if;
+    if to_regprocedure('public.my_profile_ids()') is null then raise exception 'my_profile_ids() 없음 — 중단'; end if;
 end $$;
 
 alter table public.orders
@@ -84,5 +86,22 @@ $$;
 revoke all on function public.orders_bank_transfer_guard() from public, anon, authenticated;
 drop trigger if exists orders_bank_transfer_guard on public.orders;
 create trigger orders_bank_transfer_guard before update on public.orders for each row execute function public.orders_bank_transfer_guard();
+
+-- ③ 입금자명 수정(회원 본인, 접수 후 확인 대기 중일 때만). 표시 이름과 실제 입금자명이 다를 수 있어 접수 후에도 고칠 수 있어야 하지만, 클라이언트의 직접 UPDATE 는 ②가 막으므로
+--    전용 RPC 로만 허용한다(주문 소유 확인·상태·결제수단 검증). 관리자는 수정할 수 없다(대조 기준이 바뀌는 것 방지).
+create or replace function public.set_order_depositor_name(p_order_id uuid, p_name text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_order public.orders;
+begin
+    if auth.uid() is null then raise exception '로그인이 필요해요' using errcode = '42501'; end if;
+    select * into v_order from public.orders where id = p_order_id for update;
+    if not found or v_order.profile_id not in (select public.my_profile_ids()) then raise exception '주문을 찾을 수 없어요' using errcode = '42501'; end if;
+    if v_order.pay_method is distinct from 'bank_transfer' then raise exception '계좌이체 주문만 입금자명을 바꿀 수 있어요' using errcode = '22023'; end if;
+    if v_order.status <> 'pending' then raise exception '확인 대기 중인 주문만 입금자명을 바꿀 수 있어요' using errcode = '22023'; end if;
+    update public.orders set depositor_name = nullif(left(btrim(coalesce(p_name, '')), 30), '') where id = p_order_id;
+end;
+$$;
+revoke all on function public.set_order_depositor_name(uuid, text) from public, anon;
+grant execute on function public.set_order_depositor_name(uuid, text) to authenticated, service_role;
 
 commit;

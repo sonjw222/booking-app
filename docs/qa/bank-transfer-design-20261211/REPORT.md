@@ -26,6 +26,7 @@
 | `orders` 컬럼 7개(SQL 2) | `deposit_bank_name/account_number/account_holder`(스냅샷), `deposit_guided_at`, `depositor_name`(회원 입력, 30자), `deposit_confirmed_at/by`(입금 확인 기록) — 기존 행 NULL |
 | 트리거 `orders_bank_transfer_prepare`(INSERT, SECURITY DEFINER) | bank_transfer 만: 계좌 없으면 **거부**, 스냅샷 서버 기록(클라이언트 값 무시), provider·done 접수 금지. 그 외 결제수단 주문의 deposit_* 위조값은 NULL 로 제거 |
 | 트리거 `orders_bank_transfer_guard`(UPDATE) | 클라이언트는 결제수단·스냅샷·입금자명·확인정보 변경 불가, `done/paid` 직접 전환 불가(취소 가능). done 전환 시 `deposit_confirmed_at/by` 기록 |
+| RPC `set_order_depositor_name`(SQL 2) | 회원 본인이 **확인 대기 중인 계좌이체 주문**의 입금자명만 수정(관리자·타인·직접 UPDATE 불가, 30자·공백 정리). 표시 이름과 실제 입금자명이 다를 수 있어 접수 후 수정을 허용 |
 | 트리거 `payments_bank_transfer_breakdown`(SQL 3) | bank_transfer 주문의 분류 0 인 양수 INSERT 에 한해 `transfer_amount` 설정(환불·타 결제수단 무영향) |
 
 ## 4. 입금 확인·수강권 발급 정책
@@ -68,3 +69,6 @@
 4. 센터 입금계좌 등록 UI 권한(오너 + `facility.paymethod`)과 기존 센터들의 `pay_methods` 처리(null=전체 허용 센터는 계좌 등록만 하면 자동 노출).
 5. 구현 PR(앱 코드) 착수 승인, 실기기(WebView) 확인 범위.
 6. 운영 환경변수·결제 활성화는 이 기능과 무관하게 변경하지 않음.
+
+## 9. 운영 정책 확정(2026-12-11 사용자 지시)
+자동 입금 확인 없음, **자동 만료·자동 취소 없음**, 부분·초과 입금은 관리자 수동 처리, 자동 환불 없음, 계좌 미등록 센터는 계좌이체 선택 불가, 직접결제 유지, 카드 OFF 유지. 입금자명은 접수 시 입력 + 접수 후 확인 대기 중 본인 수정(SQL 2 RPC). SQL 1 상세 검토: `SQL1_REVIEW.md`.

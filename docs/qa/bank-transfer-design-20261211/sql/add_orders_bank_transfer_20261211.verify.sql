@@ -7,3 +7,4 @@ select 'existing_orders_unchanged(기존 행의 deposit_* 는 전부 NULL)' as c
        (select count(*) from public.orders where deposit_bank_name is not null or deposit_account_number is not null or deposit_confirmed_at is not null) = 0 as ok;
 select 'prepare_function_not_executable_by_clients' as check_name,
        not has_function_privilege('authenticated','public.orders_bank_transfer_prepare()','EXECUTE') and not has_function_privilege('anon','public.orders_bank_transfer_prepare()','EXECUTE') as ok;
+select 'depositor_rpc_privileges' as check_name, has_function_privilege('authenticated','public.set_order_depositor_name(uuid,text)','EXECUTE') and not has_function_privilege('anon','public.set_order_depositor_name(uuid,text)','EXECUTE') as ok;
