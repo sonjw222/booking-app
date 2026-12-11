@@ -40,14 +40,35 @@ export function sanitizeNextPath(next: string | null | undefined): string | null
   return next;
 }
 
+// 이번 로그인 화면 진입에서 새 복귀 경로를 저장하지 못했다는 표시(모듈 메모리). 저장소에 남아 있는 "이전" 경로(예: 예전에 저장된 /mypage)를
+// 이번 로그인의 복귀 경로로 잘못 재사용하지 않기 위한 것 — 이전 값을 지우는 removeItem 까지 실패하는 경우를 막는다.
+// 한계: 모듈 메모리라 페이지가 완전히 새로 로드되면(예: 소셜 로그인으로 나갔다 돌아옴) 표시가 사라진다 — 그 상황은 저장소가 쓰기·삭제 모두 불가능한 경우뿐.
+let stashFailed = false;
+
 export function stashPostLoginNext(next: string | null | undefined): void {
   const safe = sanitizeNextPath(next);
-  if (safe) sessionStorage.setItem(KEY, safe);
+  // Issue #296 — sessionStorage 쓰기가 막힌 환경(용량 초과·정책 차단)에서도 로그인 화면은 정상 표시돼야 한다.
+  // 저장 실패 시 복귀 경로 없이 진행(로그인 후 홈) — 외부 이동·인증 실패는 생기지 않는다. 허용 경로 검증은 그대로.
+  if (safe) {
+    try { sessionStorage.setItem(KEY, safe); stashFailed = false; }
+    catch {
+      stashFailed = true;                                  // 이전에 저장된 경로가 남아 있어도 이번에는 쓰지 않는다
+      try { sessionStorage.removeItem(KEY); } catch { /* 삭제도 실패 — stashFailed 표시로 consume 이 null 반환 */ }
+    }
+  }
 }
 
 export function consumePostLoginNext(): string | null {
-  const v = sessionStorage.getItem(KEY);
-  if (v) sessionStorage.removeItem(KEY);
+  if (stashFailed) {                                        // 새 경로 저장 실패 → 남아 있을 수 있는 이전 경로는 무시(기본 경로)
+    stashFailed = false;
+    try { sessionStorage.removeItem(KEY); } catch { /* 무시 */ }
+    return null;
+  }
+  let v: string | null = null;
+  try {
+    v = sessionStorage.getItem(KEY);
+    if (v) sessionStorage.removeItem(KEY);                  // 삭제 실패 시 아래 catch — 1회성 소비를 보장 못 하므로 경로를 반환하지 않는다
+  } catch { return null; }                                   // 읽기·삭제 실패 — 복귀 경로 없이 기본 경로(홈)
   return sanitizeNextPath(v);   // 저장된 값도 이동 직전에 다시 검증한다(방어적 이중 확인)
 }
 

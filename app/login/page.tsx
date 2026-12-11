@@ -40,6 +40,12 @@ type Mode = "login" | "signup";
 // 문제(섹션 1) — signUp 직후 세션이 바로 확보되는 것 자체가 이 프로젝트에서 이메일 인증이
 // 꺼져 있다는 증거이므로, 발송 여부를 거짓으로 안내하지 않는 문구로 고정한다.
 
+// "로그인 상태 유지" 선택 저장 — 저장소 쓰기가 막힌 환경(Issue #296)에서 예외로 인증 요청 자체가 막히지 않게 한다.
+// 실패하면 저장값이 없는 것과 같다(= 기본 정책, 로컬 저장소 기준). OAuth state 저장(lib/naverAuth·kakaoAuth)과는 별개이며 그쪽은 건드리지 않는다.
+function saveRememberMe(on: boolean) {
+  try { localStorage.setItem(REMEMBER_ME_KEY, on ? "1" : "0"); } catch { /* 저장 실패 — 기본 정책으로 진행 */ }
+}
+
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [signupStep, setSignupStep] = useState<"account" | "profile">("account");
@@ -197,7 +203,7 @@ export default function LoginPage() {
   async function handleLogin() {
     setLoading(true);
     setMessage(null);
-    localStorage.setItem(REMEMBER_ME_KEY, rememberMe ? "1" : "0");
+    saveRememberMe(rememberMe);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
@@ -332,7 +338,7 @@ export default function LoginPage() {
     setSocialLoading(provider);
     // 소셜 로그인도 "로그인 상태 유지" 설정을 그대로 따른다 — 이 탭에서 리다이렉트로
     // 나갔다가 돌아오므로, 세션이 실제로 만들어지기 전에 미리 저장해둬야 한다.
-    localStorage.setItem(REMEMBER_ME_KEY, rememberMe ? "1" : "0");
+    saveRememberMe(rememberMe);
 
     // 네이버는 Supabase의 기본 제공 OAuth provider가 아니라 signInWithOAuth를 못 쓴다 —
     // 커스텀 authorize URL + Edge Function 흐름을 대신 쓴다(lib/naverAuth.ts,

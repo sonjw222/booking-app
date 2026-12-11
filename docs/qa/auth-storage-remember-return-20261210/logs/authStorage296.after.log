@@ -1,0 +1,42 @@
+OBS E:정상/invalid {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"이메일 또는 비밀번호가 올바르지 않아요","로드예외":0,"클릭예외":[]}
+OBS E:정상/500 {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"처리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.","로드예외":0,"클릭예외":[]}
+OBS E:setItem차단(Quota)/invalid {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"이메일 또는 비밀번호가 올바르지 않아요","로드예외":0,"클릭예외":[]}
+OBS E:setItem차단(Quota)/500 {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"처리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.","로드예외":0,"클릭예외":[]}
+OBS E:setItem차단(Security)/invalid {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"이메일 또는 비밀번호가 올바르지 않아요","로드예외":0,"클릭예외":[]}
+OBS E:setItem차단(Security)/500 {"로드시예외":[],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"처리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.","로드예외":0,"클릭예외":[]}
+OBS E:getItem차단/invalid {"로드시예외":[],"token호출":0,"버튼":"화면크래시(이메일폼 없음)","비활성":null,"메시지":"화면을 불러오지 못했어요 잠시 후 다시 시도해 주세요. 다시 시도","로드예외":0,"클릭예외":[]}
+OBS E:getItem차단/500 {"로드시예외":[],"token호출":0,"버튼":"화면크래시(이메일폼 없음)","비활성":null,"메시지":"화면을 불러오지 못했어요 잠시 후 다시 시도해 주세요. 다시 시도","로드예외":0,"클릭예외":[]}
+OBS E:get·set차단/invalid {"로드시예외":["denied","denied"],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"이메일 또는 비밀번호가 올바르지 않아요","로드예외":2,"클릭예외":[]}
+OBS E:get·set차단/500 {"로드시예외":["denied","denied"],"token호출":1,"버튼":"로그인","비활성":false,"메시지":"처리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.","로드예외":2,"클릭예외":[]}
+OBS S:정상/remember=true {"token호출":1,"url":"/","rm":"1","ls":1,"ss":0,"예외":[]}
+OBS S:정상/remember=false {"token호출":1,"url":"/","rm":"0","ls":0,"ss":1,"예외":[]}
+OBS S:setItem차단(Quota)/remember=true {"token호출":1,"url":"/login","rm":null,"ls":0,"ss":0,"예외":["quota exceeded"]}
+OBS S:setItem차단(Quota)/remember=false {"token호출":1,"url":"/login","rm":null,"ls":0,"ss":0,"예외":["quota exceeded"]}
+OBS S:setItem차단(Security)/remember=true {"token호출":1,"url":"/login","rm":null,"ls":0,"ss":0,"예외":["denied"]}
+OBS S:setItem차단(Security)/remember=false {"token호출":1,"url":"/login","rm":null,"ls":0,"ss":0,"예외":["denied"]}
+OBS R:연속클릭·재시도(setItem차단) {"dbl후token":1,"재시도후token":2,"첫상태":{"txt":"로그인","disabled":false,"msg":"이메일 또는 비밀번호가 올바르지 않아요"},"재시도상태":{"txt":"로그인","disabled":false,"msg":"이메일 또는 비밀번호가 올바르지 않아요"},"예외":[]}
+OBS R:로그인중이동 {"예외":[],"재진입렌더":1}
+OBS N:정상 /mypage {"이메일폼":1,"저장된next":"/mypage","예외":[]}
+OBS N:정상 /reservation {"이메일폼":1,"저장된next":"/reservation","예외":[]}
+OBS N:쓰기차단 {"이메일폼":1,"저장된next":null,"예외":[]}
+OBS N:읽기차단 {"이메일폼":0,"저장된next":"ERR","예외":[]}
+OBS N:잘못된 next {"이메일폼":1,"저장된next":null,"예외":[]}
+OBS N:외부 URL {"이메일폼":1,"저장된next":null,"예외":[]}
+OBS N:인코딩 외부 URL {"이메일폼":1,"저장된next":null,"예외":[]}
+OBS N:백슬래시 {"이메일폼":1,"저장된next":null,"예외":[]}
+OBS N:저장소 복구 후 재진입 "/mypage"
+OBS O:카카오/정상 {"외부리다이렉트요청":1,"state":"ERR","stateURL일치":true,"예외":[]}
+OBS O:카카오/state(sessionStorage) 저장 실패 {"외부리다이렉트요청":0,"state":"없음","stateURL일치":null,"예외":["quota exceeded"]}
+OBS O:카카오/remember-me(localStorage)만 저장 실패 {"외부리다이렉트요청":1,"state":"ERR","stateURL일치":true,"예외":[]}
+OBS O:네이버/정상 {"외부리다이렉트요청":1,"state":"ERR","stateURL일치":true,"예외":[]}
+OBS O:네이버/state(sessionStorage) 저장 실패 {"외부리다이렉트요청":0,"state":"없음","stateURL일치":null,"예외":["quota exceeded"]}
+OBS O:네이버/remember-me(localStorage)만 저장 실패 {"외부리다이렉트요청":1,"state":"ERR","stateURL일치":true,"예외":[]}
+OBS C:카카오/state 누락 {"edge함수호출":0}
+OBS C:카카오/state 불일치 {"edge함수호출":0}
+OBS C:카카오/저장 state 없음 {"edge함수호출":0}
+OBS C:카카오/일치 {"edge함수호출":1}
+OBS C:네이버/state 누락 {"edge함수호출":0}
+OBS C:네이버/state 불일치 {"edge함수호출":0}
+OBS C:네이버/저장 state 없음 {"edge함수호출":0}
+OBS C:네이버/일치 {"edge함수호출":1}
+DONE
