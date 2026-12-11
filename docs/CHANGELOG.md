@@ -3,6 +3,7 @@
 ## 2026-12-10 — 일반 로그인 저장소 오류 개선 PR-1 (Issue #296, `fix/auth-storage-remember-return-20261210`, 기준 `287f15fc`, 운영 미반영 — PR 단계)
 - 결함(기존): `handleLogin` 의 `localStorage.setItem(REMEMBER_ME_KEY)` 가 보호 없이 `signInWithPassword` 앞에서 실행돼 쓰기 차단 환경에서 인증 요청 0회·버튼 "처리 중..." 고착, `stashPostLoginNext` 의 sessionStorage 쓰기 예외로 `/login?next=…` 화면 크래시. 수정: remember-me 저장(`saveRememberMe`, 일반·소셜 버튼 공통)과 `postLoginReturn` 저장·조회·삭제를 try/catch — 저장 실패해도 로그인 요청 진행, 복귀 경로는 없으면 홈. `sanitizeNextPath`·OAuth state 저장/검증(카카오·네이버 fail-closed)·Supabase 어댑터 불변.
 - 검증: `tests/qa/managerFetch/authStorage296.mjs`(수정 전후 41개 관찰: 쓰기 차단 token 0→1·고착 해소·크래시 해소, OAuth callback 거부 유지), 신규 단위 5건, Vitest 3,377, Integration 328, tsc 0, ESLint 104E/27W 유지. PR-2 로 이관: 어댑터(localStorage.getItem 차단 시 로그인 화면 크래시, 쓰기 차단 시 세션 미저장). 상세 `docs/qa/auth-storage-remember-return-20261210/REPORT.md`. SQL·RLS·결제 변경 없음.
+- 추가 수정(2026-12-11, 병합 전 리뷰): `consumePostLoginNext` — removeItem 실패 시 읽은 경로를 반환하지 않고 null, 새 경로 setItem 실패 시 저장소에 남은 이전 경로(예 `/mypage`)를 재사용하지 않도록 `stashFailed` 표시 + 이전 값 삭제 시도(삭제도 실패해도 null). 단위 테스트 5→9건, 정상 복귀·허용 경로 검증 불변.
 
 ## 2026-12-09 — 테마 설정 저장 실패 처리 (Issue #294, `fix/theme-storage-write-failure-20261209`, 기준 `50a1a76e`, 운영 미반영 — PR 단계)
 - 결함(기존): `app/settings/theme/page.tsx` `choose()` 의 `localStorage.setItem` 이 try/catch 없이 호출돼 저장소 쓰기가 막힌 환경(사생활 모드·용량 초과·정책 차단)에서 클릭마다 uncaught 예외 발생(선택은 세션 내 반영되나 콘솔 오류·미저장). 수정: `setItem` 을 try/catch 로 보호(알림 설정 `toggle` 과 같은 방식) — 선택은 세션 내 적용, 저장 실패 시 새로고침 뒤 기존 저장값/기본값으로 복원, 저장 가능한 환경은 기존과 동일. 새 UI·토스트 없음, 디자인·다크 모드 기능·네이티브 테마 동작 불변.

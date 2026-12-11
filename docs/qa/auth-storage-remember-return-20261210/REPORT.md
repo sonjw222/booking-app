@@ -49,3 +49,10 @@ tsc 0 · ESLint 104 E / 27 W(변경 없음), `set-state-in-effect` 29 · Vitest 
 ## 6. 미해결/보고
 - Capacitor iOS·Android 실기기 인증 경로: 이 PR 은 웹 로그인 화면 코드(저장 보호)만 변경 — 네이티브 경로 무변경, 실기기 재확인은 BLOCKED(기존 네이티브 계약 테스트는 PASS).
 - Issue #292(날짜 경계) 간헐 실패는 이번 실행에서 나타나지 않았다.
+
+## 7. 추가 수정(병합 전 리뷰, 2026-12-11) — `consumePostLoginNext` 경계 2건
+- **A. removeItem 실패**: 읽은 경로를 삭제하지 못했는데 catch 가 값을 유지한 채 그 경로를 반환할 수 있었다(1회성 소비 보장 불가). → 삭제 실패 시 `null`(기본 경로).
+- **B. 이전 경로 재사용**: sessionStorage 에 `/mypage` 가 남아 있고 `/login?next=/reservation` 진입에서 새 `setItem` 이 실패하면, 로그인 뒤 `consume` 이 과거 `/mypage` 를 반환했다. → 저장 실패 시 모듈 표시(`stashFailed`) + 이전 값 `removeItem` 시도 — `removeItem` 도 실패해도 다음 `consume` 은 `null`(표시는 1회 사용 후 해제).
+- 재현: 수정 전 코드에 보강 테스트를 돌리면 4건 실패(removeItem 실패 반환, 이전 경로+setItem 실패, setItem·removeItem 동시 실패 2건), 수정 후 전부 통과. 단위 테스트 5 → 9건(+ 허용 경로 검증 유지·저장소 복구 뒤 복귀 포함, 반환값까지 검증).
+- **한계**: `stashFailed` 는 모듈 메모리라 페이지가 완전히 새로 로드되면(예: 카카오·네이버로 나갔다 돌아옴) 사라진다 — setItem·removeItem 이 모두 실패하는 저장소에 이전 경로가 남아 있는 경우에만 해당. 브라우저 재시작·모듈 재초기화는 단위 테스트로 재현하지 못한다. 유효하지 않은 next(`?next=https://…`)로 진입하면 기존처럼 저장을 건너뛰어 이전 값이 남을 수 있는 점은 이번 범위 밖(기존 동작, 변경 안 함).
+- 회귀: 기존 로그인·OAuth 브라우저 QA 41개 관찰 수정 직전 결과와 동일, Vitest 296 files / 3,382 passed, Integration 328, tsc 0, ESLint 104E/27W(Hook 29), build PASS.
