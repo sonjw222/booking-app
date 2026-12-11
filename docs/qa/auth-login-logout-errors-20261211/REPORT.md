@@ -72,3 +72,15 @@ FCM 순서: 단위 테스트가 `push → signOut` 순서와 푸시 해제 실�
 - **결함**: `hasLocalSession()` 은 `getSession()` 이 던지는 경우만 "남아 있음"으로 취급했고, `{ data.session: null, error }` 처럼 **오류 객체를 반환**하면 세션 없음으로 읽어 로그아웃 완료로 단정할 수 있었다. 로그인 성공 후 확인도 `error` 를 보지 않고 `!!session` 만 봤다.
 - **수정**: `hasLocalSession()` — `error` 가 있으면 "남아 있음"(판단 불가), 세션 없음이 **확인된 경우(error 없음 + session null)만** 완료로 본다. 로그인 후 확인은 `!r.error && !!r.data.session`(오류 반환·예외·세션 없음 모두 "확보 못 함" → 이동하지 않고 안내).
 - **단위 테스트 추가**: getSession 오류 반환(실패), signOut 오류 반환 + 정상 확인(이동), signOut 정상이면 getSession 미호출, signOut 예외 + 세션 없음 확인(이동), 저장소 복구 후 재시도(첫 시도 getSession 오류 → 두 번째 정상), 로그인 확인의 error 처리(소스 계약). 기존 케이스(정상·FCM 순서·signOut 오류/예외·getSession 예외·중복 호출)는 유지.
+
+## 9. 최종 HEAD(`89b257f3`) 브라우저 QA 재실행(2026-12-11) — 병합 전 검증
+- 기존 23개 시나리오(정상/잘못된 비밀번호/500/네트워크/쓰기 차단 4조합/재시도/연속 클릭/`?next=/mypage` 복귀/로그아웃 정상·서버 500·네트워크·removeItem 차단·재시도·중복 클릭)는 직전 QA 와 **차이 없음**(로그 `…final-head-89b257f3.after.log`).
+- 신규(getSession 오류 반환·예외 — 보완 커밋 대상):
+  | 시나리오 | 수정 전(main) | 최종 HEAD |
+  |---|---|---|
+  | 로그인 성공 + **만료된 세션 + 갱신 실패 → `getSession` 이 `{session:null, error}`** | `/` 로 이동(로그인 성공 처리) | **이동하지 않고** 저장 실패 안내, 버튼 복귀, `/login` |
+  | 로그인 성공 + `getSession` 예외 → 읽기 복구 후 재시도 | (이동) | 안내 → 재시도 시 `/` 이동(서버 인증 합계 2) |
+  | 로그아웃: signOut 예외 + `getSession` 예외 | uncaught·무안내 | 토스트·`/mypage` 유지·로컬 세션 판단 불가(잔존 취급) → 읽기 복구 후 재시도 시 `/login`·세션 삭제 |
+  | 로그아웃: signOut 오류 반환 + `getSession {session:null,error}`(만료 임박 세션 + 갱신 실패) | — | 토스트·`/mypage` 유지·세션 잔존 → 재시도 시 `/login`·삭제 |
+- FCM 순서·중복 호출·getSession 정상/세션 없음/오류 반환/예외·signOut 오류/예외·저장소 복구 후 재시도는 단위 테스트(16건)로 확인. 인증 저장소 어댑터·OAuth state·복귀 경로 파일 변경 없음(`git diff origin/main` 에 해당 파일 없음).
+- 검증: tsc 0 · ESLint 104E/27W(Hook 29) · Vitest 298 files / 3,398 · Integration 52 files / 328(전용 VM) · build PASS · GitHub CI 11 pass.
