@@ -68,6 +68,33 @@ describe("logout()", () => {
     expect(calls).toEqual(["push", "signOut"]);
     expect(loc.href).toBe("/login");
   });
+  it("getSession 이 오류 객체를 반환(session null + error) → 상태를 확인하지 못했으므로 완료로 단정하지 않고 실패", async () => {
+    auth.signOut.mockRejectedValueOnce(sec());
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: sec() });
+    expect(await logout()).toEqual({ ok: false, message: LOGOUT_FAILED_MESSAGE });
+    expect(loc.href).toBe("");
+  });
+  it("signOut 오류 반환 + getSession 정상·세션 없음 → 로컬 세션 삭제 확인, 이동", async () => {
+    auth.signOut.mockResolvedValueOnce({ error: new Error("server 500") });
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    expect(await logout()).toEqual({ ok: true });
+    expect(loc.href).toBe("/login");
+  });
+  it("signOut 정상이면 getSession 을 호출하지 않고 이동", async () => {
+    expect(await logout()).toEqual({ ok: true });
+    expect(auth.getSession).not.toHaveBeenCalled();
+  });
+  it("signOut 예외 + getSession 정상·세션 없음(삭제는 끝난 상태) → 이동", async () => {
+    auth.signOut.mockRejectedValueOnce(sec());
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    expect(await logout()).toEqual({ ok: true });
+  });
+  it("저장소 복구 후 재시도: 첫 시도 getSession 오류 반환 → 두 번째 시도 정상", async () => {
+    auth.signOut.mockRejectedValueOnce(sec());
+    auth.getSession.mockResolvedValueOnce({ data: { session: null }, error: sec() });
+    expect((await logout()).ok).toBe(false);
+    expect(await logout()).toEqual({ ok: true });
+  });
   it("중복 호출은 같은 요청에 합류(signOut 1회)", async () => {
     const [a, b] = await Promise.all([logout(), logout()]);
     expect(a).toEqual({ ok: true }); expect(b).toEqual({ ok: true });

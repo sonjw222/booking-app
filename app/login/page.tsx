@@ -229,7 +229,7 @@ export default function LoginPage() {
       return;
     }
     // 서버 인증 성공 ≠ 앱 로그인 성공 — 세션이 실제로 읽히는지 확인한 뒤에만 이동한다(읽기 실패·세션 없음이면 이동하지 않고 안내).
-    const persisted = await supabase.auth.getSession().then((r) => !!r.data.session, () => false);
+    const persisted = await supabase.auth.getSession().then((r) => !r.error && !!r.data.session, () => false);   // 오류 반환·예외·세션 없음은 모두 "확보 못 함"
     if (!persisted) {
       setMessage({ type: "error", text: LOGIN_STORAGE_ERROR_MESSAGE });
       return;

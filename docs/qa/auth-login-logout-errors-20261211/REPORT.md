@@ -67,3 +67,8 @@ FCM 순서: 단위 테스트가 `push → signOut` 순서와 푸시 해제 실�
 6. **refresh token 갱신과 세션 삭제의 경합**: auth-js 는 삭제 시 epoch 로 갱신 완료 후 재저장을 막지만(`_sessionRemovalEpoch`), 저장소 쓰기·삭제가 부분 실패하면 갱신된 새 refresh token 만 남거나 폐기된 것만 남을 수 있다.
 7. **기존 로그인 사용자 호환**: 플래그 없음 = localStorage(현재 사용자 대다수, Playwright storageState 포함), `"0"` = sessionStorage. 어떤 변경도 두 경우의 기존 세션을 읽을 수 있어야 하고 강제 로그아웃이 없어야 한다.
 → PR-2b 는 별도 승인·보안 검토·실기기 QA 후 진행.
+
+## 8. 보완(2026-12-11 리뷰) — getSession 이 오류 객체를 반환하는 경우
+- **결함**: `hasLocalSession()` 은 `getSession()` 이 던지는 경우만 "남아 있음"으로 취급했고, `{ data.session: null, error }` 처럼 **오류 객체를 반환**하면 세션 없음으로 읽어 로그아웃 완료로 단정할 수 있었다. 로그인 성공 후 확인도 `error` 를 보지 않고 `!!session` 만 봤다.
+- **수정**: `hasLocalSession()` — `error` 가 있으면 "남아 있음"(판단 불가), 세션 없음이 **확인된 경우(error 없음 + session null)만** 완료로 본다. 로그인 후 확인은 `!r.error && !!r.data.session`(오류 반환·예외·세션 없음 모두 "확보 못 함" → 이동하지 않고 안내).
+- **단위 테스트 추가**: getSession 오류 반환(실패), signOut 오류 반환 + 정상 확인(이동), signOut 정상이면 getSession 미호출, signOut 예외 + 세션 없음 확인(이동), 저장소 복구 후 재시도(첫 시도 getSession 오류 → 두 번째 정상), 로그인 확인의 error 처리(소스 계약). 기존 케이스(정상·FCM 순서·signOut 오류/예외·getSession 예외·중복 호출)는 유지.
