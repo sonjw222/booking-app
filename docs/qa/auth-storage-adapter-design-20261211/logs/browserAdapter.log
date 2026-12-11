@@ -1,0 +1,14 @@
+OBS B1:정상 · remember ON {"token호출":1,"버튼":"(이동함)","로그인후경로":"/","세션저장키":{"ls":true,"ss":false,"remember":"1"},"클릭예외":[],"복구후 홈: 세션 토큰이 실린 요청":"있음(로그인 상태)"}
+OBS B1:정상 · remember OFF {"token호출":1,"버튼":"(이동함)","로그인후경로":"/","세션저장키":{"ls":false,"ss":true,"remember":"0"},"클릭예외":[],"복구후 홈: 세션 토큰이 실린 요청":"있음(로그인 상태)"}
+OBS B1:ls.set 차단(Quota) {"token호출":1,"버튼":"처리 중...","로그인후경로":"/login","세션저장키":{"ls":false,"ss":false,"remember":null},"클릭예외":["set blocked"],"복구후 홈: 세션 토큰이 실린 요청":"없음(비로그인으로 판정)"}
+OBS B1:ls+ss.set 차단(Security) {"token호출":1,"버튼":"처리 중...","로그인후경로":"/login","세션저장키":{"ls":false,"ss":false,"remember":null},"클릭예외":["set blocked"],"복구후 홈: 세션 토큰이 실린 요청":"없음(비로그인으로 판정)"}
+OBS B1:ss.set 만 차단 · OFF {"token호출":1,"버튼":"처리 중...","로그인후경로":"/login","세션저장키":{"ls":false,"ss":false,"remember":"0"},"클릭예외":["set blocked"],"복구후 홈: 세션 토큰이 실린 요청":"없음(비로그인으로 판정)"}
+OBS B1:ss.set 만 차단 · ON {"token호출":1,"버튼":"(이동함)","로그인후경로":"/","세션저장키":{"ls":true,"ss":false,"remember":"1"},"클릭예외":[],"복구후 홈: 세션 토큰이 실린 요청":"있음(로그인 상태)"}
+OBS B1:ls.rm 만 차단 {"token호출":1,"버튼":"(이동함)","로그인후경로":"/","세션저장키":{"ls":true,"ss":false,"remember":"1"},"클릭예외":[],"복구후 홈: 세션 토큰이 실린 요청":"있음(로그인 상태)"}
+OBS B2:ls.get 만 차단 {"/login":"크래시(에러 바운더리)","/":"크래시(에러 바운더리)","처리안된예외":[]}
+OBS B2:ss.get 만 차단 {"/login":"렌더","/":"렌더","처리안된예외":[]}
+OBS B2:ls.get+ss.get 차단 {"/login":"크래시(에러 바운더리)","/":"크래시(에러 바운더리)","처리안된예외":[]}
+OBS B2:ls.get+ls.set 차단 {"/login":"렌더","/":"렌더","처리안된예외":["get blocked","get blocked","get blocked"]}
+OBS B2:ls.rm 만 차단 {"/login":"렌더","/":"렌더","처리안된예외":[]}
+OBS B2:ls.set 만 차단 {"/login":"렌더","/":"렌더","처리안된예외":[]}
+DONE

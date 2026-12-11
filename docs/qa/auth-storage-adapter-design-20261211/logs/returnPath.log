@@ -1,0 +1,7 @@
+OBS R-A1 같은 문서(새로고침 없음): set·rm 실패 후 consume null
+OBS R-A2 한계 A: set·rm 실패 → 완전 새로고침(모듈 재초기화) → 저장소 복구 → consume "/mypage"
+OBS R-A3 set 만 실패(rm 정상) → 새로고침 → consume(이전 값은 삭제됨) null
+OBS R-B1 한계 B: 이전 경로 /mypage 존재 + 유효하지 않은 next(https://evil.com) → consume "/mypage"
+OBS R-B2 이전 경로 존재 + next 파라미터 없는 /login → consume "/mypage"
+OBS R-B3 저장소에 외부 URL 이 들어 있어도 consume(검증 유지) null
+OBS R-C OAuth 외부 리다이렉트 복귀 모사: stash → 새 문서 → consume(정상 저장소) "/reservation"

@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-11 — 인증 저장소 어댑터 분석·설계 (Issue #296 PR-2 설계 단계, 문서 전용 브랜치 `docs/auth-storage-adapter-design-20261211`, 코드 변경 없음)
+- PR-1(#297) 병합 완료. PR-2 는 설계만 진행: `docs/qa/auth-storage-adapter-design-20261211/REPORT.md`(원인 확정·A/B/C 비교·권고·PR 분할·승인 사항), 실험 스크립트·로그. 핵심: getItem 크래시는 auth-js 2.110.8 모듈 평가 시점 `locks.debug` 읽기(어댑터 밖), 쓰기 차단 + 인증 성공 시 `signInWithPassword` 가 throw 해 로그인 핸들러가 고착(PR-1 검증 공백 기록), remember-me 전역 플래그로 세션 고립·로그아웃 잔존, 메모리 폴백(B)은 전체 페이지 로드 구조에서 효과 없어 비채택. 복귀 경로 한계 A·B 재현(외부 이동 아님).
+
 ## 2026-12-10 — 일반 로그인 저장소 오류 개선 PR-1 (Issue #296, `fix/auth-storage-remember-return-20261210`, 기준 `287f15fc`, 운영 미반영 — PR 단계)
 - 결함(기존): `handleLogin` 의 `localStorage.setItem(REMEMBER_ME_KEY)` 가 보호 없이 `signInWithPassword` 앞에서 실행돼 쓰기 차단 환경에서 인증 요청 0회·버튼 "처리 중..." 고착, `stashPostLoginNext` 의 sessionStorage 쓰기 예외로 `/login?next=…` 화면 크래시. 수정: remember-me 저장(`saveRememberMe`, 일반·소셜 버튼 공통)과 `postLoginReturn` 저장·조회·삭제를 try/catch — 저장 실패해도 로그인 요청 진행, 복귀 경로는 없으면 홈. `sanitizeNextPath`·OAuth state 저장/검증(카카오·네이버 fail-closed)·Supabase 어댑터 불변.
 - 검증: `tests/qa/managerFetch/authStorage296.mjs`(수정 전후 41개 관찰: 쓰기 차단 token 0→1·고착 해소·크래시 해소, OAuth callback 거부 유지), 신규 단위 5건, Vitest 3,377, Integration 328, tsc 0, ESLint 104E/27W 유지. PR-2 로 이관: 어댑터(localStorage.getItem 차단 시 로그인 화면 크래시, 쓰기 차단 시 세션 미저장). 상세 `docs/qa/auth-storage-remember-return-20261210/REPORT.md`. SQL·RLS·결제 변경 없음.

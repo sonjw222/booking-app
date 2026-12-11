@@ -1,0 +1,26 @@
+OBS X1:정상 ON {"signIn결과":"success(반환)","세션저장위치":{"ls":"tok-A0","ss":"-"},"getSession":"세션 있음","요청":1}
+OBS X1:정상 OFF {"signIn결과":"success(반환)","세션저장위치":{"ls":"-","ss":"tok-A0"},"getSession":"세션 있음","요청":1}
+OBS X1:ls.set 차단 ON {"signIn결과":"THROW SecurityError:ls.set blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"세션 없음","요청":1}
+OBS X1:ls+ss.set 차단(Quota) ON {"signIn결과":"THROW QuotaExceededError:ls.set blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"세션 없음","요청":1}
+OBS X1:ls+ss.set 차단 OFF(저장 실패 시 remember 값 없음) {"signIn결과":"THROW SecurityError:ls.set blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"세션 없음","요청":1}
+OBS X1:ss.set 만 차단 OFF {"signIn결과":"THROW SecurityError:ss.set blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"세션 없음","요청":1}
+OBS X1:ss.set 만 차단 ON {"signIn결과":"success(반환)","세션저장위치":{"ls":"tok-A0","ss":"-"},"getSession":"세션 있음","요청":1}
+OBS X1:ls.rm 만 차단 ON {"signIn결과":"success(반환)","세션저장위치":{"ls":"tok-A0","ss":"-"},"getSession":"세션 있음","요청":1}
+OBS X1:ls.get 만 차단 {"signIn결과":"THROW SecurityError:ls.get blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"THROW SecurityError:ls.get blocked","요청":1}
+OBS X1:ls+ss get·set 차단 {"signIn결과":"THROW SecurityError:ls.get blocked","세션저장위치":{"ls":"-","ss":"-"},"getSession":"THROW SecurityError:ls.get blocked","요청":1}
+OBS X2:a) 시작 시 갱신 · 정상 {"복구후getSession":"세션(tok-A1)","저장소":{"ls":"tok-A1","ss":"-"},"refresh요청":1,"처리안된Promise거부":2}
+OBS X2:a) 시작 시 갱신 · 쓰기(set) 차단 {"복구후getSession":"세션(tok-A1)","저장소":{"ls":"tok-A1","ss":"-"},"refresh요청":2,"처리안된Promise거부":2}
+OBS X2:a) 시작 시 갱신 · 서버가 갱신 거부 {"복구후getSession":"세션(tok-A0)","저장소":{"ls":"tok-A0","ss":"-"},"refresh요청":1}
+OBS X2:b) 갱신 · 정상 {"refreshSession결과":"반환(성공)","서버갱신요청":1,"복구후저장소":{"ls":"tok-A1","ss":"-"},"복구후getSession":"세션(tok-A1)","비고":"서버는 refresh token 을 회전(rotate) — 저장 실패 시 클라이언트는 폐기된 구 refresh token 만 보유"}
+OBS X2:b) 갱신 · 쓰기(set) 차단 {"refreshSession결과":"THROW SecurityError:ls.set blocked","서버갱신요청":1,"복구후저장소":{"ls":"tok-A0","ss":"-"},"복구후getSession":"세션(tok-A0)","비고":"서버는 refresh token 을 회전(rotate) — 저장 실패 시 클라이언트는 폐기된 구 refresh token 만 보유"}
+OBS X2:b) 갱신 · 읽기(get) 차단 {"refreshSession결과":"THROW SecurityError:ls.get blocked","서버갱신요청":0,"복구후저장소":{"ls":"tok-A0","ss":"-"},"복구후getSession":"세션(tok-A0)","비고":"서버는 refresh token 을 회전(rotate) — 저장 실패 시 클라이언트는 폐기된 구 refresh token 만 보유"}
+OBS X3:정상 {"signOut":"반환(성공)","로그아웃직후저장소":{"ls":"-","ss":"-"},"저장소복구후getSession":"세션 없음","요청":"1회 logout"}
+OBS X3:ls.rm 차단 {"signOut":"THROW SecurityError:ls.rm blocked","로그아웃직후저장소":{"ls":"tok-A0","ss":"-"},"저장소복구후getSession":"세션 복원됨(!)","요청":"1회 logout"}
+OBS X3:ls.get·rm 차단(로그아웃 시) {"signOut":"THROW SecurityError:ls.rm blocked","로그아웃직후저장소":{"ls":"tok-A0","ss":"-"},"저장소복구후getSession":"세션 복원됨(!)","요청":"1회 logout"}
+OBS X4:잔존 ls 세션 + OFF 새 로그인 {"저장소":{"ls":"tok-OLD","ss":"tok-A0"},"getSession토큰":"tok-A0"}
+OBS X4:  └ 로그아웃 후 {"저장소":{"ls":"tok-OLD","ss":"-"},"복원":"없음"}
+OBS X4:ON 로그인 후 OFF 로 변경 {"저장소":{"ls":"tok-A0","ss":"-"},"getSession":"세션 없음(앞서 저장된 ls 세션이 보이지 않음)"}
+OBS X4:  └ OFF 상태에서 로그아웃 후 {"저장소":{"ls":"tok-A0","ss":"-"}}
+OBS X4:로그인 도중 ON→OFF {"저장소":{"ls":"-","ss":"tok-A0"}}
+OBS X4:set 차단→복구 {"첫시도":"THROW","재시도":"반환","저장소":{"ls":"tok-A0","ss":"-"},"서버가발급한토큰요청":2}
+OBS X4:고아 세션 {"서버요청":["/auth/v1/token[password]"],"클라이언트세션":"없음","서버측세션종료요청":false}
