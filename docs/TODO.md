@@ -54,7 +54,7 @@
 - **P2**: 홈 푸터 사업자 주소 공개 배포 승인(배포 = 공개).
 - **P1(결정)**: 관리자 화면에 수강권 환불 처리 UI 가 필요한지(현재 회원 본인/PG 경로만, #248) · 프라이빗 시간 단위·후기 재작성 보상 정책(`docs/ADMIN_POLICY_NOTES_20261031.md`).
 - **P2**: 실기기(iOS/Android) 관리자 폼 확인(#248), #238 실환경(플랫폼 관리자+상태별 31건).
-- **P1(배포 승인)**: `supabase functions deploy send-alimtalk` — 알림톡 권한(message.alimtalk.view) 검사 반영(관리자 QA #239 수정). 배포 전에는 운영에서 권한 없는 직원이 직접 호출로 유료 발송 가능.
+- ~~**P1(배포 승인)**: `supabase functions deploy send-alimtalk`~~ — **배포 완료 확인(2026-12-22)**: 운영 v23(2026-10-28 19:08 KST) = 권한 검증 커밋 `8b9430ed` 시각과 일치(`docs/qa/server-security-audit-20261222/REPORT.md` §2).
 - **P1(QA)**: #238 실환경 확인 — 플랫폼 관리자 계정·상태별 31건 이상 센터가 갖춰진 승인 대상에서 `npm run test:e2e:admin-pagination`. #239 실기기(iOS/Android) 관리자 폼 확인.
 ## 2026-10-30 격리 스택 ↔ 운영 보안 수정 동기화
 - **P2**: 운영에만 적용한 SQL 이 격리 스택(baseline=공유 DEV)에 빠지는 일이 없도록, 운영 SQL 적용 절차에 "격리 migration 추가 + 동일성 시험" 단계를 포함(`docs/CI_ISOLATION_240.md`). 공유 DEV 에도 이 보호를 적용할지는 별도 결정.
@@ -4133,3 +4133,5 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P2] 센터 입금계좌 변경 이력 테이블, 계좌 변경 시 대기 주문 회원 알림
 - [P1] 계좌이체 스위치 ON 전: SQL 4 적용(승인), 센터별 현금영수증 의무업종·약관 점검, 세무사/법률 확인 (docs/qa/bank-transfer-implementation-20261222/LEGAL_TAX_REVIEW.md)
 - **P3(회귀 QA 2026-11-17, 기존 결함)**: 로그인 상태에서 존재하지 않는 회원 경로(`/settings`, `/mypage/zzz` 등 404)를 열면 `React error #418`(하이드레이션 불일치) 발생 — 비로그인 404 는 정상. 원인 후보: 회원 레이아웃/nav 가 not-found 렌더와 SSR 값이 다름. 상세 `docs/qa/regression-20261117/REPORT.md`.
+- **P2(서버 보안 감사 2026-12-22)**: F1 `manager_dashboard_summary` 에 `pass.sales.view` 검사 추가(SQL 초안 `docs/qa/server-security-audit-20261222/sql/`, 운영 적용은 별도 승인) · F2 알림톡 규칙·템플릿 쓰기 정책을 `message.alimtalk.*` 권한으로 세분화(제품 결정 필요) · F3 `center_subscriptions` 청구키·카드 컬럼 조회 범위 축소(BILLING ON 전).
+- **P3(서버 보안 감사)**: SECURITY DEFINER 15개 `search_path` 고정·`anon` 실행 회수, `docs/launch-server-hardening-20261222` 문서 PR 병합, `check-signup-email` 계정 열거 점검.
