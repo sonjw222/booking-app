@@ -35,11 +35,19 @@ describe("OAuth CSRF(state) 유지", () => {
   it.each([
     ["kakao", "KAKAO_OAUTH_STATE_KEY", "lib/kakaoAuth.ts", "app/login/kakao-callback/page.tsx"],
     ["naver", "NAVER_OAUTH_STATE_KEY", "lib/naverAuth.ts", "app/login/naver-callback/page.tsx"],
-  ])("%s: 시작 시 randomUUID state 저장, 콜백에서 불일치/누락이면 거부", (_n, key, lib, cb) => {
+  ])("%s: 시작 시 randomUUID state 저장(저장 확인 후에만 이동), 콜백에서 불일치/누락이면 거부", (_n, key, lib, cb) => {
     const l = read(lib);
-    expect(l).toContain("crypto.randomUUID()");
-    expect(l).toContain(`sessionStorage.setItem(${key}, state)`);
-    expect(read(cb)).toContain("state !== savedState");
+    expect(l).toContain(`issueOAuthState(${key})`);          // state 발급·저장·확인은 lib/oauthState.ts 로 공용화(Issue #296 PR-3)
+    expect(l).toContain("if (!state) return false");         // 저장 실패 시 이동하지 않는다
+    expect(l.indexOf("if (!state) return false")).toBeLessThan(l.indexOf("window.location.href"));
+    const st = read("lib/oauthState.ts");
+    expect(st).toContain("crypto.randomUUID()");
+    expect(st).toContain("sessionStorage.setItem(key, state)");
+    expect(st).toContain("sessionStorage.getItem(key) === state");   // 저장 확인(조용한 쓰기 무시 방어)
+    const c = read(cb);
+    expect(c).toContain(`consumeOAuthState(${key})`);
+    expect(c).toContain("state !== savedState");
+    expect(c).toContain("!savedState");
   });
 });
 

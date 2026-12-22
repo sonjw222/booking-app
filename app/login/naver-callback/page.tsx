@@ -19,6 +19,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import { NAVER_OAUTH_STATE_KEY } from "../../../lib/naverAuth";
 import { edgeFunctionErrorMessage } from "../../../lib/edgeFunctions";
 import { clearSocialNameStash, stashSocialName } from "../../../lib/socialName";
+import { consumeOAuthState } from "../../../lib/oauthState";
 import Loading from "../../components/Loading";
 
 export default function NaverCallbackPage() {
@@ -36,8 +37,7 @@ export default function NaverCallbackPage() {
 
       const code = params.get("code");
       const state = params.get("state");
-      const savedState = sessionStorage.getItem(NAVER_OAUTH_STATE_KEY);
-      sessionStorage.removeItem(NAVER_OAUTH_STATE_KEY);
+      const savedState = consumeOAuthState(NAVER_OAUTH_STATE_KEY);   // 읽기·삭제 실패도 null → 아래에서 거부(fail-closed)
 
       if (!code || !state || !savedState || state !== savedState) {
         clearSocialNameStash();   // state 누락/불일치(만료·위조) 시에도 stash 제거
