@@ -4125,3 +4125,6 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - 후기 답변 권한 키가 없다는 가정 철회: 운영 facility.review.reply 유지.
 - F21 운영 기해결, 새 SQL 적용 불필요. booking_deadline_min 운영 nullable/default NULL 확인.
 - 후속5개 SQL 운영 적용 및 사후 메타데이터 검증 완료. 앱 배포·실기기·운영 cron/외부 푸시 검증은 별개.
+
+- [P0] 구독 RPC 서버 게이트 SQL(docs/qa/launch-server-hardening-20261222) 운영 적용 승인 후 PR #298 병합 판단
+- [P1] _is_owner_of_center search_path 고정(별도 승인)
