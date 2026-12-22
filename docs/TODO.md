@@ -4131,3 +4131,4 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P0] 계좌이체: 법률·세무 검토 → SQL 1→2→3(+4) 개별 승인·적용 → 격리 스택 E2E → 서버 스위치 ON 승인(docs/qa/bank-transfer-implementation-20261222/IMPLEMENTATION_REPORT.md)
 - [P1] 계좌이체 실기기 WebView·격리 Supabase E2E 확인
 - [P2] 센터 입금계좌 변경 이력 테이블, 계좌 변경 시 대기 주문 회원 알림
+- [P1] 계좌이체 스위치 ON 전: SQL 4 적용(승인), 센터별 현금영수증 의무업종·약관 점검, 세무사/법률 확인 (docs/qa/bank-transfer-implementation-20261222/LEGAL_TAX_REVIEW.md)
