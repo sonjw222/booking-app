@@ -4,6 +4,7 @@
 */
 
 export const LOGIN_STORAGE_ERROR_MESSAGE = "로그인 정보를 저장하지 못했어요. 브라우저의 저장소 설정을 확인한 후 다시 시도해 주세요.";
+export const OAUTH_STATE_STORAGE_ERROR_MESSAGE = "브라우저 저장소를 사용할 수 없어 소셜 로그인을 시작하지 못했어요. 이메일 로그인을 이용하거나 브라우저의 저장소 설정을 확인한 후 다시 시도해 주세요.";
 export const LOGOUT_FAILED_MESSAGE = "로그아웃을 완료하지 못했어요. 브라우저의 저장소 설정을 확인한 후 다시 시도해 주세요.";
 
 const STORAGE_ERROR_NAMES = new Set(["SecurityError", "QuotaExceededError", "NS_ERROR_DOM_QUOTA_REACHED", "NS_ERROR_FILE_CORRUPTED", "InvalidStateError"]);

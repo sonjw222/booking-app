@@ -4,15 +4,18 @@
 // 같은 패턴 — app/login/page.tsx와 app/login/kakao-callback/page.tsx가 이 상수/함수를
 // 공유해야 state 값이 어긋나지 않는다.
 
+import { issueOAuthState } from "./oauthState";
+
 export const KAKAO_OAUTH_STATE_KEY = "kakao-oauth-state";
 
 export function kakaoCallbackUrl(): string {
   return `${window.location.origin}/login/kakao-callback`;
 }
 
-export function startKakaoLogin(clientId: string): void {
-  const state = crypto.randomUUID();
-  sessionStorage.setItem(KAKAO_OAUTH_STATE_KEY, state);
+// 반환값: true = authorize 페이지로 이동 시작, false = state 를 저장하지 못해 시작하지 않음(이동 0건 — 호출한 쪽이 안내·로딩 해제).
+export function startKakaoLogin(clientId: string): boolean {
+  const state = issueOAuthState(KAKAO_OAUTH_STATE_KEY);
+  if (!state) return false;   // fail-closed: CSRF state 를 확보하지 못하면 인증을 시작하지 않는다
 
   const url = new URL("https://kauth.kakao.com/oauth/authorize");
   url.searchParams.set("response_type", "code");
@@ -22,4 +25,5 @@ export function startKakaoLogin(clientId: string): void {
   url.searchParams.set("state", state);
 
   window.location.href = url.toString();
+  return true;
 }
