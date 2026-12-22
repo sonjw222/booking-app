@@ -4132,3 +4132,4 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P1] 계좌이체 실기기 WebView·격리 Supabase E2E 확인
 - [P2] 센터 입금계좌 변경 이력 테이블, 계좌 변경 시 대기 주문 회원 알림
 - [P1] 계좌이체 스위치 ON 전: SQL 4 적용(승인), 센터별 현금영수증 의무업종·약관 점검, 세무사/법률 확인 (docs/qa/bank-transfer-implementation-20261222/LEGAL_TAX_REVIEW.md)
+- **P3(회귀 QA 2026-11-17, 기존 결함)**: 로그인 상태에서 존재하지 않는 회원 경로(`/settings`, `/mypage/zzz` 등 404)를 열면 `React error #418`(하이드레이션 불일치) 발생 — 비로그인 404 는 정상. 원인 후보: 회원 레이아웃/nav 가 not-found 렌더와 SSR 값이 다름. 상세 `docs/qa/regression-20261117/REPORT.md`.
