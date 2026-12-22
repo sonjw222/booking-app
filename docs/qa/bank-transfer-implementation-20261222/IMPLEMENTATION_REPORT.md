@@ -1,6 +1,6 @@
 # 계좌이체(무통장입금) 구현 — 운영 기능 OFF / 법률·세무 검토 및 SQL 적용 대기 (2026-12-22)
 
-기준 main `9f8dca0a`. **운영 SQL 미적용 · Production 환경변수 미변경 · 운영 기능 OFF(기본값) · main 병합/배포 미실행.** 설계 문서는 같은 폴더의 `REPORT.md`(2026-12-11 설계), `SQL1_REVIEW.md`(SQL 1 rev3).
+기준 main `9f8dca0a`. **운영 SQL 1·2·3 적용 완료(2026-12-22, 아래 §7) · SQL 4 미적용 · 서버 스위치 OFF · Production 환경변수 미변경 · 운영 기능 OFF · main 병합/배포 미실행.** 설계 문서는 같은 폴더의 `REPORT.md`(2026-12-11 설계), `SQL1_REVIEW.md`(SQL 1 rev3).
 
 ## 1. ON/OFF 구조 (fail-closed)
 | 계층 | 스위치 | 기본 | 역할 |
@@ -68,3 +68,13 @@
 - 입금 확인 시 매출 분류는 SQL 3 적용 후에만 정확(미적용 시 분류 0).
 - 센터 계좌 변경 이력 전체 보존·계좌 변경 알림은 후속(TODO).
 - 센터가 `pay_methods` 를 지정한 경우 센터 정보에서 "무통장입금(계좌이체)" 를 선택해야 노출(전체 허용 센터는 계좌 등록만으로 노출 — 서버 스위치 ON 이후).
+
+## 7. 운영 SQL 적용 기록 (2026-12-22, 프로젝트 `bxntqggkfwnhcczsbqtj`, 사용자 승인: SQL 1·2·3)
+| SQL | Precheck | 적용 | Verify |
+|---|---|---|---|
+| 1 `add_center_deposit_accounts_20261211.sql` | P1 16행: STOP 0 / REVIEW 1(`_is_owner_of_center` search_path 미고정 — 설계가 전제) | 완료 | 11/11 통과 |
+| 2 `add_orders_bank_transfer_20261211.sql` | 10항목 전부 통과(기존 bank_transfer 주문 0건) | 완료 | 11/11 통과 · **서버 스위치 `enabled=false`** |
+| 3 `add_payments_bank_transfer_breakdown_20261211.sql` | 전부 통과 | 완료 | 통과(기존 payments 20건의 transfer_amount 변화 없음) |
+- 적용 후 상태: `bank_transfer_orders=0`, `deposit_accounts=0`, `server_switch_enabled=false`. 앱 코드(PR #300)는 미배포라 화면에 변화 없음.
+- **미적용**: SQL 4(만료 상품 대기 주문 처리, 계좌이체 ON 전에 필요 여부 판단), 서버 스위치 ON(법률·세무 검토 + 별도 승인).
+- 롤백: SQL 3 → 2 → 1 순서, 각 `.rollback.sql`(데이터가 있으면 중단·승인 필요).
