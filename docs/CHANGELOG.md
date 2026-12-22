@@ -7177,3 +7177,6 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - classes.booking_deadline_min 운영 메타데이터는 nullable/default NULL이다. NOT NULL default0이라는 가정에 대한 확인 필요 항목은 해소됐다.
 - 적용 후 함수/권한/마커와 마이그레이션 기록 확인. RLS 정책은 바뀌지 않았다. 운영 sweep/cron/푸시/새 결제·예약 자료는 실행·생성하지 않았다.
 - 상세 근거/백업/롤백: /Users/sonjw/Documents/Codex/2026-10-17/mwhabit-ux-ui-audit/outputs/sql-followup-20261023/
+
+## 2026-12-22 (계좌이체 구현 — 운영 OFF)
+- [feat] 계좌이체(무통장입금, bank_transfer) 구현: Checkout·장바구니·관리자 주문(입금 확인 후 수강권 발급)·입금계좌 화면·구매내역 안내. 화면 스위치 NEXT_PUBLIC_BANK_TRANSFER_ENABLED(기본 OFF) + DB 서버 스위치 bank_transfer_settings(SQL 2, 기본 OFF, REST 직접 INSERT 포함 차단). 운영 SQL·환경변수 미변경. docs/qa/bank-transfer-implementation-20261222

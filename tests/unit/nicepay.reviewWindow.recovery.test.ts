@@ -122,7 +122,7 @@ describe("결제 화면 — 테스트 CTA 와 실제 결제 CTA 충돌 방지(�
     expect(guard).toBeGreaterThan(0);
     expect(guard).toBeLessThan(src.indexOf("await createOrder({", guard));
     expect(guard).toBeLessThan(src.indexOf("requestReturnToken(orderId)"));
-    const direct = src.indexOf('if (effectivePayMethod === "direct") {', guard); expect(direct).toBeGreaterThan(guard);   // 직접결제 분기는 가드 뒤에서 그대로 유지
+    const direct = src.indexOf('if (effectivePayMethod === "direct" || effectivePayMethod === BANK_TRANSFER_METHOD_ID) {', guard); expect(direct).toBeGreaterThan(guard);   // 직접결제 분기는 가드 뒤에서 그대로 유지
   });
 });
 

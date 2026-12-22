@@ -23,6 +23,7 @@ import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import BackButton from "../components/BackButton";
 import { USAGE_LABEL } from "../../lib/membershipStatus";
+import BankTransferGuide from "../components/BankTransferGuide";
 import { useLatestRequest } from "../components/useLatestRequest";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -170,7 +171,7 @@ export default function PurchasesPage() {
               <div className="purchase-content">
               <div className="purchase-head">
                 <span className="purchase-center">{it.centerName}</span>
-                <span className={`purchase-status s-${it.usage ?? it.status}`}>{it.usage ? USAGE_LABEL[it.usage] : (STATUS_LABEL[it.status] ?? it.status)}</span>
+                <span className={`purchase-status s-${it.usage ?? it.status}`}>{it.usage ? USAGE_LABEL[it.usage] : it.bankTransfer ? "입금 대기" : (STATUS_LABEL[it.status] ?? it.status)}</span>
               </div>
               <div className="purchase-name">{it.productName}</div>
               <div className="purchase-meta">
@@ -188,6 +189,9 @@ export default function PurchasesPage() {
                 {it.selectedSize && <> · {it.selectedSize}</>}
               </div>
 
+              {it.bankTransfer && (
+                <BankTransferGuide guide={it.bankTransfer} onChanged={(g) => setItems((prev) => prev.map((x) => x.id === it.id ? { ...x, bankTransfer: g } : x))} />
+              )}
               {it.status !== "refunded" && (
                 <div className="purchase-refund">
                   {it.cancellable ? (

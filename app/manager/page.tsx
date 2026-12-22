@@ -21,6 +21,7 @@ import { replaceTabNavigation } from "../../lib/navState";
 import { fetchClassAttendees, setAttendance, type ClassAttendee } from "../../lib/classes";
 import { fetchMemberDetail, type MemberDetailData } from "../../lib/members";
 import { canSeeManagerMenu } from "../../lib/roles";
+import { BANK_TRANSFER_UI_ENABLED } from "../../lib/bankTransfer";
 import { fetchDashboardSummary, won, type DashboardSummary } from "../../lib/sales";
 import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
@@ -466,6 +467,13 @@ export default function ManagerDashboard() {
       )}
       {/* 정산계좌(플랫폼 구독과 같은 이유로 오너 전용 고정) — 회원 결제는 플랫폼 명의로
           수납되고 센터에는 별도 정산하는 구조라, 정산계좌도 플랫폼과의 금전 관계다. */}
+      {/* 계좌이체(무통장입금) 입금계좌 — 화면 스위치(NEXT_PUBLIC_BANK_TRANSFER_ENABLED)가 꺼져 있으면 메뉴 자체를 숨긴다(기본). 권한은 오너 또는 facility.paymethod(페이지·서버 RPC 가 재확인). */}
+      {BANK_TRANSFER_UI_ENABLED && activeCenter && (activeCenter.isOwner || canSeeManagerMenu(false, myPerms, "facility.paymethod")) && (
+        <Link className="list-row" href="/manager/deposit-account" prefetch={false}>
+          <div className="left"><span className="icon"><UiIcon name="bank" /></span>입금계좌(계좌이체)</div>
+          <span className="chevron">›</span>
+        </Link>
+      )}
       {activeCenter?.isOwner && (
         <Link className="list-row" href="/manager/settlement" prefetch={false}>
           <div className="left"><span className="icon"><UiIcon name="bank" /></span>정산계좌</div>

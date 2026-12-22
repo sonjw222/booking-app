@@ -17,6 +17,7 @@ import {
   type ExpiredOrderResolution, type ExpiredOrderAction,
 } from "../../../lib/orders";
 import { kstToday } from "../../../lib/servicePeriod";
+import { BANK_TRANSFER_METHOD_ID, depositConfirmMessage } from "../../../lib/bankTransfer";
 import SheetOverlay from "../../components/SheetOverlay";
 import Loading from "../../components/Loading";
 import { canSeeManagerMenu } from "../../../lib/roles";
@@ -25,6 +26,9 @@ import { useLatestRequest } from "../../components/useLatestRequest";
 import { useResetOnChange } from "../../components/useResetOnChange";
 
 type OrderRow = Order & { memberName: string; memberPhone: string | null };
+
+// 결제수단 표시 — 계좌이체(무통장입금)만 이름을 붙이고 나머지는 기존 표시(원본 값)를 그대로 쓴다.
+const payMethodLabel = (m: string | null) => m === BANK_TRANSFER_METHOD_ID ? "계좌이체(무통장입금)" : (m ?? "미지정");
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "확인 대기", paid: "결제완료", done: "처리 완료", cancelled: "취소됨",
@@ -100,7 +104,13 @@ export default function ManagerOrdersPage() {
   useEffect(() => { void fetchData(); return () => latest.cancel(); }, [fetchData, latest]);
 
   async function handleDone(o: OrderRow) {
-    if (!(await globalThis.appConfirm(`${o.memberName}님에게 '${o.productName}'을(를) 발급하고 매출에 반영할까요?`))) return;
+    // 계좌이체: 서버는 은행 입금을 알 수 없으므로 관리자가 실제 입금 내역을 확인했는지 명시적으로 확인받는다(확인자·시각은 서버가 기록).
+    const isBank = o.payMethod === BANK_TRANSFER_METHOD_ID;
+    const message = isBank
+      ? depositConfirmMessage({ id: o.id, amount: o.amount, productName: o.productName, depositorName: o.depositorName, memberName: o.memberName })
+      : `${o.memberName}님에게 '${o.productName}'을(를) 발급하고 매출에 반영할까요?`;
+    if (!(await globalThis.appConfirm(message))) return;
+    if (busy) return;
     setBusy(true);
     try {
       const result = await updateOrderStatus(o.id, "done");
@@ -213,7 +223,13 @@ export default function ManagerOrdersPage() {
                   {o.selectedCount != null && <span className="order-selection"> · {o.selectedCount}회</span>}
                   {o.selectedSize && <span className="order-selection"> · {o.selectedSize}</span>}
                 </div>
-                <div className="order-meta">{won(o.amount)} · {o.payMethod ?? "미지정"} · {fmt(o.createdAt)}</div>
+                <div className="order-meta">{won(o.amount)} · {payMethodLabel(o.payMethod)} · {fmt(o.createdAt)}</div>
+                {o.payMethod === BANK_TRANSFER_METHOD_ID && (
+                  <div data-testid="bank-transfer-order-info" className="order-meta" style={{ marginTop: 4 }}>
+                    입금자명 {o.depositorName ?? "(미입력)"} · 안내 계좌 {o.depositBankName ? `${o.depositBankName} ${o.depositAccountNumber} (${o.depositAccountHolder})` : "(기록 없음)"}
+                    {" · "}{o.depositConfirmedAt ? `입금 확인 ${fmt(o.depositConfirmedAt)}` : o.status === "cancelled" ? "주문 취소" : "입금 확인 대기"}
+                  </div>
+                )}
               </div>
               {expState(o) === "needs_confirmation" && (
                 <div className="perm-guide" data-testid="expired-order-notice" style={{ margin: "8px 0 0" }}>
@@ -227,7 +243,7 @@ export default function ManagerOrdersPage() {
               )}
               {(o.status === "pending" || o.status === "paid") && canFulfillOrder && expState(o) === "normal" && (
                 <div className="order-actions">
-                  <button className="order-done-btn" disabled={busy} onClick={() => handleDone(o)}>확정 · 발급</button>
+                  <button className="order-done-btn" disabled={busy} onClick={() => handleDone(o)}>{o.payMethod === BANK_TRANSFER_METHOD_ID ? "입금 확인 후 수강권 발급" : "확정 · 발급"}</button>
                   <button className="order-cancel-btn" disabled={busy} onClick={() => handleCancel(o)}>취소</button>
                 </div>
               )}

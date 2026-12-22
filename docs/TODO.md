@@ -4127,3 +4127,7 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - 후기 답변 권한 키가 없다는 가정 철회: 운영 facility.review.reply 유지.
 - F21 운영 기해결, 새 SQL 적용 불필요. booking_deadline_min 운영 nullable/default NULL 확인.
 - 후속5개 SQL 운영 적용 및 사후 메타데이터 검증 완료. 앱 배포·실기기·운영 cron/외부 푸시 검증은 별개.
+
+- [P0] 계좌이체: 법률·세무 검토 → SQL 1→2→3(+4) 개별 승인·적용 → 격리 스택 E2E → 서버 스위치 ON 승인(docs/qa/bank-transfer-implementation-20261222/IMPLEMENTATION_REPORT.md)
+- [P1] 계좌이체 실기기 WebView·격리 Supabase E2E 확인
+- [P2] 센터 입금계좌 변경 이력 테이블, 계좌 변경 시 대기 주문 회원 알림

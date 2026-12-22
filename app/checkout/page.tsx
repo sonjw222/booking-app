@@ -29,7 +29,9 @@ import { fetchMyPgCheckoutOverride, fetchMyNicepayReviewAccess } from "../../lib
 import { toUserMessage } from "../../lib/userError";
 import { fetchApplicableCoupons, previewDiscount, type MemberCoupon } from "../../lib/coupons";
 import { visiblePayMethodIds, resolveSelectedPayMethod, methodsForProvider, NICEPAY_ONLINE_METHOD_IDS } from "../../lib/payMethods";
-import { checkoutCopy, DIRECT_ORDER_GUIDE } from "../../lib/checkoutCopy";
+import { checkoutCopy, DIRECT_ORDER_GUIDE, BANK_TRANSFER_ORDER_GUIDE } from "../../lib/checkoutCopy";
+import { BANK_TRANSFER_METHOD_ID, fetchBankTransferAvailable, fetchDepositGuide, cleanDepositorName, DEPOSITOR_NAME_MAX, type DepositGuide } from "../../lib/bankTransfer";
+import BankTransferGuide from "../components/BankTransferGuide";
 import { computeBaseAmount, countOptionLabel, isCountSelectable, sortedTiers } from "../../lib/selectableCount";
 import { loginHrefWithReturnToHere } from "../../lib/postLoginReturn";
 import UiIcon, { type IconName } from "../components/UiIcon";
@@ -46,6 +48,7 @@ const PAY_METHODS: { id: string; label: string; icon?: IconName; dot?: string }[
   { id: "kakao", label: "카카오페이", dot: "var(--vendor-kakao)" },
   { id: "toss", label: "토스페이", dot: "var(--vendor-toss)" },
   { id: "transfer", label: "계좌이체", icon: "bank" },
+  { id: "bank_transfer", label: "계좌이체 (무통장입금)", icon: "bank" },
   { id: "direct", label: "직접결제 (센터에서 결제)", icon: "handshake" },
 ];
 
@@ -107,6 +110,10 @@ function CheckoutContent() {
 
   const [centerName, setCenterName] = useState("");
   const [allowedPay, setAllowedPay] = useState<string[] | null>(null);
+  // 계좌이체(무통장입금) — 화면 스위치 + 서버 스위치 + 센터 활성 입금계좌가 모두 확인될 때만 true(기본 false, 확인 실패도 false).
+  const [bankTransferAvailable, setBankTransferAvailable] = useState(false);
+  const [depositorName, setDepositorName] = useState("");
+  const [depositGuide, setDepositGuide] = useState<DepositGuide | null>(null);
   const [product, setProduct] = useState<CenterProduct | null>(null);
   // PG_CHECKOUT_ENABLED가 꺼져 있으면(Toss 실운영 심사 전 임시 출시) "card"는 애초에
   // 고를 수 없는 선택지라 기본값도 항상 선택 가능한 "direct"로 시작해야 한다. 다만 이 계정이
@@ -179,6 +186,7 @@ function CheckoutContent() {
       const c = await fetchCenterDetail(centerId);
       setCenterName(c?.name ?? "");
       setAllowedPay(c?.payMethods ?? null);
+      setBankTransferAvailable(await fetchBankTransferAvailable(centerId));
       try { setMyPoints(await fetchMyPoints(centerId)); } catch { /* 무시 */ }
       try {
         const profs = await fetchProfiles();
@@ -307,7 +315,7 @@ function CheckoutContent() {
   const autoBookRequested = showAutoBook && autoBook;
   // 화면에 보이는 결제수단(PG 게이트 + 센터 pay_methods + direct 안전 대체)
   const visibleMethodIds = visiblePayMethodIds({
-    pgEnabled: pgCheckoutEnabled, allowed: allowedPay, all: methodsForProvider(PAY_METHODS.map((m) => m.id), resolveProviderName()),
+    pgEnabled: pgCheckoutEnabled, allowed: allowedPay, all: methodsForProvider(PAY_METHODS.map((m) => m.id), resolveProviderName()), bankTransferAvailable,
   });
 
   const effectivePayMethodUi = resolveSelectedPayMethod(payMethod, visibleMethodIds);
@@ -353,7 +361,7 @@ function CheckoutContent() {
     // "direct"(직접결제, 센터에서 결제)는 PG 자체를 거치지 않는다 — 실제 PG 연동 전
     // 이 앱의 원래 흐름과 동일하게 주문만 pending으로 만들고, 매니저가 결제를 확인한 뒤
     // 기존 "미발급 주문" 화면(fulfill_order)에서 수동으로 발급한다.
-    if (effectivePayMethod === "direct") {
+    if (effectivePayMethod === "direct" || effectivePayMethod === BANK_TRANSFER_METHOD_ID) {
       setBusy(true);
       let directOrderIdForCleanup: string | null = null;
       try {
@@ -373,6 +381,7 @@ function CheckoutContent() {
           autoBook: autoBookRequested,
           pointsUsed: pointToUse,
           profileId: selectedProfileId || undefined,
+          depositorName: effectivePayMethod === BANK_TRANSFER_METHOD_ID ? cleanDepositorName(depositorName) : undefined,
           selectedDayOfWeek: product.weekdaySelectable ? selectedScheduleDay : undefined,
           selectedStartTime: product.weekdaySelectable && product.timeSelectable ? selectedScheduleTime : undefined,
           // 실제 결제가 없으므로 PG provider를 붙이지 않는다(mock/toss 어느 쪽 확정
@@ -381,6 +390,10 @@ function CheckoutContent() {
         directOrderIdForCleanup = directOrderId;
         if (pointToUse > 0) await usePoints(centerId, pointToUse, directOrderId);
         directOrderIdForCleanup = null;
+        if (effectivePayMethod === BANK_TRANSFER_METHOD_ID) {
+          // 접수 당시 서버가 기록한 입금계좌 스냅샷을 읽어 안내한다(읽기 실패해도 주문은 접수됐으므로 구매내역에서 다시 볼 수 있다).
+          try { setDepositGuide(await fetchDepositGuide(directOrderId)); } catch { setDepositGuide(null); }
+        }
         setPendingManualPayment(true);
         setDone(true);
       } catch (e) {
@@ -528,7 +541,9 @@ function CheckoutContent() {
             {centerName}<br />
             {product?.name}{countSelectable && selectedCount ? ` · ${selectedCount}회` : ""} · {won(baseAmount)}<br /><br />
             {pendingManualPayment ? (
-              "센터에 방문하거나 연락해 결제를 완료해주세요. 결제 확인 후 이용권이 발급돼요."
+              depositGuide || effectivePayMethodUi === BANK_TRANSFER_METHOD_ID
+                ? "아래 계좌로 입금해주세요. 센터가 입금을 확인하면 이용권이 발급돼요. (주문 접수는 결제 완료가 아니에요)"
+                : "센터에 방문하거나 연락해 결제를 완료해주세요. 결제 확인 후 이용권이 발급돼요."
             ) : (
               <>
                 {resolveProviderName() === "mock" && <>(Mock) 실제 PG 연동 전 테스트 결제예요.<br /></>}
@@ -538,6 +553,10 @@ function CheckoutContent() {
               </>
             )}
           </div>
+          {pendingManualPayment && depositGuide && <BankTransferGuide guide={depositGuide} onChanged={setDepositGuide} />}
+          {pendingManualPayment && !depositGuide && effectivePayMethodUi === BANK_TRANSFER_METHOD_ID && (
+            <div className="perm-guide" style={{ margin: "10px 20px" }}>입금 계좌 안내를 불러오지 못했어요. 구매내역에서 입금 안내를 확인해주세요.</div>
+          )}
           {!pendingManualPayment && reservationBackUrl ? (
             <>
               <div className="checkout-done-sub" style={{ marginTop: 4 }}>
@@ -820,8 +839,9 @@ function CheckoutContent() {
       </div>
       {!pgCheckoutEnabled ? (
         <div className="perm-guide" style={{ margin: "10px 20px" }}>
-          온라인 결제(카드·계좌이체)는 준비 중이라, 지금은 센터에서
-          직접 결제만 가능해요.
+          {visibleMethodIds.includes(BANK_TRANSFER_METHOD_ID)
+            ? "온라인 카드 결제는 준비 중이라, 지금은 계좌이체(무통장입금)나 센터 직접 결제만 가능해요."
+            : "온라인 결제(카드·계좌이체)는 준비 중이라, 지금은 센터에서 직접 결제만 가능해요."}
         </div>
       ) : resolveProviderName() === "mock" ? (
         <div className="perm-guide" style={{ margin: "10px 20px" }}>
@@ -838,6 +858,14 @@ function CheckoutContent() {
       {effectivePayMethodUi === "direct" && (
         <div className="perm-guide" style={{ margin: "10px 20px" }}>
           {DIRECT_ORDER_GUIDE}
+        </div>
+      )}
+      {effectivePayMethodUi === BANK_TRANSFER_METHOD_ID && (
+        <div style={{ margin: "10px 20px" }}>
+          <div className="perm-guide" style={{ margin: 0 }}>{BANK_TRANSFER_ORDER_GUIDE}</div>
+          <label htmlFor="checkout-depositor" style={{ display: "block", marginTop: 10, fontSize: 12, color: "var(--text-dim)" }}>입금자명 (실제 입금하는 분의 이름)</label>
+          <input id="checkout-depositor" className="input" style={{ width: "100%", marginTop: 4 }} value={depositorName} maxLength={DEPOSITOR_NAME_MAX} onChange={(e) => setDepositorName(e.target.value)} placeholder="예: 홍길동 (선택)" />
+          <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-dim)" }}>판매자는 {centerName || "센터"}이며, 입금액은 센터 계좌로 직접 입금돼요. 모하빗은 입금액을 받거나 보관하지 않아요. 환불·청약철회는 환불 정책에 따라요.</div>
         </div>
       )}
 

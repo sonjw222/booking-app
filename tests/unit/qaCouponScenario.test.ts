@@ -25,7 +25,7 @@ function fn(name: string): string {
 describe("실제 쿠폰 적용 경로(추측 없음)", () => {
   it("checkout direct 분기: 고른 센터 쿠폰을 memberCouponId로, 클라이언트 계산 금액/미리보기 할인을 createOrder에 전달", () => {
     const co = read("app/checkout/page.tsx");
-    const direct = co.slice(co.indexOf('if (effectivePayMethod === "direct") {'), co.indexOf("// 나머지(카드/카카오페이/토스페이/계좌이체)"));
+    const direct = co.slice(co.indexOf('if (effectivePayMethod === "direct" || effectivePayMethod === BANK_TRANSFER_METHOD_ID) {'), co.indexOf("// 나머지(카드/카카오페이/토스페이/계좌이체)"));
     expect(direct).toContain("amount: finalTotal");
     expect(direct).toContain("discountAmount: memberCouponDiscount");
     expect(direct).toContain("memberCouponId: selectedMemberCouponId ?? undefined");

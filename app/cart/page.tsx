@@ -13,6 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchCart, addToCart, removeFromCart, clearCart, updateCartSize, updateCartCount, type CartItem } from "../../lib/cart";
 import { cartItemAmount, countOptionLabel, sortedTiers } from "../../lib/selectableCount";
 import { createOrder } from "../../lib/orders";
+import { BANK_TRANSFER_METHOD_ID, fetchBankTransferAvailable, fetchDepositGuide, cleanDepositorName, DEPOSITOR_NAME_MAX, type DepositGuide } from "../../lib/bankTransfer";
+import BankTransferGuide from "../components/BankTransferGuide";
 import { fetchCenterDetail } from "../../lib/center";
 import { fetchProfiles, type ProfileRow } from "../../lib/profiles";
 import Loading from "../components/Loading";
@@ -24,6 +26,7 @@ import ErrorState from "../components/ErrorState";
 import AppButton from "../components/AppButton";
 import { PG_CHECKOUT_ENABLED, resolveProviderName } from "../../lib/payments";
 import { fetchMyPgCheckoutOverride, fetchMyNicepayReviewAccess } from "../../lib/authAccount";
+import { BANK_TRANSFER_ORDER_GUIDE } from "../../lib/checkoutCopy";
 import { visiblePayMethodIds, resolveSelectedPayMethod, methodsForProvider } from "../../lib/payMethods";
 
 // 카카오페이/토스페이는 로고 자산이 없어 outline 아이콘 하나로 뭉치면 구분이 안 되므로
@@ -33,6 +36,7 @@ const PAY_METHODS: { id: string; label: string; icon?: IconName; dot?: string }[
   { id: "kakao", label: "카카오페이", dot: "var(--vendor-kakao)" },
   { id: "toss", label: "토스페이", dot: "var(--vendor-toss)" },
   { id: "transfer", label: "계좌이체", icon: "bank" },
+  { id: "bank_transfer", label: "계좌이체 (무통장입금)", icon: "bank" },
   { id: "direct", label: "직접결제 (센터에서 결제)", icon: "handshake" },
 ];
 
@@ -48,6 +52,10 @@ export default function CartPage() {
   const [pgEnabled, setPgEnabled] = useState(PG_CHECKOUT_ENABLED);
   const [payMethod, setPayMethod] = useState(PG_CHECKOUT_ENABLED ? "card" : "direct");
   const [allowedPay, setAllowedPay] = useState<string[] | null>(null);
+  // 계좌이체(무통장입금)는 한 센터 장바구니에서만, 화면·서버 스위치와 센터 입금계좌가 모두 확인될 때만 보인다(기본 false).
+  const [bankTransferAvailable, setBankTransferAvailable] = useState(false);
+  const [depositorName, setDepositorName] = useState("");
+  const [depositGuides, setDepositGuides] = useState<DepositGuide[]>([]);
   // 가족(다중 프로필) 계정에서 "장바구니 전체는 누구 앞으로"를 고를 수 있게 함 —
   // 프로필이 1개뿐이면 UI를 숨기고 기존처럼 자동 배정한다.
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
@@ -73,13 +81,14 @@ export default function CartPage() {
           const c = await fetchCenterDetail(centerIds[0]);
           setAllowedPay(c?.payMethods ?? null);
         } catch { /* 무시 */ }
-      }
+        setBankTransferAvailable(await fetchBankTransferAvailable(centerIds[0]));
+      } else setBankTransferAvailable(false);
     } catch { setLoadError(true); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const visibleMethodIds = visiblePayMethodIds({ pgEnabled, allowed: allowedPay, all: methodsForProvider(PAY_METHODS.map((m) => m.id), resolveProviderName()) });
+  const visibleMethodIds = visiblePayMethodIds({ pgEnabled, allowed: allowedPay, all: methodsForProvider(PAY_METHODS.map((m) => m.id), resolveProviderName()), bankTransferAvailable });
   const effectivePayMethod = resolveSelectedPayMethod(payMethod, visibleMethodIds);
   // 횟수 선택형 row 금액 = 1회가×선택 횟수(표시용 — 주문 생성 시 서버가 다시 확정), 그 외는 row 금액 그대로
   const itemAmount = (i: CartItem) => cartItemAmount(i);
@@ -164,15 +173,25 @@ export default function CartPage() {
 
     setBusy(true);
     try {
+      const isBank = effectivePayMethod === BANK_TRANSFER_METHOD_ID;
+      const orderIds: string[] = [];
       // 장바구니는 쿠폰 없이 접수한다(플랫폼 기본 쿠폰 제거 — 센터 쿠폰은 상품별 결제 화면에서 적용).
       for (const it of items) {
-        await createOrder({
+        const orderId = await createOrder({
           centerId: it.centerId, productId: it.productId, productName: it.productName,
           amount: itemAmount(it), payMethod: effectivePayMethod,
           selectedSize: it.selectedSize ?? undefined,
           selectedCount: it.countSelectable ? it.selectedCount : undefined,
           profileId: selectedProfileId || undefined,
+          depositorName: isBank ? cleanDepositorName(depositorName) : undefined,
         });
+        orderIds.push(orderId);
+      }
+      if (isBank) {
+        // 접수 당시 서버가 기록한 입금계좌 스냅샷 안내(읽기 실패해도 주문은 접수됨 — 구매내역에서 다시 확인).
+        const guides: DepositGuide[] = [];
+        for (const id of orderIds) { try { const g = await fetchDepositGuide(id); if (g) guides.push(g); } catch { /* 구매내역에서 확인 */ } }
+        setDepositGuides(guides);
       }
       await clearCart();
       setDone(true);
@@ -187,9 +206,18 @@ export default function CartPage() {
           <div className="checkout-done-icon" aria-hidden="true" />
           <div className="checkout-done-title">주문이 접수됐어요</div>
           <div className="checkout-done-sub">
-            센터에서 확인 후 발급해드려요.<br />
-            결제 연동 전이라 실제 결제는 아직이에요.
+            {depositGuides.length > 0 || effectivePayMethod === BANK_TRANSFER_METHOD_ID ? (
+              <>아래 계좌로 입금해주세요. 센터가 입금을 확인하면 이용권이 발급돼요.<br />(주문 접수는 결제 완료가 아니에요)</>
+            ) : (
+              <>센터에서 확인 후 발급해드려요.<br />결제 연동 전이라 실제 결제는 아직이에요.</>
+            )}
           </div>
+          {depositGuides.map((g) => (
+            <BankTransferGuide key={g.orderId} guide={g} onChanged={(ng) => setDepositGuides((prev) => prev.map((x) => x.orderId === ng.orderId ? ng : x))} />
+          ))}
+          {effectivePayMethod === BANK_TRANSFER_METHOD_ID && depositGuides.length === 0 && (
+            <div className="perm-guide" style={{ margin: "10px 20px" }}>입금 계좌 안내를 불러오지 못했어요. 구매내역에서 입금 안내를 확인해주세요.</div>
+          )}
           <Link className="primary-btn" href="/mypage" style={{ margin: "20px", display: "block", width: "calc(100% - 40px)", textAlign: "center" }} prefetch={false}>마이페이지로</Link>
           <Link className="ghost-btn" href="/" style={{ margin: "0 20px", display: "block", width: "calc(100% - 40px)", textAlign: "center" }} prefetch={false}>홈으로</Link>
         </div>
@@ -328,12 +356,19 @@ export default function CartPage() {
             ))}
           </div>
 
+          {effectivePayMethod === BANK_TRANSFER_METHOD_ID && (
+            <div style={{ margin: "0 0 10px" }}>
+              <div className="perm-guide" style={{ margin: 0 }}>{BANK_TRANSFER_ORDER_GUIDE}</div>
+              <label htmlFor="cart-depositor" style={{ display: "block", marginTop: 10, fontSize: 12, color: "var(--text-dim)" }}>입금자명 (실제 입금하는 분의 이름)</label>
+              <input id="cart-depositor" className="input" style={{ width: "100%", marginTop: 4 }} value={depositorName} maxLength={DEPOSITOR_NAME_MAX} onChange={(e) => setDepositorName(e.target.value)} placeholder="예: 홍길동 (선택)" />
+            </div>
+          )}
           <div className="checkout-total">
             <span>총 {items.length}개 · 결제 금액</span>
             <b>{won(total)}</b>
           </div>
           <AppButton className="checkout-pay-btn" disabled={busy} onClick={handleCheckoutAll}>
-            {busy ? "처리 중..." : `${won(total)} 주문 접수하기`}
+            {busy ? "처리 중..." : effectivePayMethod === BANK_TRANSFER_METHOD_ID ? `${won(total)} 주문 접수하고 입금 안내받기` : `${won(total)} 주문 접수하기`}
           </AppButton>
           <div className="perm-guide" style={{ margin: "10px 20px" }}>
             결제 연동 전이라 주문서만 접수돼요. 센터에서 확인 후 처리해요.
