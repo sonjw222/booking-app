@@ -5,6 +5,12 @@
 - 검증: `tests/qa/managerFetch/authLoginLogout296b.mjs` 수정 전후 23개 관찰(성공 응답+쓰기 차단 4조합 고착→안내, 로그아웃 removeItem 실패 uncaught→토스트·재시도 성공, 중복 클릭 2→1), 단위 8+2건, Vitest 3,392, Integration 328, tsc 0, ESLint 104E/27W(Hook 29). PR-2b 사전 위험·다른 인증 진입점 후보는 `docs/qa/auth-login-logout-errors-20261211/REPORT.md`. SQL·RLS·결제 변경 없음.
 - 보완(리뷰): `hasLocalSession()` 이 `getSession()` 의 오류 반환(session null + error)을 "확인 못 함"으로 보고 로그아웃 완료로 단정하지 않게, 로그인 성공 후 세션 확인도 `error` 를 무시하지 않게 수정. 단위 테스트 +6건.
 
+## 2026-12-11 — 1차 출시 결제·알림톡 기능 노출 제한 (`feat/launch-payment-feature-visibility-20261211`, 기준 `88e696aa`, Draft PR — 계좌이체 BLOCKED, 운영 미반영)
+- 일반 센터 관리자에게 유료 알림톡(메뉴·보내기·템플릿·자동발송 규칙·회원 발송 버튼)과 플랫폼 구독 카드 UI 를 숨김(`lib/launchPolicy.ts` 단일 스위치, 플랫폼 관리자 예외, 권한 확인 중 숨김, 직접 URL 게이트 `LaunchFeatureGate`). NICEPAY 공식 심사 화면·서버 결제/발송·자동 알림·기존 구현 파일 무변경. 재활성화는 환경변수 2개. 회원 결제수단은 PG OFF 에서 직접결제만(기존 정책)으로 단위 테스트 고정.
+- 계좌이체는 오프라인 입금 기능 부재(기존 transfer 는 PG 항목)로 BLOCKED — 센터 입금계좌 저장 SQL 별도 승인 필요, 최소 구현안은 `docs/qa/launch-payment-feature-visibility-20261211/REPORT.md` §3. 수정 전후 브라우저 QA 22개 관찰, Vitest 3,393. SQL·RLS·결제 변경 없음.
+- 보완(리뷰): 플랫폼 관리자 판정을 계정별 확인기(`lib/platformAdminCheck.ts`, 인증 상태 변경 시 무효화·늦은 응답 폐기·fail-closed)로 교체하고, 플랫폼 구독 카드 UI 는 전역 billingEnabled/심사 override 와 무관하게 정책으로 가림. 스태프·계정 전환·지연·실패 QA 추가.
+- 보완 2: `/manager/subscription` 의 결제 후속 처리(`billing=success`→`confirmCenterBilling`)와 구독 정보 읽기를 권한 확인이 끝나고 카드 UI 가 보이는 사용자에게만 시작. 서버 권한 읽기 전용 조사(plan 변경·구독 취소 RPC 서버 게이트 없음 — 별도 승인 필요).
+
 ## 2026-12-10 — 일반 로그인 저장소 오류 개선 PR-1 (Issue #296, `fix/auth-storage-remember-return-20261210`, 기준 `287f15fc`, 운영 미반영 — PR 단계)
 - 결함(기존): `handleLogin` 의 `localStorage.setItem(REMEMBER_ME_KEY)` 가 보호 없이 `signInWithPassword` 앞에서 실행돼 쓰기 차단 환경에서 인증 요청 0회·버튼 "처리 중..." 고착, `stashPostLoginNext` 의 sessionStorage 쓰기 예외로 `/login?next=…` 화면 크래시. 수정: remember-me 저장(`saveRememberMe`, 일반·소셜 버튼 공통)과 `postLoginReturn` 저장·조회·삭제를 try/catch — 저장 실패해도 로그인 요청 진행, 복귀 경로는 없으면 홈. `sanitizeNextPath`·OAuth state 저장/검증(카카오·네이버 fail-closed)·Supabase 어댑터 불변.
 - 검증: `tests/qa/managerFetch/authStorage296.mjs`(수정 전후 41개 관찰: 쓰기 차단 token 0→1·고착 해소·크래시 해소, OAuth callback 거부 유지), 신규 단위 5건, Vitest 3,377, Integration 328, tsc 0, ESLint 104E/27W 유지. PR-2 로 이관: 어댑터(localStorage.getItem 차단 시 로그인 화면 크래시, 쓰기 차단 시 세션 미저장). 상세 `docs/qa/auth-storage-remember-return-20261210/REPORT.md`. SQL·RLS·결제 변경 없음.
