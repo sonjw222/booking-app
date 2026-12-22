@@ -26,3 +26,7 @@
 `npm run qa:production:reservation-rules` (환경: `QA_ENV_FILE`, `QA_TARGET_PROJECT_REF`, `QA_PRODUCTION_ACK=1`).
 격리 QA 센터(is_internal)와 보조 QA 센터 안에서만 fixture 생성, 실행 id로만 정리(afterAll try/finally), 정리 후 잔여 행 0 검증. 보고 JSON은 `.qa-state/reservation-rules-report.json`(gitignore).
 PGlite: `PGLITE_MODULE=… node --test tests/sql/reservation-rules-live-defs.test.mjs` (라이브 함수 스냅샷 `tests/sql/live-eligibility-defs-20261003.sql`, FINDING 항목은 todo).
+
+## 2026-12-22 갱신
+- Findings F1(수업명 부분 일치)·F1b(LIKE 와일드카드)·F2(지정 상품 override)·F3(product_kind 미검사)는 운영에서 수정됨(`is_membership_eligible_for_class` 읽기 전용 확인). 스냅샷을 `tests/sql/live-eligibility-defs-20261222.sql` 로 갱신하고 해당 테스트 4건의 todo 를 제거해 회귀 테스트(`FIXED-*`)로 전환.
+- `reservations` 본인 UPDATE 는 운영에서 컬럼 권한(`member_memo` 만)으로 제한돼 있음.
