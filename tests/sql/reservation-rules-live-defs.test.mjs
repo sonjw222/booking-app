@@ -1,15 +1,15 @@
 // 격리된 PostgreSQL(PGlite) 테스트 — 네트워크/Supabase 자격 증명/Production 접근 없음.
-// Production 라이브 함수(is_membership_eligible_for_class / usable_memberships_for_classes, 2026-10-03 스냅샷)를 그대로 올려
+// Production 라이브 함수(is_membership_eligible_for_class / usable_memberships_for_classes, 2026-12-22 스냅샷)를 그대로 올려
 // "예약조건 whitelist 원칙"을 대량 조합으로 검증한다. 시간은 Asia/Seoul 기준(함수가 같은 기준을 쓴다).
 // 실행: PGLITE_MODULE=/private/tmp/refund-sql-test/node_modules/@electric-sql/pglite node --test tests/sql/reservation-rules-live-defs.test.mjs
 // 한계: PGlite는 단일 연결이라 진짜 동시성은 재현하지 못한다(동시성은 Production QA에서 검증). reserve_with_membership 본문은 여기서 올리지 않는다.
-// FINDING 표시 테스트는 "원칙을 단언"하지만 라이브가 어긋나므로 todo로 둔다(현재 라이브 동작의 증거 — 고쳐지면 todo가 통과로 바뀐다).
+// FIXED-F* 테스트는 2026-10-03 QA 에서 라이브가 원칙과 어긋났던 결함(F1 부분일치·F1b 와일드카드·F2 override·F3 product_kind)이 운영에서 고쳐진 것을 지키는 회귀 테스트다(2026-12-22 스냅샷 기준).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const { PGlite } = await import(process.env.PGLITE_MODULE ? pathToFileURL(process.env.PGLITE_MODULE + '/dist/index.js').href : '@electric-sql/pglite');
-const liveDefs = readFileSync(new URL('./live-eligibility-defs-20261003.sql', import.meta.url), 'utf8');
+const liveDefs = readFileSync(new URL('./live-eligibility-defs-20261222.sql', import.meta.url), 'utf8');
 
 const uid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const CENTER = uid(1), OTHER_CENTER = uid(2), ME = uid(3), ACCOUNT = uid(4);
@@ -176,8 +176,8 @@ test('UI 후보 함수는 만료/기간/횟수/상태가 무효인 수강권을 
   } finally { await db.close(); }
 });
 
-// ───── FINDING 증거(todo): 원칙을 단언하지만 라이브 정의가 어긋남. 라이브가 수정되면 todo가 통과로 바뀐다. ─────
-test('FINDING-F1 수업명 매칭: 판정 함수가 부분 일치(LIKE %…%)를 쓴다 — 규칙 "정규반"이 "정규반 심화"를 허용하지만 UI 후보 함수는 정확 일치로 거부(UI 숨김 ≠ 서버 허용)', { todo: 'F1: 서버는 LIKE 부분 일치, UI 후보/클라이언트는 정확 일치' }, async () => {
+// ───── FIXED 회귀: 2026-10-03 QA 결함이 운영에서 수정됨(스냅샷 2026-12-22). 다시 어긋나면 실패한다. ─────
+test('FIXED-F1 수업명 매칭: 판정 함수가 부분 일치(LIKE %…%)를 쓴다 — 규칙 "정규반"이 "정규반 심화"를 허용하지만 UI 후보 함수는 정확 일치로 거부(UI 숨김 ≠ 서버 허용)', async () => {
   const db = await db0();
   try {
     const m = await addMembership(db, await addProduct(db, [R(1, '19:00', '정규반')]));
@@ -189,7 +189,7 @@ test('FINDING-F1 수업명 매칭: 판정 함수가 부분 일치(LIKE %…%)를
   } finally { await db.close(); }
 });
 
-test('FINDING-F1b 수업명 LIKE 와일드카드: 규칙 class_title "%" 또는 "_"가 모든 수업명을 허용한다', { todo: 'F1b: class_title이 LIKE 패턴으로 해석됨' }, async () => {
+test('FIXED-F1b 수업명 LIKE 와일드카드: 규칙 class_title "%" 또는 "_"가 모든 수업명을 허용한다', async () => {
   const db = await db0();
   try {
     const c = await addClass(db, { dow: 1, time: '19:00', title: '고급반' });
@@ -200,7 +200,7 @@ test('FINDING-F1b 수업명 LIKE 와일드카드: 규칙 class_title "%" 또는 
   } finally { await db.close(); }
 });
 
-test('FINDING-F2 selected 수업에서 허용 목록에 있는 상품은 예약조건(요일/시간/수업명)을 무시한다(override) — "양쪽 모두 허용할 때만" 원칙과 다름', { todo: 'F2: P1-17 override로 selected 지정 시 schedule_rules 우회(제품 정책 결정 필요)' }, async () => {
+test('FIXED-F2 selected 수업에서 허용 목록에 있는 상품은 예약조건(요일/시간/수업명)을 무시한다(override) — "양쪽 모두 허용할 때만" 원칙과 다름', async () => {
   const db = await db0();
   try {
     const pid = await addProduct(db, [R(1, '19:00', '정규반')]);
@@ -211,7 +211,7 @@ test('FINDING-F2 selected 수업에서 허용 목록에 있는 상품은 예약�
   } finally { await db.close(); }
 });
 
-test('FINDING-F3 상품 종류: 판정 함수는 product_kind(goods 대여권)를 보지 않는다 — UI 후보 함수는 pass만 허용', { todo: 'F3: is_membership_eligible_for_class에 product_kind 검사 없음' }, async () => {
+test('FIXED-F3 상품 종류: 판정 함수는 product_kind(goods 대여권)를 보지 않는다 — UI 후보 함수는 pass만 허용', async () => {
   const db = await db0();
   try {
     const gid = await addProduct(db, [], 'goods');
