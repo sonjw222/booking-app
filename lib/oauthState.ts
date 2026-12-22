@@ -18,11 +18,13 @@ export function issueOAuthState(key: string): string | null {
   return null;
 }
 
-// 콜백에서 저장된 state 를 1회성으로 꺼낸다. 읽기·삭제 중 하나라도 실패하면 null(= 인증 거부). 저장값이 없어도 null.
+// 콜백에서 저장된 state 를 1회성으로 꺼낸다. 읽기 실패·삭제 실패(예외)·삭제가 조용히 무시된 경우(다시 읽으면 값이 그대로)·삭제 후 읽기 실패는 모두 null(= 인증 거부).
+// 저장값이 없어도 null. 같은 state 로 콜백이 반복돼도 두 번째부터는 저장값이 없어 거부된다.
 export function consumeOAuthState(key: string): string | null {
   try {
     const saved = sessionStorage.getItem(key);
-    sessionStorage.removeItem(key);   // 삭제 실패 시 1회성을 보장할 수 없으므로 아래 catch 로 거부
+    sessionStorage.removeItem(key);
+    if (sessionStorage.getItem(key) !== null) return null;   // removeItem 이 예외 없이 무시됐다 — 1회성을 보장할 수 없으므로 거부
     return saved || null;
   } catch { return null; }
 }

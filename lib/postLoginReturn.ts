@@ -14,8 +14,11 @@
   "/login?next=https://evil.com", "//evil.com", "/\\evil.com", 인코딩/제어문자 변형 포함). 저장 시점과 이동 직전 두 번 검사한다.
 */
 
+// 경로와 저장 시각을 "하나의 레코드"(JSON)로 한 키에 저장한다 — 두 키가 따로 남아 한쪽만 지워지는 불일치를 없앤다.
+// 형식: {"v":1,"p":"/경로","t":저장시각ms}. 호환 정책: 예전 형식(시각 없는 평문 경로 문자열, 별도 post_login_next_at 키)은
+// 저장 시점을 알 수 없으므로 신뢰하지 않는다 — 지우고 기본 경로(홈)로 보낸다(배포 직전 로그인 도중이던 사용자만 1회 영향).
 const KEY = "post_login_next";
-const KEY_AT = "post_login_next_at";            // 저장 시각(ms). 페이지가 완전히 새로 로드돼 stashFailed 표시가 사라져도 오래된 경로를 재사용하지 않기 위한 만료 기준
+const LEGACY_KEY_AT = "post_login_next_at";
 export const POST_LOGIN_NEXT_TTL_MS = 30 * 60 * 1000;
 
 // 로그인 후 이동 대상으로 허용하는 "같은 출처의 내부 경로"인지 검사한다(2026-10-08 보안 감사 P2 — 예전에는 startsWith("/") && !startsWith("//")만 봐서
@@ -49,48 +52,53 @@ let stashFailed = false;
 
 export function stashPostLoginNext(next: string | null | undefined): void {
   const safe = sanitizeNextPath(next);
-  // Issue #296 — sessionStorage 쓰기가 막힌 환경(용량 초과·정책 차단)에서도 로그인 화면은 정상 표시돼야 한다.
-  // 저장 실패 시 복귀 경로 없이 진행(로그인 후 홈) — 외부 이동·인증 실패는 생기지 않는다. 허용 경로 검증은 그대로.
+  // Issue #296 — sessionStorage 쓰기가 막힌 환경에서도 로그인 화면은 정상 표시돼야 한다. 저장 실패 시 복귀 경로 없이 진행(로그인 후 홈).
   if (safe) {
     try {
-      sessionStorage.setItem(KEY, safe); stashFailed = false;
-      try { sessionStorage.setItem(KEY_AT, String(Date.now())); } catch { /* 시각 저장 실패는 무시(레거시 값처럼 만료 검사 없이 1회 사용) */ }
-    }
-    catch {
+      sessionStorage.removeItem(LEGACY_KEY_AT);
+      sessionStorage.setItem(KEY, JSON.stringify({ v: 1, p: safe, t: Date.now() }));
+      stashFailed = false;
+    } catch {
       stashFailed = true;                                  // 이전에 저장된 경로가 남아 있어도 이번에는 쓰지 않는다
       clearStored();
     }
     return;
   }
-  // PR-2c — 이번 진입에 쓸 수 있는 경로가 없다(next 없음·허용되지 않은 값·외부 URL). 과거 진입이 남긴 경로를 정리해 이번 로그인에 재사용되지 않게 한다.
-  // 정리(삭제)가 실패하면 consume 이 이번 진입에서는 아무것도 쓰지 않도록 표시한다.
-  if (clearStored()) stashFailed = false; else stashFailed = true;
+  // PR-2c — 이번 진입에 쓸 수 있는 경로가 없다(next 없음·허용되지 않은 값·외부 URL). 과거 진입이 남긴 경로를 정리한다. 정리 실패 시 이번 진입에서는 소비하지 않는다.
+  stashFailed = !clearStored();
 }
 
-// 저장된 복귀 경로·시각 삭제. 둘 다 지워졌을 때만 true.
+// 저장된 복귀 경로 삭제. 삭제 후 실제로 비었는지 다시 읽어 확인한다(removeItem 이 예외 없이 무시되는 경우 포함). 확인되면 true.
 function clearStored(): boolean {
-  try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(KEY_AT); return true; }
-  catch { return false; }
+  try {
+    sessionStorage.removeItem(KEY); sessionStorage.removeItem(LEGACY_KEY_AT);
+    return sessionStorage.getItem(KEY) === null;
+  } catch { return false; }
+}
+
+function parseRecord(raw: string | null): string | null {
+  if (!raw) return null;
+  let r: unknown;
+  try { r = JSON.parse(raw); } catch { return null; }          // 예전 평문 경로 등 — 신뢰하지 않음
+  if (typeof r !== "object" || r === null) return null;
+  const { v, p, t } = r as { v?: unknown; p?: unknown; t?: unknown };
+  if (v !== 1 || typeof p !== "string" || typeof t !== "number" || !Number.isFinite(t)) return null;   // 시각 누락·비정상
+  const now = Date.now();
+  if (t > now + 60_000 || now - t > POST_LOGIN_NEXT_TTL_MS) return null;                                // 미래·만료
+  return sanitizeNextPath(p);                                                                           // 이동 직전 재검증(이중 확인)
 }
 
 export function consumePostLoginNext(): string | null {
-  if (stashFailed) {                                        // 새 경로 저장 실패 → 남아 있을 수 있는 이전 경로는 무시(기본 경로)
+  if (stashFailed) {                                        // 새 경로 저장/정리 실패 → 남아 있을 수 있는 이전 경로는 무시(기본 경로)
     stashFailed = false;
-    try { sessionStorage.removeItem(KEY); } catch { /* 무시 */ }
+    clearStored();
     return null;
   }
-  let v: string | null = null;
-  let at: string | null = null;
-  try {
-    v = sessionStorage.getItem(KEY);
-    at = sessionStorage.getItem(KEY_AT);
-    if (v) { sessionStorage.removeItem(KEY); sessionStorage.removeItem(KEY_AT); }   // 삭제 실패 시 아래 catch — 1회성 소비를 보장 못 하므로 경로를 반환하지 않는다
-  } catch { return null; }                                   // 읽기·삭제 실패 — 복귀 경로 없이 기본 경로(홈)
-  if (v && at !== null) {                                    // 저장 시각이 있으면 만료·비정상 값(미래/숫자 아님)은 재사용하지 않는다(시각이 없는 레거시 값은 기존대로 1회 허용)
-    const t = Number(at);
-    if (!Number.isFinite(t) || t > Date.now() + 60_000 || Date.now() - t > POST_LOGIN_NEXT_TTL_MS) return null;
-  }
-  return sanitizeNextPath(v);   // 저장된 값도 이동 직전에 다시 검증한다(방어적 이중 확인)
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(KEY); } catch { return null; }
+  if (raw === null) return null;
+  if (!clearStored()) return null;                          // 삭제 실패·무시 — 1회성 소비를 보장 못 하므로 경로를 반환하지 않는다
+  return parseRecord(raw);
 }
 
 // 현재 화면(경로+쿼리)을 /login?next=... 링크에 그대로 쓰기 위한 헬퍼.

@@ -9,7 +9,7 @@ import { consumeOAuthState, issueOAuthState } from "../../lib/oauthState";
 
 type Mode = { set?: "quota" | "security" | "silent"; get?: boolean; remove?: boolean };
 let store: Record<string, string>;
-let mode: Mode;
+let mode: Mode & { removeSilent?: boolean };
 let loc: { origin: string; href: string };
 const g = globalThis as unknown as Record<string, unknown>;
 const saved: Record<string, unknown> = {};
@@ -27,7 +27,7 @@ beforeEach(() => {
       if (mode.set === "silent") return;                      // 예외 없이 저장되지 않는 환경
       store[k] = v;
     },
-    removeItem: (k: string) => { if (mode.remove) throw domErr("SecurityError"); delete store[k]; },
+    removeItem: (k: string) => { if (mode.remove) throw domErr("SecurityError"); if (mode.removeSilent) return; delete store[k]; },
   };
   g.window = { location: loc };
 });
@@ -85,6 +85,22 @@ describe("issueOAuthState / consumeOAuthState — CSRF fail-closed", () => {
   it("state 누락: null", () => { expect(consumeOAuthState("none")).toBeNull(); });
   it("읽기 실패: null(거부)", () => { store.k = "x"; mode.get = true; expect(consumeOAuthState("k")).toBeNull(); });
   it("삭제 실패: 1회성을 보장할 수 없으므로 null(거부)", () => { store.k = "x"; mode.remove = true; expect(consumeOAuthState("k")).toBeNull(); });
+  it("removeItem 이 예외 없이 조용히 무시되면(삭제 확인 실패) 저장값이 남아 있어도 null(거부)", () => {
+    store.k = "x"; mode.removeSilent = true;
+    expect(consumeOAuthState("k")).toBeNull();
+  });
+  it("삭제 후 읽기 실패: null(거부)", () => {
+    store.k = "x"; let reads = 0;
+    const ss = (globalThis as unknown as { sessionStorage: { getItem: (k: string) => string | null } }).sessionStorage;
+    const orig = ss.getItem; ss.getItem = (k) => { if (++reads >= 2) throw domErr("SecurityError"); return orig(k); };
+    expect(consumeOAuthState("k")).toBeNull();
+  });
+  it("반복 콜백·이미 소비된 state 재사용: 두 번째부터 null → 인증(Edge Function 호출) 없음", () => {
+    const saved = issueOAuthState("k");
+    const reject = (state: string | null, s: string | null) => !state || !s || state !== s;
+    expect(reject(saved, consumeOAuthState("k"))).toBe(false);
+    for (let i = 0; i < 3; i++) expect(reject(saved, consumeOAuthState("k"))).toBe(true);
+  });
   it("불일치 판정 재현: 콜백 조건(!code||!state||!saved||state!==saved)은 위조 state 를 거부한다", () => {
     const saved = issueOAuthState("k");
     const reject = (code: string | null, state: string | null, s: string | null) => !code || !state || !s || state !== s;

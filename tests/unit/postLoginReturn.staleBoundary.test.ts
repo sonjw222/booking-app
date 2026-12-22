@@ -72,22 +72,59 @@ describe("TTL — 새로고침으로 표시가 사라진 오래된 값", () => {
     expect(consumePostLoginNext()).toBeNull();
     expect(store.post_login_next).toBeUndefined();
   });
-  it("저장 시각이 비정상(숫자 아님·먼 미래)이면 복귀하지 않는다", () => {
-    store.post_login_next = "/mypage"; store.post_login_next_at = "abc";
-    expect(consumePostLoginNext()).toBeNull();
-    store.post_login_next = "/mypage"; store.post_login_next_at = String(Date.now() + 10 * 60_000);
-    expect(consumePostLoginNext()).toBeNull();
-  });
-  it("저장 시각이 없는 레거시 값도 1회 복귀는 허용(외부 URL 이면 여전히 차단)", () => {
+  const rec = (o: unknown) => JSON.stringify(o);
+  it("호환 정책: 예전 형식(시각 없는 평문 경로)은 신뢰하지 않고 지운 뒤 홈(null)", () => {
     store.post_login_next = "/mypage";
-    expect(consumePostLoginNext()).toBe("/mypage");
+    expect(consumePostLoginNext()).toBeNull();
+    expect(store.post_login_next).toBeUndefined();
     store.post_login_next = "https://evil.com";
     expect(consumePostLoginNext()).toBeNull();
   });
-  it("시각 저장만 실패해도 복귀 경로는 저장된다", () => {
-    const orig = (globalThis as unknown as { sessionStorage: { setItem: (k: string, v: string) => void } }).sessionStorage.setItem;
-    (globalThis as unknown as { sessionStorage: { setItem: (k: string, v: string) => void } }).sessionStorage.setItem = (k, v) => { if (k === "post_login_next_at") boom(); orig(k, v); };
+  it("레코드 한 개로 저장된다(별도 시각 키 없음)", () => {
     stashPostLoginNext("/mypage");
-    expect(consumePostLoginNext()).toBe("/mypage");
+    expect(Object.keys(store)).toEqual(["post_login_next"]);
+    expect(JSON.parse(store.post_login_next)).toMatchObject({ v: 1, p: "/mypage" });
+  });
+  it.each([
+    ["시각 누락", { v: 1, p: "/mypage" }],
+    ["시각 문자열", { v: 1, p: "/mypage", t: "123" }],
+    ["시각 NaN(null)", { v: 1, p: "/mypage", t: null }],
+    ["버전 불일치", { v: 2, p: "/mypage", t: Date.now() }],
+    ["경로 누락", { v: 1, t: Date.now() }],
+    ["외부 URL 경로", { v: 1, p: "https://evil.com", t: Date.now() }],
+    ["만료", { v: 1, p: "/mypage", t: Date.now() - POST_LOGIN_NEXT_TTL_MS - 1 }],
+    ["먼 미래", { v: 1, p: "/mypage", t: Date.now() + 10 * 60_000 }],
+  ])("비정상 레코드(%s) → 홈(null)이고 저장값은 지워진다", (_n, o) => {
+    store.post_login_next = rec(o);
+    expect(consumePostLoginNext()).toBeNull();
+    expect(store.post_login_next).toBeUndefined();
+  });
+  it("깨진 JSON → 홈(null)", () => { store.post_login_next = "{oops"; expect(consumePostLoginNext()).toBeNull(); });
+  it("정상 레코드는 1회만 복귀", () => {
+    stashPostLoginNext("/checkout?a=1");
+    expect(consumePostLoginNext()).toBe("/checkout?a=1");
+    expect(consumePostLoginNext()).toBeNull();
+  });
+  it("removeItem 이 예외 없이 조용히 무시되면 경로를 반환하지 않는다(1회성 보장 불가)", () => {
+    stashPostLoginNext("/mypage");
+    (globalThis as unknown as { sessionStorage: { removeItem: () => void } }).sessionStorage.removeItem = () => { /* 무시 */ };
+    expect(consumePostLoginNext()).toBeNull();
+  });
+  it("새로고침(메모리 표시 소실) + 삭제 불가 환경에서도 만료된 이전 경로는 반환하지 않는다", () => {
+    store.post_login_next = rec({ v: 1, p: "/mypage", t: Date.now() - POST_LOGIN_NEXT_TTL_MS - 1 });
+    fail.remove = true;
+    stashPostLoginNext(null);               // 삭제 실패 → stashFailed
+    fail.remove = false;
+    expect(consumePostLoginNext()).toBeNull();
+  });
+  // 잔여 위험(해결로 보고하지 않음): 삭제가 불가능한 상태에서 완전 새로고침(모듈 메모리 표시 소실) 후 저장소가 복구되면,
+  // TTL(30분) 이내의 "이전에 정상 저장된" 경로는 다시 반환될 수 있다. 저장소를 믿을 수 없는 한 기술적으로 완전 차단 불가.
+  it("[잔여 위험 문서화] 삭제 불가 + 새로고침 + 복구 + TTL 이내의 이전 경로는 반환될 수 있다", () => {
+    stashPostLoginNext("/mypage");
+    fail.remove = true;
+    stashPostLoginNext(null);               // 정리 실패 → 메모리 표시(stashFailed)
+    fail.remove = false;
+    vi.resetModules();                      // 새로고침으로 모듈 메모리 소실을 모사
+    return import("../../lib/postLoginReturn").then((m) => { expect(m.consumePostLoginNext()).toBe("/mypage"); });
   });
 });
