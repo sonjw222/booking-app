@@ -4133,9 +4133,6 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P2] 센터 입금계좌 변경 이력 테이블, 계좌 변경 시 대기 주문 회원 알림
 - [P1] 계좌이체 스위치 ON 전: SQL 4 적용(승인), 센터별 현금영수증 의무업종·약관 점검, 세무사/법률 확인 (docs/qa/bank-transfer-implementation-20261222/LEGAL_TAX_REVIEW.md)
 - **P3(회귀 QA 2026-11-17, 기존 결함)**: 로그인 상태에서 존재하지 않는 회원 경로(`/settings`, `/mypage/zzz` 등 404)를 열면 `React error #418`(하이드레이션 불일치) 발생 — 비로그인 404 는 정상. 원인 후보: 회원 레이아웃/nav 가 not-found 렌더와 SSR 값이 다름. 상세 `docs/qa/regression-20261117/REPORT.md`.
-<<<<<<< HEAD
 - **P2(서버 보안 감사 2026-12-22)**: F1 `manager_dashboard_summary` 에 `pass.sales.view` 검사 추가(SQL 초안 `docs/qa/server-security-audit-20261222/sql/`, 운영 적용은 별도 승인) · F2 알림톡 규칙·템플릿 쓰기 정책을 `message.alimtalk.*` 권한으로 세분화(제품 결정 필요) · F3 `center_subscriptions` 청구키·카드 컬럼 조회 범위 축소(BILLING ON 전).
 - **P3(서버 보안 감사)**: SECURITY DEFINER 15개 `search_path` 고정·`anon` 실행 회수, `docs/launch-server-hardening-20261222` 문서 PR 병합, `check-signup-email` 계정 열거 점검.
-=======
 - **P2(Issue #296 PR-2b)**: `lib/supabaseClient.ts` 인증 저장소 어댑터 쓰기 실패 시 메모리 폴백 설계·보안 검토. PR-3·PR-2c 는 별도 PR 로 처리(`docs/qa/auth-stabilization-20261222/REPORT.md`).
->>>>>>> origin/main
