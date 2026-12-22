@@ -7184,3 +7184,4 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - 2026-12-22 계좌이체 법률·세무 1차 검토 + SQL 4 필요 여부 판단 문서 추가(LEGAL_TAX_REVIEW.md). SQL 4 는 스위치 ON 전 필요, 현재 미적용.
 - 2026-12-22 병합되지 않은 로컬 브랜치의 Production 배포 기록(docs/qa/ux-production-20261110·20261112·20261116)과 회귀 QA 결함(#418) TODO 를 main 에 반영.
 - 2026-12-22 docs/TODO.md 계좌이체 항목을 구현·SQL 적용 완료 상태로 갱신(스위치 OFF 유지).
+- 2026-12-22 로컬 브랜치에만 있던 예약 규칙 QA 매트릭스(2026-10-03)를 main 에 반영 — PGlite 라이브 정의 테스트(통과 5·todo 4)·단위 테스트 11건. 격리 스택 시나리오(qa:production:reservation-rules)는 이번에 미실행.

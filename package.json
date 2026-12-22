@@ -38,7 +38,8 @@
     "test:rls-real": "vitest run --config vitest.rls.config.ts",
     "test:sql": "node --test --test-concurrency=1 tests/sql/*.test.mjs",
     "lint:strict": "eslint",
-    "test:rls-real:fresh": "bash tests/rls-real/run.sh down && bash tests/rls-real/run.sh up && vitest run --config vitest.rls.config.ts"
+    "test:rls-real:fresh": "bash tests/rls-real/run.sh down && bash tests/rls-real/run.sh up && vitest run --config vitest.rls.config.ts",
+    "qa:production:reservation-rules": "vitest run --config vitest.qa-production.config.ts tests/qa/scenarios/reservation-rules.qa.test.ts"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.1",
