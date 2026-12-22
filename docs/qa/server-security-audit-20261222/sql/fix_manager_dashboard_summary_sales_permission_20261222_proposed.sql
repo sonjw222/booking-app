@@ -11,6 +11,11 @@ begin;
 do $$ begin
     if to_regprocedure('public.manager_dashboard_summary(uuid, date, date)') is null then raise exception 'manager_dashboard_summary 없음 — 중단'; end if;
     if to_regprocedure('public.has_permission(uuid, text)') is null then raise exception 'has_permission 없음 — 중단'; end if;
+    if to_regprocedure('public.is_platform_admin()') is null then raise exception 'is_platform_admin 없음 — 중단'; end if;
+    -- 안전장치: 현재 운영 정의가 감사 시점(2026-12-22) 스냅샷과 같을 때만 교체한다. 다르면(그 사이 누가 바꿨다면) 아무것도 바꾸지 않고 중단.
+    if md5(pg_get_functiondef(to_regprocedure('public.manager_dashboard_summary(uuid, date, date)'))) <> '89c3e0fc4736a0be8b3c17c961f38318' then
+        raise exception 'manager_dashboard_summary 정의가 감사 시점과 다름 — 중단(재감사 필요)';
+    end if;
 end $$;
 
 CREATE OR REPLACE FUNCTION public.manager_dashboard_summary(p_center_id uuid, p_from date, p_to date)
@@ -26,7 +31,8 @@ declare
 begin
     -- [서버 권한 감사 2026-12-22] 센터 매니저라는 이유만으로 매출 통계를 주지 않는다. UI(app/manager/page.tsx)가 pass.sales.view 로 숨기는 것과 같은 권한을 서버에서 강제한다.
     --  has_permission 은 오너=전권, deny 가 allow 보다 우선(기존 정책 모델). 플랫폼 운영자는 그대로 허용.
-    if not (has_permission(p_center_id, 'pass.sales.view') or is_platform_admin()) then
+    --  NULL 방어: 두 함수 모두 coalesce(...,false) 라 NULL 을 돌려주지 않지만, 정의가 바뀌어도 NULL 이 통과되지 않도록 각각 coalesce 한다(NULL → 거부).
+    if not (coalesce(has_permission(p_center_id, 'pass.sales.view'), false) or coalesce(is_platform_admin(), false)) then
         raise exception '이 센터의 매출 통계를 볼 권한이 없어요';
     end if;
     if p_from > p_to then
