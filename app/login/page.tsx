@@ -28,7 +28,7 @@ import {
 import { clearSocialNameStash } from "../../lib/socialName";
 import { signInWithGoogleNative, GoogleSignInCancelledError, isGoogleNativeSignInSupported } from "../../lib/googleAuth";
 import { stashPostLoginNext } from "../../lib/postLoginReturn";
-import { LOGIN_STORAGE_ERROR_MESSAGE, isStorageError } from "../../lib/authStorageError";
+import { LOGIN_STORAGE_ERROR_MESSAGE, OAUTH_STATE_STORAGE_ERROR_MESSAGE, isStorageError } from "../../lib/authStorageError";
 import { sendPhoneOtp, verifyPhoneOtp } from "../../lib/phoneVerification";
 import { toUserMessage } from "../../lib/userError";
 import { checkEmailAvailable } from "../../lib/emailSignupCheck";
@@ -139,7 +139,9 @@ export default function LoginPage() {
     // 로그인이 필요해 여기로 온 경우("?next=/checkout?..." 등) — 로그인 성공 후 어느
     // 경로(이메일/구글/애플/카카오/네이버)로 완료되든 전부 홈에 도착하므로, 그 값을
     // 세션스토리지에 담아두고 실제 이동은 app/page.tsx가 한 곳에서 처리한다.
-    stashPostLoginNext(params.get("next"));
+    // PR-2c — next 가 없거나 유효하지 않은 일반 진입은 과거에 저장된 복귀 경로를 정리한다(예전 /login?next=/mypage 를 이번 로그인에 재사용하지 않음).
+    // 단 소셜 로그인 실패로 홈이 되돌려 보낸 재진입(oauth_error)은 원래 복귀 경로를 유지한다.
+    if (params.get("next") !== null || !params.get("oauth_error")) stashPostLoginNext(params.get("next"));
   }, []);
 
   // 재전송 쿨다운 카운트다운(서버의 60초 제한과 별개로 화면에서도 버튼을 잠가 중복 클릭 방지)
@@ -367,7 +369,10 @@ export default function LoginPage() {
         setMessage({ type: "error", text: "네이버 로그인 설정이 아직 안 되어 있어요 (AUTH_SETUP.md 참고)" });
         return;
       }
-      startNaverLogin(clientId);
+      if (!startNaverLogin(clientId)) {   // state 저장 실패 — 인증 페이지로 이동하지 않고 로딩을 풀어 재시도할 수 있게 한다
+        setSocialLoading(null);
+        setMessage({ type: "error", text: OAUTH_STATE_STORAGE_ERROR_MESSAGE });
+      }
       return;
     }
 
@@ -383,7 +388,10 @@ export default function LoginPage() {
         setMessage({ type: "error", text: "카카오 로그인 설정이 아직 안 되어 있어요 (AUTH_SETUP.md 참고)" });
         return;
       }
-      startKakaoLogin(clientId);
+      if (!startKakaoLogin(clientId)) {   // state 저장 실패 — 인증 페이지로 이동하지 않고 로딩을 풀어 재시도할 수 있게 한다
+        setSocialLoading(null);
+        setMessage({ type: "error", text: OAUTH_STATE_STORAGE_ERROR_MESSAGE });
+      }
       return;
     }
 
