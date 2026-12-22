@@ -4138,3 +4138,4 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - **P2(Issue #296 PR-2b)**: `lib/supabaseClient.ts` 인증 저장소 어댑터 쓰기 실패 시 메모리 폴백 설계·보안 검토. PR-3·PR-2c 는 별도 PR 로 처리(`docs/qa/auth-stabilization-20261222/REPORT.md`).
 - [P0] 구독 RPC 서버 게이트 SQL(docs/qa/launch-server-hardening-20261222) 운영 적용 승인 후 PR #298 병합 판단
 - [P1] _is_owner_of_center search_path 고정(별도 승인)
+- **완료(2026-12-22)**: 구독 RPC 게이트 SQL Git 기록·계좌이체 SQL 1~4 적용 상태 대조. **남음**: `_is_owner_of_center` search_path 고정(미적용 초안, 승인 필요).
