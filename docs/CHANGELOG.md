@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-22 — 계좌이체 SQL 1번 보안 보완 rev2 (문서 전용 브랜치 `docs/bank-transfer-design-20261211`, 앱 코드·운영 SQL 변경 없음, 운영 DB 미조회)
+- `add_center_deposit_accounts_20261211.sql`: SECURITY DEFINER 함수 search_path 고정(판정 RPC `''`, 등록 RPC `public, pg_temp` — 저장소의 `_is_owner_of_center` 가 자체 search_path·스키마 한정이 없어 `''` 를 쓰면 항상 실패함을 PGlite 로 확인) + 본문 객체 전부 스키마 한정, `public` 스키마 CREATE 권한·기존 객체 구조·정책·시그니처가 예상과 다르면 DO 블록이 중단, PUBLIC 포함 권한 회수, 대기 주문 수를 "변경 전 계좌로 안내된 pending 주문"만으로 정정.
+- precheck(P1~P5, 읽기 전용)·verify(11항목)·rollback(데이터 있으면 확인 없이는 중단, SQL 2 적용 시 중단) 재작성, `SQL1_REVIEW.md` 전면 갱신(전문 포함). PGlite 20건·`npm run test:sql` 377건 통과.
+
 ## 2026-12-11 — 계좌이체(bank_transfer) 구현 설계 + SQL 초안 (문서 전용 브랜치 `docs/bank-transfer-design-20261211`, 앱 코드·운영 SQL 변경 없음)
 - `docs/qa/bank-transfer-design-20261211/REPORT.md`: 기존 구조 조사(오프라인 입금 기능 부재, fulfill_order 분류, 만료 주문 RPC), 권장 구조(`bank_transfer` = 직접결제 흐름 + 센터 입금계좌 스냅샷, 입금 확인=관리자 확정·발급), 신규 DB 구조·RLS, 앱 변경 계획, QA 설계, 승인 항목. SQL 초안 4개(`sql/`, 미적용·각 precheck/verify/rollback)와 PGlite 검증 `tests/sql/bank-transfer-draft.test.mjs`(6건). 운영 적용·구현은 별도 승인.
 
