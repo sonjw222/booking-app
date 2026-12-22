@@ -1,4 +1,4 @@
-# SQL 1번 상세 검토 — `add_center_deposit_accounts_20261211.sql` (rev2, 2026-12-22, 운영 미적용)
+# SQL 1번 상세 검토 — `add_center_deposit_accounts_20261211.sql` (rev2, 2026-12-22, 운영 SQL 미적용 · 읽기 전용 Precheck P1~P4 실행 완료)
 
 **이 문서는 검토 자료다. 운영 Supabase 에서 실행하지 않았고, 승인 전에는 실행하지 않는다.** GitHub 에 보관하는 것(이 브랜치)과 Supabase 에 적용하는 것은 별개다. 이 SQL 은 신규 테이블·함수만 추가하며 앱이 호출하기 전까지 아무 기능도 켜지지 않는다.
 
@@ -6,7 +6,7 @@
 | # | 구분 | rev1 | rev2 |
 |---|---|---|---|
 | 1 | SECURITY DEFINER search_path | `set search_path = public` 고정(본문은 `public.` 한정) | 두 함수 모두 고정 + 본문 객체 전부 `public.`·`pg_catalog.`·`auth.` 한정. 판정 RPC 는 `''`, 등록 RPC 는 `public, pg_temp`(사유 §3) |
-| 2 | 기존 객체 충돌 | `if not exists`/`create or replace`/`drop policy if exists` 만 믿고 재실행 가능하다고 가정 | DO 블록이 컬럼 구조·정책·함수 시그니처·반환형·helper·역할·`public` CREATE 권한을 확인하고 하나라도 다르면 **예외로 중단**(부분 적용 없음) |
+| 2 | 기존 객체 충돌 | `if not exists`/`create or replace`/`drop policy if exists` 만 믿고 재실행 가능하다고 가정 | **최초 적용 전용(strict)**: 테이블 또는 같은 이름 함수(시그니처 무관)가 이미 하나라도 있으면 DO 블록이 예외로 **중단**(부분 적용 없음, 기존 데이터·정의 보존). DDL 에도 덮어쓰기 구문이 없어 이중 방어. helper·역할·`public` CREATE 권한도 같은 블록에서 확인 |
 | 3 | 기본 권한 | anon/authenticated 만 회수 | PUBLIC 포함 회수 후 필요한 것만 부여(Supabase default privileges 가 새 객체에 권한을 자동 부여하는 상황을 테스트로 모사) |
 | 4 | 대기 주문 수 | 계좌가 바뀌면 이 센터의 pending 계좌이체 주문 **전부** | **변경 전 계좌로 안내된**(스냅샷 3컬럼이 변경 전 값과 같은) pending 주문만. SQL 2 컬럼이 3개 모두 없으면 0 |
 | 5 | Precheck | 5개 항목 | P1(자동 판정 16행)·P2~P4(사람 확인)·**P5(helper 를 RPC 경로로 실제 호출)** |
@@ -66,18 +66,17 @@
 - 회원 role 은 이 테이블에 RLS 정책이 없어 주문 접수 **전**에는 계좌번호·은행·예금주를 조회할 수 없다. 사전 화면은 boolean 만 쓰고, 접수 후 본인 주문의 스냅샷(SQL 2)으로 보여준다.
 - 정산계좌(`center_settlement_accounts`)는 별도 테이블·정책·RPC 로 건드리지도 읽지도 않는다. `centers` 에 컬럼을 추가하지 않는다. 로그·분석에는 계좌번호를 남기지 않는다(오류 메시지 포함).
 
-## 6. 기존 객체 충돌 처리 (B-2)
-SQL 본문 앞의 DO 블록은 아래 중 하나라도 해당하면 예외로 중단하고, 트랜잭션이므로 아무것도 만들어지지 않는다(테스트로 확인).
+## 6. 기존 객체 충돌 처리 (B-2) — 최초 적용 전용
+SQL 본문 앞의 DO 블록은 아래 중 하나라도 해당하면 예외로 중단한다. 트랜잭션이므로 아무것도 만들어지지 않고 기존 객체·데이터는 변경되지 않는다(테스트 확인).
 | 상황 | 결과 |
 |---|---|
 | helper 4개·`centers`/`accounts`/`centers.status`·역할 3개 중 하나라도 없음 | 중단 |
 | `public` 스키마에 anon/authenticated/PUBLIC 이 CREATE 가능 | 중단 |
-| `center_deposit_accounts` 가 이미 있고 컬럼 구조(이름·타입)가 다름 | 중단 |
-| 그 테이블에 우리 정책 외 RLS 정책이 있음(누수 경로 방지) | 중단 |
-| 같은 이름 함수가 다른 시그니처로 있음(오버로드) | 중단 |
-| 같은 시그니처인데 반환형이 다름(`json`/`boolean` 아님) | 중단 |
-| 구조·정책·시그니처가 모두 정확히 같음 | 재실행 허용(데이터 보존) |
-읽기 전용 Precheck(부록 B)가 같은 항목을 **실행 전에** 보여 주며, 사람이 P2(`centers.status` 값 분포)·P3(helper 정의 원문)·P4(기본 권한·정산계좌 정책)를 확인한다. 예상과 다른 결과가 있으면 적용 중단이다.
+| `center_deposit_accounts` 테이블이 **이미 있음**(구조·제약·정책이 같아 보여도) | 중단 — 덮어쓰기·병합 없음 |
+| `upsert_center_deposit_account` 또는 `center_accepts_bank_transfer` 가 **이미 있음**(시그니처·반환형 무관) | 중단 |
+- 이 SQL 을 **두 번 실행하면 두 번째는 항상 중단**되고 첫 실행의 데이터·함수 정의는 그대로다(재실행 안전 = "아무것도 안 바꾼다"). 구조를 바꿔야 하면 롤백 후 새 SQL 로 한다.
+- DDL 자체도 `create table`/`create policy`/`create function` 만 쓴다(`if not exists`/`or replace`/`drop policy if exists` 없음) — DO 블록을 건너뛰어도 DB 가 거부한다.
+- 읽기 전용 Precheck(부록 B)가 **실행 전에** 기존 객체의 컬럼(NOT NULL·DEFAULT)·제약(UNIQUE/FK/CHECK)·소유자·권한·정책 표현식을 보여 주고, 사람이 P2(`centers.status`)·P3(helper 정의 원문)·P4(기본 권한·정산계좌 정책)를 확인한다. 예상과 다른 결과가 있으면 적용 중단이다.
 
 ## 7. 대기 주문 수 계산 (B-3)
 - 반환값 `pending_orders_with_old_account` = **계좌(은행·번호·예금주)가 실제로 바뀌었을 때**, `bank_transfer`·`pending` 이고 **주문 스냅샷 3컬럼이 변경 전 계좌와 같은** 주문 수.
@@ -97,7 +96,7 @@ SQL 본문 앞의 DO 블록은 아래 중 하나라도 해당하면 예외로 �
 
 ## 10. 검증 현황 (B-5)
 - PGlite(실제 PostgreSQL 엔진) + 스텁 스키마, Supabase default privileges 모사: `tests/sql/bank-transfer-draft.test.mjs` **20건 통과**, 저장소 전체 `npm run test:sql` **377건 통과**.
-- rev2 신규 12건: 함수 권한·search_path 설정·anon/PUBLIC 차단, search_path 바꿔치기, 다른 센터 접근 방지(오너·스태프·플랫폼 관리자·회원), 등록·수정·비활성화·재활성화·형식 검증, 대기 주문 수(SQL 2 전후·컬럼 일부만 존재·취소·타 결제수단), 기존 객체 충돌(구조·정책·반환형·오버로드·helper 누락·재실행 데이터 보존), Precheck(깨끗한 환경 STOP 없음·적용된 환경 STOP·읽기 전용), Verify(적용 직후 전부 통과·권한 변조 감지), Rollback(데이터·SQL 2 보호), 저장소형 helper, P5 fail-closed, `public` CREATE 차단.
+- rev2 신규 12건: 함수 권한·search_path 설정·anon/PUBLIC 차단, search_path 바꿔치기, 다른 센터 접근 방지(오너·스태프·플랫폼 관리자·회원), 등록·수정·비활성화·재활성화·형식 검증, 대기 주문 수(SQL 2 전후·컬럼 일부만 존재·취소·타 결제수단), 최초 적용 전용(기존 테이블·정책·함수·오버로드가 있으면 중단·재실행 시 데이터와 함수 정의 보존), Precheck(깨끗한 환경 STOP 없음·적용된 환경 STOP·읽기 전용), Verify(적용 직후 전부 통과·권한 변조 감지), Rollback(데이터·SQL 2 보호), 저장소형 helper, P5 fail-closed, `public` CREATE 차단.
 - **미검증(한계)**: 운영 Supabase 의 실제 helper 정의·default privileges·`centers.status` 값은 이 환경에서 볼 수 없다 — **Precheck 결과로만 확인 가능**하다. 스텁 helper 는 운영 정의와 다를 수 있다. 운영 DB 를 조회하지 않았다.
 
 ## 11. 운영 Precheck 사용법 (C)
@@ -106,7 +105,16 @@ SQL 본문 앞의 DO 블록은 아래 중 하나라도 해당하면 예외로 �
 - 결과를 확보한 뒤 SQL 1번 적용 여부를 **별도로** 결정한다. 이번 단계에서 운영 DB 에 실행하지 않았다.
 
 ## 12. 적용 절차(승인 후, 한 번에 이 SQL 하나만)
-1) `.precheck.sql` P1~P5 실행 → 결과 공유 → 2) 승인 → 3) 본 SQL 실행 → 4) `.verify.sql` 실행(모든 행 `ok = true`) → 결과 공유 → 5) (필요 시) `.rollback.sql`(§8 확인 사항 숙지).
+1) `.precheck.sql` P1~P5 실행 → 결과 공유 → 2) 승인 → 3) 본 SQL 실행 → 4) `.verify.sql` 실행(모든 행 `ok = true`) → 결과 공유 → 5) (필요 시) `.rollback.sql`(§8 확인 사항 숙지). 본 SQL 을 두 번 실행하지 않는다(두 번째는 중단된다).
+
+## 13. 운영 Precheck 실행 결과 (2026-12-22, 읽기 전용 P1~P4, 프로젝트 `bxntqggkfwnhcczsbqtj`)
+- 대상 확인: 운영 사이트(mwhabit.com) 번들이 이 프로젝트의 URL 을 사용. 계정에 보이는 다른 프로젝트 `mwhabit-ci-dev` 는 INACTIVE(CI 용)라 대상 아님. 실행한 쿼리는 모두 `SELECT`(시스템 카탈로그 + `centers` 상태별 개수)이며 쓰기 구문이 없음을 기계적으로 확인. 계좌번호·토큰 미조회.
+- **P1: 16행, STOP 0, REVIEW 1** — `_is_owner_of_center(uuid)`: `security_definer=false`, `search_path` 미지정, 소유자 `postgres`, 실행권한 기본(PUBLIC). 나머지 helper 3개는 SECURITY DEFINER + `search_path=public`. `public` 스키마 CREATE 권한: anon/authenticated/PUBLIC 모두 false(전제 충족). `centers.id=uuid`, `centers.status=text`, `accounts.id=uuid`, 신규 테이블·함수·정책·SQL 2 흔적 모두 없음, PostgreSQL 17.6.
+- **P2**: `approved` 7, `pending` 3 (`'approved'` 존재).
+- **P3**: `_is_owner_of_center` 는 `language sql stable`(SECURITY INVOKER, SET 없음)이고 본문이 `manager_centers`/`center_roles` 를 스키마 없이 참조. 나머지 3개는 `set search_path to 'public'`(본문도 비한정 참조이지만 `public` 고정이라 동작). → **등록 RPC 를 `search_path = ''` 로 고정하면 실패**한다는 rev2 판단이 운영 정의로도 확인됨.
+- **P4**: `public` 스키마 기본 권한 — 새 테이블에 anon/authenticated 가 `arwdDxtm`, 새 시퀀스에 `rwU` 자동 부여, **함수에는 기본 권한 설정 없음**(= PUBLIC 실행이 기본). SQL 1 이 PUBLIC·anon·authenticated 권한을 명시 회수하므로 영향 없음. 정산계좌 정책 2개는 `_is_owner_of_center(center_id)` 를 사용.
+- **P5 미실행**: 승인 범위(P1~P4)에 없고 DO 블록이라 SELECT 전용이 아님. 호출 대상 4개는 모두 `STABLE`(쓰기 불가) SQL 함수이며 정의에 외부 호출이 없어 부작용은 없다고 판단하나, 실행은 별도 승인 후.
+- **결론**: STOP 없음. REVIEW(`_is_owner_of_center` 비고정)는 `upsert` 를 `public, pg_temp` 로 고정하는 현재 설계가 전제로 하고 있고, 근본 개선은 helper 의 search_path 고정(별도 설계 문서) — 운영 SQL 1번 적용은 아직 승인 전이다.
 
 ---
 ## 부록 A — SQL 1 전문 (`sql/add_center_deposit_accounts_20261211.sql`)
@@ -125,8 +133,8 @@ SQL 본문 앞의 DO 블록은 아래 중 하나라도 해당하면 예외로 �
 --      - upsert_center_deposit_account: set search_path = public, pg_temp — 기존 helper 4개를 호출하는데, 저장소의 _is_owner_of_center 는 SECURITY DEFINER 도 자체 search_path 도 없고
 --        본문이 manager_centers/accounts 를 스키마 없이 참조한다. ''로 고정하면 그 빈 경로가 helper 안으로 이어져 항상 실패한다(계좌 노출은 없지만 기능 불가). 기존 함수를 고치지 않고 이 방식을 택했다.
 --        대신 anon/authenticated/PUBLIC 이 public 스키마에 객체를 만들 수 없음을 아래 DO 블록과 .precheck.sql 에서 확인한다(만들 수 있으면 중단).
---  · "이미 같은 이름의 객체가 있으면 무조건 덮어쓴다"는 가정 제거: 기존 테이블 컬럼 구조·정책·함수 시그니처가 예상과 다르면 DO 블록이 예외로 중단한다(부분 적용 방지).
---    (구조가 완전히 같을 때만 재실행이 안전하다. 그 외에는 .precheck.sql 로 먼저 확인.)
+--  · 최초 적용 전용(strict): 테이블 center_deposit_accounts 또는 같은 이름 함수가 이미 하나라도 있으면 DO 블록이 예외로 중단한다(기존 데이터·정의를 건드리지 않음). DDL 도 if not exists / or replace / drop policy if exists 를
+--    쓰지 않아 이중으로 막는다 → 이 파일을 두 번 실행하면 두 번째는 항상 중단되고 첫 실행의 데이터는 그대로 보존된다. 구조 대조는 .precheck.sql(P1 의 제약·기본값·소유자·권한 표시)로 사전에 한다.
 --  · 기본 권한(Supabase default privileges)이 anon/authenticated 에 주는 테이블·함수 권한을 명시적으로 회수.
 --  · 대기 주문 수: "변경 전 계좌로 안내된 확인 대기 주문"만 계산(주문 스냅샷 3컬럼이 모두 있을 때만, 없으면 0).
 -- 운영 적용 순서: 이 파일(1) → 검증 → (2) → 검증 → (3) → 검증 → (선택 4). 한 번에 하나씩, 사용자 승인 후.
@@ -135,7 +143,6 @@ begin;
 
 -- ① 환경·기존 객체 확인(하나라도 예상과 다르면 중단 — 잘못된 환경/충돌 상태에서 부분 적용 방지)
 do $$
-declare v_cols text; v_expected text := 'account_holder_name:text,account_number:text,bank_name:text,center_id:uuid,created_at:timestamp with time zone,id:uuid,is_active:boolean,updated_at:timestamp with time zone,updated_by:uuid';
 begin
     if to_regprocedure('public._is_owner_of_center(uuid)') is null then raise exception '_is_owner_of_center(uuid) 없음 — 중단'; end if;
     if to_regprocedure('public.has_permission(uuid,text)') is null then raise exception 'has_permission(uuid,text) 없음 — 중단'; end if;
@@ -148,31 +155,14 @@ begin
     if has_schema_privilege('anon', 'public', 'CREATE') or has_schema_privilege('authenticated', 'public', 'CREATE') or has_schema_privilege('public', 'public', 'CREATE') then
         raise exception 'anon/authenticated/PUBLIC 이 public 스키마에 CREATE 할 수 있어요 — search_path 바꿔치기 위험, 중단'; end if;
 
-    -- 같은 이름의 함수가 다른 시그니처로 이미 있으면(오버로드 혼동·반환형 충돌) 중단. 시그니처가 정확히 같으면 create or replace 로 교체되므로 허용.
-    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'upsert_center_deposit_account'
-                  and p.oid is distinct from to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)')) then
-        raise exception 'upsert_center_deposit_account 가 다른 시그니처로 이미 있음 — 중단'; end if;
-    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'center_accepts_bank_transfer'
-                  and p.oid is distinct from to_regprocedure('public.center_accepts_bank_transfer(uuid)')) then
-        raise exception 'center_accepts_bank_transfer 가 다른 시그니처로 이미 있음 — 중단'; end if;
-    if to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)') is not null
-       and (select prorettype from pg_catalog.pg_proc where oid = to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)')) <> 'json'::regtype then
-        raise exception 'upsert_center_deposit_account 반환형이 json 이 아님 — 중단'; end if;
-    if to_regprocedure('public.center_accepts_bank_transfer(uuid)') is not null
-       and (select prorettype from pg_catalog.pg_proc where oid = to_regprocedure('public.center_accepts_bank_transfer(uuid)')) <> 'boolean'::regtype then
-        raise exception 'center_accepts_bank_transfer 반환형이 boolean 이 아님 — 중단'; end if;
-
-    -- 테이블이 이미 있으면: 컬럼 구조가 정확히 같고, 정책이 우리 것 하나뿐이어야 한다(다른 허용 정책이 남아 있으면 계좌번호가 새어 나갈 수 있음).
+    -- 최초 적용 전용: 예상 객체가 이미 하나라도 있으면 중단(덮어쓰기·병합·재실행 없음 — 기존 데이터와 정의를 보존).
     if to_regclass('public.center_deposit_accounts') is not null then
-        select string_agg(a.attname || ':' || pg_catalog.format_type(a.atttypid, a.atttypmod), ',' order by a.attname) into v_cols
-          from pg_catalog.pg_attribute a where a.attrelid = 'public.center_deposit_accounts'::regclass and a.attnum > 0 and not a.attisdropped;
-        if v_cols is distinct from v_expected then raise exception 'center_deposit_accounts 가 이미 있으나 컬럼 구조가 달라요(%) — 중단', v_cols; end if;
-        if exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'center_deposit_accounts' and policyname <> '입금계좌 관리자 조회') then
-            raise exception 'center_deposit_accounts 에 예상 밖의 RLS 정책이 있어요 — 중단'; end if;
-    end if;
+        raise exception 'center_deposit_accounts 가 이미 있어요 — 최초 적용 전용이라 중단(기존 데이터 변경 없음). .precheck.sql P1 의 기존 구조를 먼저 확인해 주세요'; end if;
+    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('upsert_center_deposit_account', 'center_accepts_bank_transfer')) then
+        raise exception 'upsert_center_deposit_account 또는 center_accepts_bank_transfer 가 이미 있어요(시그니처 무관) — 중단'; end if;
 end $$;
 
-create table if not exists public.center_deposit_accounts (
+create table public.center_deposit_accounts (
     id                   uuid primary key default gen_random_uuid(),
     center_id            uuid not null unique references public.centers(id) on delete cascade,
     bank_name            text not null check (length(btrim(bank_name)) between 1 and 40),
@@ -190,7 +180,6 @@ comment on table public.center_deposit_accounts is
 alter table public.center_deposit_accounts enable row level security;
 
 -- 조회: 센터 오너, 결제수단 설정 권한(facility.paymethod) 보유 스태프, 플랫폼 관리자 (회원·타 센터·비로그인은 조회 불가)
-drop policy if exists "입금계좌 관리자 조회" on public.center_deposit_accounts;
 create policy "입금계좌 관리자 조회" on public.center_deposit_accounts for select
     using (public._is_owner_of_center(center_id) or public.has_permission(center_id, 'facility.paymethod') or public.is_platform_admin());
 -- insert/update/delete 정책 없음 — 쓰기는 아래 RPC 로만(권한·형식 검증·변경 추적을 한 곳에서).
@@ -205,7 +194,7 @@ grant select, insert, update, delete on public.center_deposit_accounts to servic
 -- search_path = public, pg_temp : 호출자가 search_path 를 바꿔 같은 이름의 객체로 바꿔치기하는 공격 방지(Supabase 린터 0011 은 search_path 가 고정돼 있는지 본다). 본문의 모든 객체는 스키마를 명시하고,
 --   pg_temp 를 맨 뒤에 둬 임시 객체가 우선되지 않게 한다. ''(빈 값)가 아닌 이유는 파일 머리말 참고 — 호출하는 기존 helper 가 스키마 없는 참조를 쓴다.
 -- 반환: 이 센터에서 "변경 전 계좌로 안내받은 채 확인 대기 중인" bank_transfer 주문 수(경고용). 계좌 정보는 반환하지 않는다.
-create or replace function public.upsert_center_deposit_account(
+create function public.upsert_center_deposit_account(
     p_center_id uuid, p_bank_name text, p_account_number text, p_account_holder_name text, p_is_active boolean default true)
 returns json
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -245,7 +234,7 @@ grant execute on function public.upsert_center_deposit_account(uuid, text, text,
 
 -- 회원 화면용: 이 센터가 계좌이체를 받을 수 있는지(boolean 만 반환 — 계좌 정보는 반환하지 않는다). 승인된 센터 + 활성 입금계좌가 있을 때만 true. 로그인한 사용자만.
 -- SECURITY DEFINER 인 이유: 회원은 입금계좌 테이블을 읽을 수 없으므로(RLS), 존재 여부만 대신 확인해 boolean 으로 돌려준다. 대안(공개 뷰·centers 컬럼)은 계좌번호가 공개될 위험이 있어 채택하지 않았다.
-create or replace function public.center_accepts_bank_transfer(p_center_id uuid)
+create function public.center_accepts_bank_transfer(p_center_id uuid)
 returns boolean
 language sql stable security definer set search_path = '' as $$
     select auth.uid() is not null
@@ -278,6 +267,7 @@ select check_name, verdict, detail from (
               else 'OK' end as verdict,
          case when p.oid is null then '없음'
               else 'returns=' || p.prorettype::regtype::text || ', security_definer=' || p.prosecdef::text
+                   || ', owner=' || pg_get_userbyid(p.proowner) || ', acl=' || coalesce(p.proacl::text, '(기본=PUBLIC 실행)')
                    || ', config=' || coalesce(array_to_string(p.proconfig, ';'), '(없음)')
                    || ', anon_execute=' || case when to_regrole('anon') is null then '?' else has_function_privilege('anon', p.oid, 'EXECUTE')::text end end as detail
     from (values ('_is_owner_of_center', 'uuid', 'boolean'), ('has_permission', 'uuid,text', 'boolean'), ('is_platform_admin', '', 'boolean'), ('my_account_id', '', 'uuid')) h(name, args, ret)
@@ -310,18 +300,21 @@ select check_name, verdict, detail from (
   select 40, 'center_deposit_accounts 존재 여부',
          case when to_regclass('public.center_deposit_accounts') is null then 'OK' else 'STOP' end,
          case when to_regclass('public.center_deposit_accounts') is null then '없음(새로 생성)'
-              else '이미 있음: ' || (select string_agg(attname || ':' || format_type(atttypid, atttypmod), ', ' order by attnum) from pg_attribute where attrelid = to_regclass('public.center_deposit_accounts') and attnum > 0 and not attisdropped) end
+              else '이미 있음(소유자 ' || (select pg_get_userbyid(relowner) from pg_class where oid = to_regclass('public.center_deposit_accounts')) || ') — 컬럼: '
+                   || (select string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' NOT NULL' else '' end || coalesce(' DEFAULT ' || pg_get_expr(d.adbin, d.adrelid), ''), ', ' order by a.attnum)
+                         from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum where a.attrelid = to_regclass('public.center_deposit_accounts') and a.attnum > 0 and not a.attisdropped)
+                   || ' — 제약: ' || coalesce((select string_agg(conname || ' ' || pg_get_constraintdef(oid), '; ') from pg_constraint where conrelid = to_regclass('public.center_deposit_accounts')), '(없음)') end
   union all
   -- 5) 같은 이름 함수(어떤 시그니처든) — 있으면 중단
   select 50, 'function ' || n.name,
          case when not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name) then 'OK' else 'STOP' end,
-         coalesce((select string_agg(n.name || '(' || oidvectortypes(p.proargtypes) || ') returns ' || p.prorettype::regtype::text, '; ') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name), '없음')
+         coalesce((select string_agg(n.name || '(' || oidvectortypes(p.proargtypes) || ') returns ' || p.prorettype::regtype::text || ', owner=' || pg_get_userbyid(p.proowner) || ', security_definer=' || p.prosecdef::text || ', acl=' || coalesce(p.proacl::text, '(기본)'), '; ') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name), '없음')
     from (values ('upsert_center_deposit_account'), ('center_accepts_bank_transfer')) n(name)
   union all
   -- 6) 같은 이름 RLS 정책(어느 테이블이든)
   select 60, 'policy "입금계좌 관리자 조회"',
          case when exists (select 1 from pg_policies where policyname = '입금계좌 관리자 조회') then 'STOP' else 'OK' end,
-         coalesce((select string_agg(schemaname || '.' || tablename, ', ') from pg_policies where policyname = '입금계좌 관리자 조회'), '없음')
+         coalesce((select string_agg(schemaname || '.' || tablename || ' [' || cmd || '] ' || coalesce(qual, '(조건 없음)'), '; ') from pg_policies where policyname = '입금계좌 관리자 조회'), '없음')
   union all
   -- 7) SQL 2 흔적(주문 스냅샷 컬럼/트리거 함수)이 이미 있으면 상태를 사람이 확인
   select 70, 'SQL 2 흔적(orders.deposit_* / 트리거 함수)',

@@ -12,8 +12,8 @@
 --      - upsert_center_deposit_account: set search_path = public, pg_temp — 기존 helper 4개를 호출하는데, 저장소의 _is_owner_of_center 는 SECURITY DEFINER 도 자체 search_path 도 없고
 --        본문이 manager_centers/accounts 를 스키마 없이 참조한다. ''로 고정하면 그 빈 경로가 helper 안으로 이어져 항상 실패한다(계좌 노출은 없지만 기능 불가). 기존 함수를 고치지 않고 이 방식을 택했다.
 --        대신 anon/authenticated/PUBLIC 이 public 스키마에 객체를 만들 수 없음을 아래 DO 블록과 .precheck.sql 에서 확인한다(만들 수 있으면 중단).
---  · "이미 같은 이름의 객체가 있으면 무조건 덮어쓴다"는 가정 제거: 기존 테이블 컬럼 구조·정책·함수 시그니처가 예상과 다르면 DO 블록이 예외로 중단한다(부분 적용 방지).
---    (구조가 완전히 같을 때만 재실행이 안전하다. 그 외에는 .precheck.sql 로 먼저 확인.)
+--  · 최초 적용 전용(strict): 테이블 center_deposit_accounts 또는 같은 이름 함수가 이미 하나라도 있으면 DO 블록이 예외로 중단한다(기존 데이터·정의를 건드리지 않음). DDL 도 if not exists / or replace / drop policy if exists 를
+--    쓰지 않아 이중으로 막는다 → 이 파일을 두 번 실행하면 두 번째는 항상 중단되고 첫 실행의 데이터는 그대로 보존된다. 구조 대조는 .precheck.sql(P1 의 제약·기본값·소유자·권한 표시)로 사전에 한다.
 --  · 기본 권한(Supabase default privileges)이 anon/authenticated 에 주는 테이블·함수 권한을 명시적으로 회수.
 --  · 대기 주문 수: "변경 전 계좌로 안내된 확인 대기 주문"만 계산(주문 스냅샷 3컬럼이 모두 있을 때만, 없으면 0).
 -- 운영 적용 순서: 이 파일(1) → 검증 → (2) → 검증 → (3) → 검증 → (선택 4). 한 번에 하나씩, 사용자 승인 후.
@@ -22,7 +22,6 @@ begin;
 
 -- ① 환경·기존 객체 확인(하나라도 예상과 다르면 중단 — 잘못된 환경/충돌 상태에서 부분 적용 방지)
 do $$
-declare v_cols text; v_expected text := 'account_holder_name:text,account_number:text,bank_name:text,center_id:uuid,created_at:timestamp with time zone,id:uuid,is_active:boolean,updated_at:timestamp with time zone,updated_by:uuid';
 begin
     if to_regprocedure('public._is_owner_of_center(uuid)') is null then raise exception '_is_owner_of_center(uuid) 없음 — 중단'; end if;
     if to_regprocedure('public.has_permission(uuid,text)') is null then raise exception 'has_permission(uuid,text) 없음 — 중단'; end if;
@@ -35,31 +34,14 @@ begin
     if has_schema_privilege('anon', 'public', 'CREATE') or has_schema_privilege('authenticated', 'public', 'CREATE') or has_schema_privilege('public', 'public', 'CREATE') then
         raise exception 'anon/authenticated/PUBLIC 이 public 스키마에 CREATE 할 수 있어요 — search_path 바꿔치기 위험, 중단'; end if;
 
-    -- 같은 이름의 함수가 다른 시그니처로 이미 있으면(오버로드 혼동·반환형 충돌) 중단. 시그니처가 정확히 같으면 create or replace 로 교체되므로 허용.
-    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'upsert_center_deposit_account'
-                  and p.oid is distinct from to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)')) then
-        raise exception 'upsert_center_deposit_account 가 다른 시그니처로 이미 있음 — 중단'; end if;
-    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'center_accepts_bank_transfer'
-                  and p.oid is distinct from to_regprocedure('public.center_accepts_bank_transfer(uuid)')) then
-        raise exception 'center_accepts_bank_transfer 가 다른 시그니처로 이미 있음 — 중단'; end if;
-    if to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)') is not null
-       and (select prorettype from pg_catalog.pg_proc where oid = to_regprocedure('public.upsert_center_deposit_account(uuid,text,text,text,boolean)')) <> 'json'::regtype then
-        raise exception 'upsert_center_deposit_account 반환형이 json 이 아님 — 중단'; end if;
-    if to_regprocedure('public.center_accepts_bank_transfer(uuid)') is not null
-       and (select prorettype from pg_catalog.pg_proc where oid = to_regprocedure('public.center_accepts_bank_transfer(uuid)')) <> 'boolean'::regtype then
-        raise exception 'center_accepts_bank_transfer 반환형이 boolean 이 아님 — 중단'; end if;
-
-    -- 테이블이 이미 있으면: 컬럼 구조가 정확히 같고, 정책이 우리 것 하나뿐이어야 한다(다른 허용 정책이 남아 있으면 계좌번호가 새어 나갈 수 있음).
+    -- 최초 적용 전용: 예상 객체가 이미 하나라도 있으면 중단(덮어쓰기·병합·재실행 없음 — 기존 데이터와 정의를 보존).
     if to_regclass('public.center_deposit_accounts') is not null then
-        select string_agg(a.attname || ':' || pg_catalog.format_type(a.atttypid, a.atttypmod), ',' order by a.attname) into v_cols
-          from pg_catalog.pg_attribute a where a.attrelid = 'public.center_deposit_accounts'::regclass and a.attnum > 0 and not a.attisdropped;
-        if v_cols is distinct from v_expected then raise exception 'center_deposit_accounts 가 이미 있으나 컬럼 구조가 달라요(%) — 중단', v_cols; end if;
-        if exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'center_deposit_accounts' and policyname <> '입금계좌 관리자 조회') then
-            raise exception 'center_deposit_accounts 에 예상 밖의 RLS 정책이 있어요 — 중단'; end if;
-    end if;
+        raise exception 'center_deposit_accounts 가 이미 있어요 — 최초 적용 전용이라 중단(기존 데이터 변경 없음). .precheck.sql P1 의 기존 구조를 먼저 확인해 주세요'; end if;
+    if exists (select 1 from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('upsert_center_deposit_account', 'center_accepts_bank_transfer')) then
+        raise exception 'upsert_center_deposit_account 또는 center_accepts_bank_transfer 가 이미 있어요(시그니처 무관) — 중단'; end if;
 end $$;
 
-create table if not exists public.center_deposit_accounts (
+create table public.center_deposit_accounts (
     id                   uuid primary key default gen_random_uuid(),
     center_id            uuid not null unique references public.centers(id) on delete cascade,
     bank_name            text not null check (length(btrim(bank_name)) between 1 and 40),
@@ -77,7 +59,6 @@ comment on table public.center_deposit_accounts is
 alter table public.center_deposit_accounts enable row level security;
 
 -- 조회: 센터 오너, 결제수단 설정 권한(facility.paymethod) 보유 스태프, 플랫폼 관리자 (회원·타 센터·비로그인은 조회 불가)
-drop policy if exists "입금계좌 관리자 조회" on public.center_deposit_accounts;
 create policy "입금계좌 관리자 조회" on public.center_deposit_accounts for select
     using (public._is_owner_of_center(center_id) or public.has_permission(center_id, 'facility.paymethod') or public.is_platform_admin());
 -- insert/update/delete 정책 없음 — 쓰기는 아래 RPC 로만(권한·형식 검증·변경 추적을 한 곳에서).
@@ -92,7 +73,7 @@ grant select, insert, update, delete on public.center_deposit_accounts to servic
 -- search_path = public, pg_temp : 호출자가 search_path 를 바꿔 같은 이름의 객체로 바꿔치기하는 공격 방지(Supabase 린터 0011 은 search_path 가 고정돼 있는지 본다). 본문의 모든 객체는 스키마를 명시하고,
 --   pg_temp 를 맨 뒤에 둬 임시 객체가 우선되지 않게 한다. ''(빈 값)가 아닌 이유는 파일 머리말 참고 — 호출하는 기존 helper 가 스키마 없는 참조를 쓴다.
 -- 반환: 이 센터에서 "변경 전 계좌로 안내받은 채 확인 대기 중인" bank_transfer 주문 수(경고용). 계좌 정보는 반환하지 않는다.
-create or replace function public.upsert_center_deposit_account(
+create function public.upsert_center_deposit_account(
     p_center_id uuid, p_bank_name text, p_account_number text, p_account_holder_name text, p_is_active boolean default true)
 returns json
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -132,7 +113,7 @@ grant execute on function public.upsert_center_deposit_account(uuid, text, text,
 
 -- 회원 화면용: 이 센터가 계좌이체를 받을 수 있는지(boolean 만 반환 — 계좌 정보는 반환하지 않는다). 승인된 센터 + 활성 입금계좌가 있을 때만 true. 로그인한 사용자만.
 -- SECURITY DEFINER 인 이유: 회원은 입금계좌 테이블을 읽을 수 없으므로(RLS), 존재 여부만 대신 확인해 boolean 으로 돌려준다. 대안(공개 뷰·centers 컬럼)은 계좌번호가 공개될 위험이 있어 채택하지 않았다.
-create or replace function public.center_accepts_bank_transfer(p_center_id uuid)
+create function public.center_accepts_bank_transfer(p_center_id uuid)
 returns boolean
 language sql stable security definer set search_path = '' as $$
     select auth.uid() is not null

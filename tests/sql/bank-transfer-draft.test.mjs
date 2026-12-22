@@ -141,8 +141,8 @@ test('SQL2+3: 발급(fulfill_order) — 입금 확인자/시각 기록, 매출 �
   assert.equal(JSON.stringify(await as(db, STAFF_PM, async () => (await db.query(`select fulfill_order('${bt.id}') as r`)).rows[0].r)), JSON.stringify({ already_done: true }), '재발급 멱등');
 });
 
-test('초안 SQL 은 재실행해도 안전(idempotent)하고 SQL 4 는 원본과 허용 결제수단 조건만 다르다', async () => {
-  const db = await boot(); await db.exec(SQL1); await db.exec(SQL2); await db.exec(SQL2); await db.exec(SQL3); await db.exec(SQL3);
+test('SQL 2·3 초안은 재실행해도 안전(idempotent)하고 SQL 4 는 원본과 허용 결제수단 조건만 다르다', async () => {
+  const db = await boot(); await db.exec(SQL2); await db.exec(SQL2); await db.exec(SQL3); await db.exec(SQL3);   // SQL 1 은 최초 적용 전용(재실행 시 중단)이라 boot() 에서 한 번만 적용
   const orig = readFileSync(new URL('../../add_expired_order_resolution_20261031.sql', import.meta.url), 'utf8'), fix = sql('fix_manager_resolve_expired_order_bank_transfer_20261211.sql');
   const fn = (s) => s.slice(s.indexOf('create or replace function public.manager_resolve_expired_order('), s.indexOf('$fn$;', s.indexOf('create or replace function public.manager_resolve_expired_order(')));
   const a = fn(orig).split('\n'), b = fn(fix).split('\n'); assert.equal(a.length, b.length);
@@ -236,22 +236,27 @@ test('SQL1 rev2: 대기 주문 수 — "변경 전 계좌로 안내된 확인 �
   void A; void B;
 });
 
-test('SQL1 rev2: 기존 객체 충돌 — 구조·반환형·시그니처·정책이 예상과 다르면 적용 중단(부분 적용 없음), 완전히 같으면 재실행 안전', async () => {
+test('SQL1 rev2: 최초 적용 전용 — 예상 객체(테이블·같은 이름 함수)가 이미 하나라도 있으면 중단하고 기존 데이터·정의는 그대로 보존', async () => {
+  const fnCount = async (db) => Number((await db.query(`select count(*) n from pg_proc where proname in ('upsert_center_deposit_account','center_accepts_bank_transfer')`)).rows[0].n);
+  // (1) 구조가 다른 기존 테이블 / 정책 / 제약 — 모두 "이미 있음" 으로 중단, 함수는 만들어지지 않음
   let db = await boot(false); await db.exec(`create table center_deposit_accounts(center_id uuid, bank_name text)`);
-  assert.match(await failApply(db, SQL1), /컬럼 구조가 달라요/); assert.equal((await db.query(`select count(*) n from pg_proc where proname='upsert_center_deposit_account'`)).rows[0].n, 0, '중단 시 함수 미생성');
-  db = await boot(); await db.exec(`create policy "누구나" on center_deposit_accounts for select using (true)`);
-  assert.match(await failApply(db, SQL1), /예상 밖의 RLS 정책/);
-  db = await boot(false); await db.exec(`create function upsert_center_deposit_account(uuid,text,text,text,boolean) returns text language sql as $$ select 'x'::text $$`);
-  assert.match(await failApply(db, SQL1), /반환형이 json 이 아님/); assert.equal((await db.query(`select to_regclass('public.center_deposit_accounts') is null as v`)).rows[0].v, true, '중단 시 테이블 미생성');
-  db = await boot(false); await db.exec(`create function center_accepts_bank_transfer(uuid, uuid) returns boolean language sql as $$ select true $$`);
-  assert.match(await failApply(db, SQL1), /다른 시그니처/);
-  db = await boot(false); await db.exec(`create function upsert_center_deposit_account(uuid,text) returns void language sql as $$ select $$`);
-  assert.match(await failApply(db, SQL1), /다른 시그니처/);
+  assert.match(await failApply(db, SQL1), /center_deposit_accounts 가 이미 있어요/); assert.equal(await fnCount(db), 0, '중단 시 함수 미생성');
+  db = await boot(false); await db.exec(`create table center_deposit_accounts(id uuid primary key, center_id uuid not null unique, bank_name text not null, account_number text not null, account_holder_name text not null, is_active boolean not null default true, updated_by uuid, created_at timestamptz not null default now(), updated_at timestamptz not null default now()); create policy "누구나" on center_deposit_accounts for select using (true)`);
+  assert.match(await failApply(db, SQL1), /이미 있어요/); // 컬럼이 같아 보여도(제약·정책 차이 가능) 덮어쓰지 않는다
+  // (2) 같은 이름 함수(시그니처·반환형 무관)
+  for (const ddl of [`create function upsert_center_deposit_account(uuid,text,text,text,boolean) returns text language sql as $$ select 'x'::text $$`, `create function center_accepts_bank_transfer(uuid, uuid) returns boolean language sql as $$ select true $$`,
+                     `create function upsert_center_deposit_account(uuid,text) returns void language sql as $$ select $$`, `create function center_accepts_bank_transfer(uuid) returns text language sql as $$ select 'x'::text $$`]) {
+    db = await boot(false); await db.exec(ddl); const before = await fnCount(db);
+    assert.match(await failApply(db, SQL1), /이미 있어요/); assert.equal(await fnCount(db), before, '기존 함수 그대로'); assert.equal((await db.query(`select to_regclass('public.center_deposit_accounts') is null as v`)).rows[0].v, true, '중단 시 테이블 미생성');
+  }
+  // (3) 필수 helper·역할 누락도 중단
   db = await boot(false); await db.exec(`drop function has_permission(uuid, text)`); assert.match(await failApply(db, SQL1), /has_permission/);
-  db = await boot(false); await db.exec(`create function center_accepts_bank_transfer(uuid) returns text language sql as $$ select 'x'::text $$`);
-  assert.match(await failApply(db, SQL1), /반환형이 boolean 이 아님/);
-  db = await boot(); await as(db, OWNER, () => upsert(db, C1)); await db.exec(SQL1); await db.exec(SQL1);
-  assert.equal((await db.query(`select count(*) n from center_deposit_accounts`)).rows[0].n, 1, '동일 구조 재실행은 데이터 보존');
+  // (4) 이미 정상 적용된 환경에 다시 실행 — 중단되고 데이터·함수 정의 보존
+  db = await boot(); await as(db, OWNER, () => upsert(db, C1)); const def = (await db.query(`select pg_get_functiondef('upsert_center_deposit_account(uuid,text,text,text,boolean)'::regprocedure) d`)).rows[0].d;
+  assert.match(await failApply(db, SQL1), /이미 있어요/);
+  assert.equal((await db.query(`select count(*) n from center_deposit_accounts`)).rows[0].n, 1, '재실행 시도에도 데이터 보존');
+  assert.equal((await db.query(`select pg_get_functiondef('upsert_center_deposit_account(uuid,text,text,text,boolean)'::regprocedure) d`)).rows[0].d, def, '함수 정의 불변');
+  assert.equal(/create\s+(or\s+replace\s+)?(table|function)\s+(if\s+not\s+exists|or\s+replace)|create\s+or\s+replace|create\s+table\s+if\s+not\s+exists|drop\s+policy/i.test(SQL1.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n')), false, 'DDL 에 덮어쓰기 구문 없음');
 });
 
 test('SQL1 rev2: Precheck — 깨끗한 환경은 STOP 없음, 충돌 환경은 STOP, 읽기 전용(데이터 불변)', async () => {

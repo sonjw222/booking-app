@@ -15,6 +15,7 @@ select check_name, verdict, detail from (
               else 'OK' end as verdict,
          case when p.oid is null then '없음'
               else 'returns=' || p.prorettype::regtype::text || ', security_definer=' || p.prosecdef::text
+                   || ', owner=' || pg_get_userbyid(p.proowner) || ', acl=' || coalesce(p.proacl::text, '(기본=PUBLIC 실행)')
                    || ', config=' || coalesce(array_to_string(p.proconfig, ';'), '(없음)')
                    || ', anon_execute=' || case when to_regrole('anon') is null then '?' else has_function_privilege('anon', p.oid, 'EXECUTE')::text end end as detail
     from (values ('_is_owner_of_center', 'uuid', 'boolean'), ('has_permission', 'uuid,text', 'boolean'), ('is_platform_admin', '', 'boolean'), ('my_account_id', '', 'uuid')) h(name, args, ret)
@@ -47,18 +48,21 @@ select check_name, verdict, detail from (
   select 40, 'center_deposit_accounts 존재 여부',
          case when to_regclass('public.center_deposit_accounts') is null then 'OK' else 'STOP' end,
          case when to_regclass('public.center_deposit_accounts') is null then '없음(새로 생성)'
-              else '이미 있음: ' || (select string_agg(attname || ':' || format_type(atttypid, atttypmod), ', ' order by attnum) from pg_attribute where attrelid = to_regclass('public.center_deposit_accounts') and attnum > 0 and not attisdropped) end
+              else '이미 있음(소유자 ' || (select pg_get_userbyid(relowner) from pg_class where oid = to_regclass('public.center_deposit_accounts')) || ') — 컬럼: '
+                   || (select string_agg(a.attname || ':' || format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' NOT NULL' else '' end || coalesce(' DEFAULT ' || pg_get_expr(d.adbin, d.adrelid), ''), ', ' order by a.attnum)
+                         from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum where a.attrelid = to_regclass('public.center_deposit_accounts') and a.attnum > 0 and not a.attisdropped)
+                   || ' — 제약: ' || coalesce((select string_agg(conname || ' ' || pg_get_constraintdef(oid), '; ') from pg_constraint where conrelid = to_regclass('public.center_deposit_accounts')), '(없음)') end
   union all
   -- 5) 같은 이름 함수(어떤 시그니처든) — 있으면 중단
   select 50, 'function ' || n.name,
          case when not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name) then 'OK' else 'STOP' end,
-         coalesce((select string_agg(n.name || '(' || oidvectortypes(p.proargtypes) || ') returns ' || p.prorettype::regtype::text, '; ') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name), '없음')
+         coalesce((select string_agg(n.name || '(' || oidvectortypes(p.proargtypes) || ') returns ' || p.prorettype::regtype::text || ', owner=' || pg_get_userbyid(p.proowner) || ', security_definer=' || p.prosecdef::text || ', acl=' || coalesce(p.proacl::text, '(기본)'), '; ') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = n.name), '없음')
     from (values ('upsert_center_deposit_account'), ('center_accepts_bank_transfer')) n(name)
   union all
   -- 6) 같은 이름 RLS 정책(어느 테이블이든)
   select 60, 'policy "입금계좌 관리자 조회"',
          case when exists (select 1 from pg_policies where policyname = '입금계좌 관리자 조회') then 'STOP' else 'OK' end,
-         coalesce((select string_agg(schemaname || '.' || tablename, ', ') from pg_policies where policyname = '입금계좌 관리자 조회'), '없음')
+         coalesce((select string_agg(schemaname || '.' || tablename || ' [' || cmd || '] ' || coalesce(qual, '(조건 없음)'), '; ') from pg_policies where policyname = '입금계좌 관리자 조회'), '없음')
   union all
   -- 7) SQL 2 흔적(주문 스냅샷 컬럼/트리거 함수)이 이미 있으면 상태를 사람이 확인
   select 70, 'SQL 2 흔적(orders.deposit_* / 트리거 함수)',
