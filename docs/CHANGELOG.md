@@ -7182,3 +7182,4 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - [feat] 계좌이체(무통장입금, bank_transfer) 구현: Checkout·장바구니·관리자 주문(입금 확인 후 수강권 발급)·입금계좌 화면·구매내역 안내. 화면 스위치 NEXT_PUBLIC_BANK_TRANSFER_ENABLED(기본 OFF) + DB 서버 스위치 bank_transfer_settings(SQL 2, 기본 OFF, REST 직접 INSERT 포함 차단). 운영 SQL·환경변수 미변경. docs/qa/bank-transfer-implementation-20261222
 - 2026-12-22 운영 SQL 1·2·3 적용(Precheck→적용→Verify), 서버 스위치 OFF 유지. SQL 4·스위치 ON 미적용.
 - 2026-12-22 계좌이체 법률·세무 1차 검토 + SQL 4 필요 여부 판단 문서 추가(LEGAL_TAX_REVIEW.md). SQL 4 는 스위치 ON 전 필요, 현재 미적용.
+- 2026-12-22 docs/TODO.md 계좌이체 항목을 구현·SQL 적용 완료 상태로 갱신(스위치 OFF 유지).
