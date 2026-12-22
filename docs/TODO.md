@@ -4136,3 +4136,4 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - **P2(서버 보안 감사 2026-12-22)**: F1 `manager_dashboard_summary` 에 `pass.sales.view` 검사 추가(SQL 초안 `docs/qa/server-security-audit-20261222/sql/`, 운영 적용은 별도 승인) · F2 알림톡 규칙·템플릿 쓰기 정책을 `message.alimtalk.*` 권한으로 세분화(제품 결정 필요) · F3 `center_subscriptions` 청구키·카드 컬럼 조회 범위 축소(BILLING ON 전).
 - **P3(서버 보안 감사)**: SECURITY DEFINER 15개 `search_path` 고정·`anon` 실행 회수, `docs/launch-server-hardening-20261222` 문서 PR 병합, `check-signup-email` 계정 열거 점검.
 - **P2(Issue #296 PR-2b)**: `lib/supabaseClient.ts` 인증 저장소 어댑터 쓰기 실패 시 메모리 폴백 설계·보안 검토. PR-3·PR-2c 는 별도 PR 로 처리(`docs/qa/auth-stabilization-20261222/REPORT.md`).
+- **P2(F3)**: center_subscriptions 청구키 컬럼 SELECT 회수 SQL 운영 적용(승인 후) — docs/qa/f3-billing-columns-20261222/REPORT.md. 이후 컬럼 추가 시 컬럼 GRANT 동반 필요. **P3**: 카드 마스킹 정보 오너 전용화 설계.
