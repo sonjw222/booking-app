@@ -166,35 +166,35 @@ export async function cleanupWorld(admin: SupabaseClient, w: World): Promise<{ f
   if (classIds.length > 0) {
     const r = await admin.from("reservations").select("id").in("class_id", classIds);
     note("reservations 조회", r.error);
-    for (const x of r.data ?? []) w.tracker.add("reservations", (x as any).id);
+    for (const x of r.data ?? []) w.tracker.add("reservations", (x as { id: string }).id);
   }
   if (productIds.length > 0) {
     const m = await admin.from("memberships").select("id").in("product_id", productIds);
     note("memberships 조회", m.error);
-    for (const x of m.data ?? []) w.tracker.add("memberships", (x as any).id);
+    for (const x of m.data ?? []) w.tracker.add("memberships", (x as { id: string }).id);
     const o = await admin.from("orders").select("id").in("product_id", productIds);
     note("orders 조회", o.error);
-    for (const x of o.data ?? []) w.tracker.add("orders", (x as any).id);
+    for (const x of o.data ?? []) w.tracker.add("orders", (x as { id: string }).id);
   }
   // 상품 없이(product_id null) 만든 이번 실행 수강권도 tracker에 이미 있다. 수강권을 참조하는 결제/감사로그/예약
   const memIds = w.tracker.list("memberships");
   if (memIds.length > 0) {
     const p = await admin.from("payments").select("id").in("membership_id", memIds);
     note("payments 조회", p.error);
-    for (const x of p.data ?? []) w.tracker.add("payments", (x as any).id);
+    for (const x of p.data ?? []) w.tracker.add("payments", (x as { id: string }).id);
     const l = await admin.from("admin_action_logs").select("id").in("membership_id", memIds);
-    if (!l.error) for (const x of l.data ?? []) w.tracker.add("admin_action_logs", (x as any).id);
+    if (!l.error) for (const x of l.data ?? []) w.tracker.add("admin_action_logs", (x as { id: string }).id);
     const rr = await admin.from("reservations").select("id").in("membership_id", memIds);
     note("reservations(membership) 조회", rr.error);
-    for (const x of rr.data ?? []) w.tracker.add("reservations", (x as any).id);
+    for (const x of rr.data ?? []) w.tracker.add("reservations", (x as { id: string }).id);
   }
   const orderIds = w.tracker.list("orders");
   if (orderIds.length > 0) {
     const p = await admin.from("payments").select("id").in("order_id", orderIds);
     note("payments(order) 조회", p.error);
-    for (const x of p.data ?? []) w.tracker.add("payments", (x as any).id);
+    for (const x of p.data ?? []) w.tracker.add("payments", (x as { id: string }).id);
     const pt = await admin.from("point_transactions").select("id").in("order_id", orderIds);
-    if (!pt.error) for (const x of pt.data ?? []) w.tracker.add("point_transactions", (x as any).id);
+    if (!pt.error) for (const x of pt.data ?? []) w.tracker.add("point_transactions", (x as { id: string }).id);
   }
 
   // 수업/상품을 직접 참조하는 보조 테이블(이번 실행 id로만)
@@ -214,7 +214,7 @@ export async function cleanupWorld(admin: SupabaseClient, w: World): Promise<{ f
   if (w.extra.priceProductIds.length > 0) note("product_count_prices 삭제", (await admin.from("product_count_prices").delete().in("product_id", w.extra.priceProductIds)).error);
   if (productIds.length > 0) {
     const left = await admin.from("products").select("id").in("id", productIds);
-    if ((left.data ?? []).length > 0) note("products 재삭제", (await admin.from("products").delete().in("id", (left.data ?? []).map((x: any) => x.id))).error);
+    if ((left.data ?? []).length > 0) note("products 재삭제", (await admin.from("products").delete().in("id", (left.data ?? []).map((x: { id: string }) => x.id))).error);
   }
   if (w.extra.centerMemberIds.length > 0) note("center_members 삭제", (await admin.from("center_members").delete().in("id", w.extra.centerMemberIds)).error);
   // 이번 실행 중 QA 계정에게 생긴 알림(예약/취소 트리거)만: QA 센터 + 실행 시작 이후 + QA 계정 수신자
@@ -228,7 +228,7 @@ export async function cleanupWorld(admin: SupabaseClient, w: World): Promise<{ f
   }
   // 검증: 남은 행 수
   const remaining: Record<string, number> = {};
-  const count = async (label: string, q: PromiseLike<{ data: any[] | null; error: any }>) => { const r = await q; remaining[label] = r.error ? -1 : (r.data ?? []).length; };
+  const count = async (label: string, q: PromiseLike<{ data: unknown[] | null; error: unknown }>) => { const r = await q; remaining[label] = r.error ? -1 : (r.data ?? []).length; };
   if (classIds.length) await count("classes", admin.from("classes").select("id").in("id", classIds));
   if (classIds.length) await count("reservations(class)", admin.from("reservations").select("id").in("class_id", classIds));
   if (productIds.length) {

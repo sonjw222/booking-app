@@ -28,6 +28,7 @@ const asMgr = () => switchToTestUser("TEST_MANAGER_A_EMAIL", "TEST_MANAGER_A_PAS
 const anon = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 
 let w: World;
+type DbRow = Record<string, unknown>;
 let failed = false;
 let abortedBeforeMutation = false;
 const stats = { checks: 0, reserveCalls: 0, matrixClassCount: 0 };
@@ -42,18 +43,18 @@ async function reserve(classId: string, profileId: string, membershipId: string)
   stats.reserveCalls++;
   const { data, error } = await supabase.rpc("reserve_with_membership", { p_class_id: classId, p_profile_id: profileId, p_membership_id: membershipId });
   if (error) return { ok: false, message: error.message };
-  const d = data as any;
+  const d = data as { status?: string; reservation_id?: string } | null;
   return { ok: true, status: d?.status, reservationId: d?.reservation_id };
 }
 async function reservationsFor(profileId: string, classIds: string[]) {
   const { data, error } = await admin().from("reservations").select("id, class_id, membership_id, status, membership_consumed").eq("profile_id", profileId).in("class_id", classIds);
   if (error) throw new Error(`reservations 조회 실패: ${error.message}`);
-  return (data ?? []) as any[];
+  return (data ?? []) as Array<{ id: string; class_id: string; membership_id: string | null; status: string; membership_consumed: boolean | null }>;
 }
 async function remainingOf(id: string): Promise<number | null> {
   const { data, error } = await admin().from("memberships").select("remaining_count").eq("id", id).single();
   if (error) throw new Error(`remaining 조회 실패: ${error.message}`);
-  return (data as any).remaining_count;
+  return (data as { remaining_count: number | null }).remaining_count;
 }
 async function deleteRes(id: string | undefined) { if (id) await admin().from("reservations").delete().eq("id", id); }
 const ruleSpecsWithTitles = (rules: RuleSpec[]): RuleSpec[] => rules.map((r) => ({ ...r, title: r.title === null ? null : titleOf(w, r.title) }));
@@ -101,10 +102,10 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     await asMgr();
     const g12 = await supabase.rpc("manager_grant_product", { p_center_id: w.state.centerId, p_profile_id: w.state.memberProfileId, p_product_id: w.products.P12.id, p_price: 0, p_pay_method: "service", p_bound_day_of_week: 1 });
     if (g12.error) throw new Error(`P12 지급 실패: ${g12.error.message}`);
-    w.memberships.P12 = (g12.data as any).membership_id;
+    w.memberships.P12 = (g12.data as { membership_id: string }).membership_id;
     const g14 = await supabase.rpc("manager_grant_product", { p_center_id: w.state.centerId, p_profile_id: w.state.memberProfileId, p_product_id: w.products.P14.id, p_price: 0, p_pay_method: "service", p_selected_count: 5 });
     if (g14.error) throw new Error(`P14 지급 실패: ${g14.error.message}`);
-    w.memberships.P14 = (g14.data as any).membership_id;
+    w.memberships.P14 = (g14.data as { membership_id: string }).membership_id;
     await asA();
     const orderId = await createOrder({ centerId: w.state.centerId, productId: w.products.P13.id, productName: w.products.P13.name, amount: 10000, payMethod: "direct", discountAmount: 0, autoBook: false, pointsUsed: 0, selectedDayOfWeek: 1, selectedStartTime: "20:00" });
     w.tracker.add("orders", orderId);
@@ -150,7 +151,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
   step("1. 지급/구매 경로가 bound 요일/시간과 필수 필드를 올바르게 저장한다(P12/P13/P14)", async () => {
     for (const k of ["P12", "P13", "P14"] as const) {
       const { data } = await admin().from("memberships").select("profile_id, center_id, product_id, product_name, total_count, remaining_count, starts_at, expires_at, status, bound_day_of_week, bound_start_time, pass_type").eq("id", w.memberships[k]).single();
-      const m = data as any;
+      const m = data as Record<string, unknown> & { profile_id: string; center_id: string; product_id: string; product_name: string };
       stats.checks += 6;
       expect(m.profile_id).toBe(w.state.memberProfileId);
       expect(m.center_id).toBe(w.state.centerId);
@@ -159,13 +160,13 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
       expect(m.status).toBe("active");
       expect(m.starts_at).not.toBeNull();
     }
-    const m12 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", w.memberships.P12).single()).data as any;
-    const m13 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", w.memberships.P13).single()).data as any;
+    const m12 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", w.memberships.P12).single()).data as DbRow;
+    const m13 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", w.memberships.P13).single()).data as DbRow;
     stats.checks += 4;
     expect(m12).toEqual({ bound_day_of_week: 1, bound_start_time: null });
     expect(String(m13.bound_start_time).slice(0, 5)).toBe("20:00");
     expect(m13.bound_day_of_week).toBe(1);
-    const m14 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time, total_count").eq("id", w.memberships.P14).single()).data as any;
+    const m14 = (await admin().from("memberships").select("bound_day_of_week, bound_start_time, total_count").eq("id", w.memberships.P14).single()).data as DbRow;
     expect(m14).toMatchObject({ bound_day_of_week: null, bound_start_time: null, total_count: 5 });
   });
 
@@ -175,7 +176,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     const { data, error } = await supabase.rpc("usable_memberships_for_classes", { p_class_ids: ids, p_profile_id: w.state.memberProfileId });
     expect(error).toBeNull();
     usableMap = new Map();
-    for (const r of (data ?? []) as any[]) { if (!usableMap.has(r.class_id)) usableMap.set(r.class_id, new Set()); usableMap.get(r.class_id)!.add(r.membership_id); }
+    for (const r of (data ?? []) as Array<{ class_id: string; membership_id: string }>) { if (!usableMap.has(r.class_id)) usableMap.set(r.class_id, new Set()); usableMap.get(r.class_id)!.add(r.membership_id); }
     stats.matrixClassCount = ids.length;
     expect((data ?? []).length).toBeLessThan(1000);   // PostgREST 기본 row 상한 안에서 전체가 왔는지
   });
@@ -187,8 +188,8 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
       await asA();
       const spec = PRODUCTS.find((p) => p.key === key)!;
       const memId = w.memberships[key];
-      const dbBound = (await admin().from("memberships").select("bound_day_of_week, bound_start_time, remaining_count").eq("id", memId).single()).data as any;
-      const b: Bound = { dow: dbBound.bound_day_of_week, time: dbBound.bound_start_time ? String(dbBound.bound_start_time).slice(0, 5) : null };
+      const dbBound = (await admin().from("memberships").select("bound_day_of_week, bound_start_time, remaining_count").eq("id", memId).single()).data as DbRow;
+      const b: Bound = { dow: dbBound.bound_day_of_week as number | null, time: dbBound.bound_start_time ? String(dbBound.bound_start_time).slice(0, 5) : null };
       const rules = ruleSpecsWithTitles(spec.rules);
       const start = dbBound.remaining_count as number | null;
       const mine: Mismatch[] = [];
@@ -227,7 +228,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     const { data, error } = await supabase.rpc("usable_memberships_for_classes", { p_class_ids: classIds, p_profile_id: profileId });
     if (error) throw new Error(`usable 조회 실패: ${error.message}`);
     const m = new Map<string, Set<string>>();
-    for (const r of (data ?? []) as any[]) { if (!m.has(r.class_id)) m.set(r.class_id, new Set()); m.get(r.class_id)!.add(r.membership_id); }
+    for (const r of (data ?? []) as Array<{ class_id: string; membership_id: string }>) { if (!m.has(r.class_id)) m.set(r.class_id, new Set()); m.get(r.class_id)!.add(r.membership_id); }
     return m;
   };
 
@@ -325,7 +326,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
         const memB = await insertMembership(admin(), w, { profileId: w.bProfileId, productId: w.products.P0.id, productName: `${w.products.P0.name} (B ${label})`, ...(opts as object) });
         await asB();
         const rc = await supabase.rpc("reserve_class", { p_class_id: cls.id, p_profile_id: w.bProfileId });
-        autoOk = !rc.error; autoRes = (rc.data as any)?.reservation_id;
+        autoOk = !rc.error; autoRes = (rc.data as { reservation_id?: string } | null)?.reservation_id;
         const bRows = await reservationsFor(w.bProfileId, [cls.id]);
         await deleteRes(autoRes);
         for (const r of bRows) await deleteRes(r.id);
@@ -440,7 +441,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     const capIns = await supabase.from("class_allowed_products").insert({ class_id: disallowed.id, product_id: w.products.P1.id }).select("id");
     const rows = await reservationsFor(w.state.memberProfileId, [disallowed.id]);
     for (const r of rows) await deleteRes(r.id);
-    const m = (await admin().from("memberships").select("remaining_count, product_id").eq("id", w.memberships.P1).single()).data as any;
+    const m = (await admin().from("memberships").select("remaining_count, product_id").eq("id", w.memberships.P1).single()).data as DbRow;
     const rl = (await admin().from("membership_schedule_rules").select("id").eq("product_id", w.products.P1.id)).data ?? [];
     stats.checks += 6;
     expect({ insBlocked: !!ins.error || (ins.data ?? []).length === 0, updBlocked: !!upd.error || (upd.data ?? []).length === 0, ruleDelBlocked: !!ruleDel.error || (ruleDel.data ?? []).length === 0, ruleInsBlocked: !!ruleIns.error, capInsBlocked: !!capIns.error }).toEqual({ insBlocked: true, updBlocked: true, ruleDelBlocked: true, ruleInsBlocked: true, capInsBlocked: true });
@@ -457,16 +458,16 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     const rid = r.reservationId!;
     const moved = await supabase.from("reservations").update({ class_id: badCls.id }).eq("id", rid).select("id, class_id");
     const swapped = await supabase.from("reservations").update({ membership_id: w.memberships.P0 }).eq("id", rid).select("id, membership_id");
-    const afterMove = (await admin().from("reservations").select("class_id, membership_id, status").eq("id", rid).single()).data as any;
+    const afterMove = (await admin().from("reservations").select("class_id, membership_id, status").eq("id", rid).single()).data as DbRow;
     // 취소(정식 RPC) 후 status를 직접 되살려 횟수 차감 없이 예약을 부활시킬 수 있는지
     const canc = await supabase.rpc("cancel_reservation", { p_reservation_id: rid });
     const remAfterCancel = await remainingOf(w.memberships.P1);
     const revive = await supabase.from("reservations").update({ status: "confirmed" }).eq("id", rid).select("id, status");
-    const afterRevive = (await admin().from("reservations").select("class_id, status, membership_consumed").eq("id", rid).single()).data as any;
+    const afterRevive = (await admin().from("reservations").select("class_id, status, membership_consumed").eq("id", rid).single()).data as DbRow;
     const remAfterRevive = await remainingOf(w.memberships.P1);
     // 다른 센터 수업으로 이동 시도(센터 경계 우회 여부)
     const secMove = await supabase.from("reservations").update({ class_id: w.classes["SEC-mon1900정규"].id }).eq("id", rid).select("id, class_id");
-    const afterSec = (await admin().from("reservations").select("class_id").eq("id", rid).single()).data as any;
+    const afterSec = (await admin().from("reservations").select("class_id").eq("id", rid).single()).data as DbRow;
     await admin().from("reservations").delete().eq("id", rid);
     await resetRemaining(admin(), w.memberships.P0, 50);
     await resetRemaining(admin(), w.memberships.P1, 50);
@@ -508,29 +509,29 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     expect({ tue: tue.ok, mon21: mon21.ok, monNoTime: monNoTime.ok, none: none.ok, wed: wed.ok }).toEqual({ tue: false, mon21: false, monNoTime: false, none: false, wed: true });
     // 유효 주문으로 발급되면 bound=수 19:00 → 수 19:00 정규만 가능
     await asMgr();
-    const done = await updateOrderStatus((wed as any).id, "done");
+    const done = await updateOrderStatus((wed as { id: string }).id, "done");
     const memId = done!.membershipId as string;
     w.tracker.add("memberships", memId);
-    const mrow = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", memId).single()).data as any;
+    const mrow = (await admin().from("memberships").select("bound_day_of_week, bound_start_time").eq("id", memId).single()).data as DbRow;
     await asA();
     const mine: Mismatch[] = [];
     const prof = w.state.memberProfileId;
     for (const k of ["wed1900정규", "wed2030정규", "mon1900정규", "mon2000정규", "tue1900정규"]) {
       const c = w.classes[k];
-      const expected = principleAllows(rulesOf(PRODUCTS.find((p) => p.key === "P13")!.rules), { dow: mrow.bound_day_of_week, time: String(mrow.bound_start_time).slice(0, 5) }, c.facts);
+      const expected = principleAllows(rulesOf(PRODUCTS.find((p) => p.key === "P13")!.rules), { dow: mrow.bound_day_of_week as number | null, time: String(mrow.bound_start_time).slice(0, 5) }, c.facts);
       const res = await reserve(c.id, prof, memId);
       cmp("P13-wed", k, "principle==server", expected, res.ok, mine);
       if (res.ok) await deleteRes(res.reservationId);
     }
     await resetRemaining(admin(), memId, 50);
-    expect({ dow: mrow.bound_day_of_week, time: String(mrow.bound_start_time).slice(0, 5) }).toEqual({ dow: 3, time: "19:00" });
+    expect({ dow: mrow.bound_day_of_week as number | null, time: String(mrow.bound_start_time).slice(0, 5) }).toEqual({ dow: 3, time: "19:00" });
     expect(mine).toEqual([]);
   });
 
   step("8b. 지급(manager_grant_product) 경로: 규칙에 없는 bound 요일을 지급할 수 있는가(사용 불가능한 수강권 발급 방지) — 관찰", async () => {
     await asMgr();
     const g = await supabase.rpc("manager_grant_product", { p_center_id: w.state.centerId, p_profile_id: w.state.memberProfileId, p_product_id: w.products.P12.id, p_price: 0, p_pay_method: "service", p_bound_day_of_week: 2 });   // 화요일: P12 규칙엔 월/수만 있음
-    if (!g.error) w.tracker.add("memberships", (g.data as any).membership_id);
+    if (!g.error) w.tracker.add("memberships", (g.data as { membership_id: string }).membership_id);
     report.grantUnrulableDay = { accepted: !g.error, message: g.error?.message ?? null };
     await asA();
     expect(g.error === null || typeof g.error.message === "string").toBe(true);   // 관찰 항목: 결과는 보고서에 기록(MEDIUM 후보)
@@ -584,7 +585,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     const deleted = { sale: await probe(), purchasable: await buy() };
     await asMgr();
     const grant = await supabase.rpc("manager_grant_product", { p_center_id: w.state.centerId, p_profile_id: w.state.memberProfileId, p_product_id: prod.id, p_price: 0, p_pay_method: "service" });
-    if (!grant.error) w.tracker.add("memberships", (grant.data as any).membership_id);
+    if (!grant.error) w.tracker.add("memberships", (grant.data as { membership_id: string }).membership_id);
     await asA();
     report.productLifecycle = { baseline, stopped, deleted, grantAfterDelete: grant.error?.message ?? "OK(!)" };
     stats.checks += 9;
@@ -731,7 +732,7 @@ describe("QA: 수강권 예약조건 강제(서버 경계)", () => {
     }
     const all = await c.rpc("fetch_public_storefront_products", { p_center_id: null });
     const ours = new Set(w.tracker.list("products"));
-    expect(((all.data ?? []) as any[]).some((p) => ours.has(p.id))).toBe(false);
+    expect(((all.data ?? []) as Array<{ id: string }>).some((p) => ours.has(p.id))).toBe(false);
     stats.checks += 11;
   });
 });
