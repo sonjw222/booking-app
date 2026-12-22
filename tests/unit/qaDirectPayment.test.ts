@@ -16,7 +16,7 @@ const stripSql = (s: string) => s.replace(/--.*$/gm, "");
 
 describe("앱의 실제 direct 주문/확정 경로(추측 없음)", () => {
   const checkout = read("app/checkout/page.tsx");
-  const direct = checkout.slice(checkout.indexOf('if (effectivePayMethod === "direct") {'), checkout.indexOf("// 나머지(카드/카카오페이/토스페이/계좌이체)"));
+  const direct = checkout.slice(checkout.indexOf('if (effectivePayMethod === "direct" || effectivePayMethod === BANK_TRANSFER_METHOD_ID) {'), checkout.indexOf("// 나머지(카드/카카오페이/토스페이/계좌이체)"));
   it("checkout direct 분기는 createOrder를 PG provider 없이 호출하고 pending 주문만 접수한다", () => {
     expect(direct).toContain("await createOrder({");
     expect(direct).toContain("payMethod: effectivePayMethod");

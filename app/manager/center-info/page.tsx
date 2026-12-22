@@ -27,6 +27,7 @@ import Loading from "../../components/Loading";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import { fetchCenterDetail, updateCenterIntro, uploadCenterPhoto, centerPhotoUrl, type IntroBlock } from "../../../lib/center";
 import { canSeeManagerMenu } from "../../../lib/roles";
+import { BANK_TRANSFER_UI_ENABLED } from "../../../lib/bankTransfer";
 import MapPicker from "./MapPicker";
 import MapPreview from "../../components/MapPreview";
 import RichTextEditor from "../../components/RichTextEditor";
@@ -47,6 +48,16 @@ function escapeToHtml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/\n/g, "<br>");
 }
+
+// 센터가 회원에게 보일 결제수단 선택지. 계좌이체(무통장입금, bank_transfer)는 PG 의 "계좌이체"(transfer)와 별개이며 화면 스위치가 켜졌을 때만 선택지로 나온다(입금계좌는 /manager/deposit-account).
+const PAY_METHOD_CHIPS: { id: string; label: string }[] = [
+  { id: "card", label: "카드" },
+  { id: "kakao", label: "카카오페이" },
+  { id: "toss", label: "토스페이" },
+  { id: "transfer", label: "계좌이체" },
+  ...(BANK_TRANSFER_UI_ENABLED ? [{ id: "bank_transfer", label: "무통장입금(계좌이체)" }] : []),
+  { id: "direct", label: "직접결제" },
+];
 
 export default function CenterInfoPage() {
   const [centers, setCenters] = useState<ManagedCenter[]>([]);
@@ -354,13 +365,7 @@ export default function CenterInfoPage() {
           <section className="form-section">
           <div className="menu-section-label" style={{ padding: "18px 0 6px" }}>결제 수단 <span style={{ fontSize: 11, color: "var(--text-dim)" }}>· 회원 결제화면에 보일 수단</span></div>
           <div className="mem-filters" style={{ padding: 0, opacity: canEditPayMethods ? 1 : 0.5 }}>
-            {[
-              { id: "card", label: "카드" },
-              { id: "kakao", label: "카카오페이" },
-              { id: "toss", label: "토스페이" },
-              { id: "transfer", label: "계좌이체" },
-              { id: "direct", label: "직접결제" },
-            ].map((m) => (
+            {PAY_METHOD_CHIPS.map((m) => (
               <button aria-pressed={payMethods.includes(m.id)} key={m.id} className={`filter-chip ${payMethods.includes(m.id) ? "on" : ""}`}
                 disabled={!canEditPayMethods}
                 onClick={() => setPayMethods((prev) => prev.includes(m.id) ? prev.filter((x) => x !== m.id) : [...prev, m.id])}>
@@ -368,8 +373,8 @@ export default function CenterInfoPage() {
               </button>
             ))}
             <button className="text-btn pay-method-toggle" disabled={!canEditPayMethods}
-              onClick={() => setPayMethods((prev) => prev.length === 5 ? [] : ["card", "kakao", "toss", "transfer", "direct"])}>
-              {payMethods.length === 5 ? "전체 해제" : "전체 선택"}
+              onClick={() => setPayMethods((prev) => prev.length === PAY_METHOD_CHIPS.length ? [] : PAY_METHOD_CHIPS.map((m) => m.id))}>
+              {payMethods.length === PAY_METHOD_CHIPS.length ? "전체 해제" : "전체 선택"}
             </button>
           </div>
           <div className="perm-guide" style={{ margin: "6px 0 0" }}>

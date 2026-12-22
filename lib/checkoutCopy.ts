@@ -11,6 +11,15 @@ export type CheckoutCopy = {
 };
 
 export function checkoutCopy(payMethod: string, amountText: string): CheckoutCopy {
+  if (payMethod === "bank_transfer") {
+    return {
+      mode: "order_request",
+      totalLabel: "입금하실 금액",
+      button: `주문 접수하고 입금 안내받기 · ${amountText}`,
+      busyButton: "주문 접수 중...",
+      consent: "주문 접수 시",
+    };
+  }
   if (payMethod === "direct") {
     return {
       mode: "order_request",
@@ -25,3 +34,6 @@ export function checkoutCopy(payMethod: string, amountText: string): CheckoutCop
 
 /** 직접결제 안내문(결제 수단 아래 설명) — 청구 여부·발급 시점을 함께 말한다. */
 export const DIRECT_ORDER_GUIDE = "이 버튼은 주문만 접수하고 결제는 하지 않아요. 센터에서 결제를 확인하면 이용권이 발급돼요.";
+
+/** 계좌이체(무통장입금) 안내문 — 주문 접수와 결제 완료의 차이, 발급 시점을 함께 말한다. */
+export const BANK_TRANSFER_ORDER_GUIDE = "이 버튼은 주문만 접수해요. 접수 후 안내되는 센터 계좌로 입금하면, 센터가 입금을 확인한 뒤 이용권이 발급돼요. 접수만으로는 결제가 완료되지 않아요.";

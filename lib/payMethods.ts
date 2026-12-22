@@ -13,9 +13,19 @@ export const DIRECT_PAY_METHOD_ID = "direct";
 // PG 전역 OFF 정책(pgEnabled=false → direct만)과 센터 pay_methods 제한/direct fallback은 이 배열과 무관하게 그대로다.
 export const HIDDEN_PAY_METHOD_IDS: readonly string[] = [];
 
-export function visiblePayMethodIds(opts: { pgEnabled: boolean; allowed: string[] | null; all: string[] }): string[] {
+export const BANK_TRANSFER_PAY_METHOD_ID = "bank_transfer";
+
+/* bankTransferAvailable: lib/bankTransfer.fetchBankTransferAvailable 결과(화면 스위치 + 서버 스위치 + 센터 활성 입금계좌). 기본 false — 확인되지 않으면 계좌이체는 절대 보이지 않는다.
+   계좌이체는 PG(pgEnabled)와 무관하게 센터 pay_methods(null=전체)가 허용할 때만 직접결제 앞에 추가된다. 센터가 pay_methods 를 지정했는데 bank_transfer 를 뺐다면 숨긴다. */
+export function visiblePayMethodIds(opts: { pgEnabled: boolean; allowed: string[] | null; all: string[]; bankTransferAvailable?: boolean }): string[] {
+  const bank = opts.bankTransferAvailable === true && (!opts.allowed || opts.allowed.length === 0 || opts.allowed.includes(BANK_TRANSFER_PAY_METHOD_ID));
+  const online = visibleOnlineMethodIds(opts);
+  return bank ? [...online.filter((id) => id !== DIRECT_PAY_METHOD_ID), BANK_TRANSFER_PAY_METHOD_ID, ...online.filter((id) => id === DIRECT_PAY_METHOD_ID)] : online;
+}
+
+function visibleOnlineMethodIds(opts: { pgEnabled: boolean; allowed: string[] | null; all: string[] }): string[] {
   if (!opts.pgEnabled) return [DIRECT_PAY_METHOD_ID];
-  const all = opts.all.filter((id) => !HIDDEN_PAY_METHOD_IDS.includes(id));
+  const all = opts.all.filter((id) => !HIDDEN_PAY_METHOD_IDS.includes(id) && id !== BANK_TRANSFER_PAY_METHOD_ID);
   const byCenter = !opts.allowed || opts.allowed.length === 0
     ? all
     : all.filter((id) => opts.allowed!.includes(id));

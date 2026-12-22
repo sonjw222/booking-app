@@ -13,6 +13,7 @@ import { countKind, usageState, type CountKind, type UsageState } from "./member
 import { todayKstYmd } from "./membershipExpiry";
 import { fetchMembershipOrigins, FREE_GRANT_REFUND_NOTE, type MembershipOrigin } from "./membershipOrigin";
 import { queryOf } from "./embed";
+import { BANK_TRANSFER_METHOD_ID, mapDepositGuide, type DepositGuide } from "./bankTransfer";
 
 // orders 조회 행(컬럼 폴백 때문에 select 문자열이 동적이라 직접 선언한다).
 interface OrderRow {
@@ -28,6 +29,12 @@ interface OrderRow {
   paid_at: string | null;
   selected_count?: number | null;
   selected_size?: string | null;
+  // 계좌이체(bank_transfer) — SQL 2 적용 환경에서만 존재(없으면 조회에서 제외)
+  depositor_name?: string | null;
+  deposit_bank_name?: string | null;
+  deposit_account_number?: string | null;
+  deposit_account_holder?: string | null;
+  deposit_confirmed_at?: string | null;
   centers?: { name: string } | null;
   profiles?: { name: string; accounts?: { phone: string | null } | null } | null;
 }
@@ -63,6 +70,12 @@ export type Order = {
   // 2026-10-01 — 구매 횟수 선택형 상품의 주문 snapshot / 선택 사이즈(관리자 주문 확인·구매내역 표시용)
   selectedCount: number | null;
   selectedSize: string | null;
+  // 계좌이체(무통장입금) 주문의 입금 안내·확인 정보(SQL 2 적용 환경에서만 값이 있음)
+  depositorName: string | null;
+  depositBankName: string | null;
+  depositAccountNumber: string | null;
+  depositAccountHolder: string | null;
+  depositConfirmedAt: string | null;
 };
 
 // 회원: 주문 생성 (결제 화면에서 "결제하기" 시)
@@ -93,6 +106,8 @@ export async function createOrder(input: {
   // 트리거)가 가격표(product_count_prices)에 있는 회차인지 검증한 뒤 그 회차 가격으로 product_amount_snapshot을 확정한다. 아래 amount는 클라이언트가 계산한
   // 표시 금액일 뿐이라 발급 시점에 서버가 snapshot - 쿠폰 - 포인트로 다시 계산해 다르면 거부한다(클라이언트 금액 불신).
   selectedCount?: number | null;
+  // 계좌이체(bank_transfer) 주문의 입금자명(선택, 30자). 입금계좌 스냅샷·확인자·시각은 서버(트리거)가 기록하며 클라이언트 값은 무시된다.
+  depositorName?: string;
 }): Promise<string> {
   const accountId = await getMyAccountId();
   if (!accountId) throw new Error("로그인이 필요해요");
@@ -130,6 +145,7 @@ export async function createOrder(input: {
     selected_day_of_week: input.selectedDayOfWeek ?? null,
     selected_start_time: input.selectedStartTime ?? null,
     selected_count: input.selectedCount ?? null,
+    ...(input.payMethod === "bank_transfer" ? { depositor_name: input.depositorName ? input.depositorName : null } : {}),
   };
   let { data, error } = await supabase.from("orders").insert(row).select("id").single();
   if (error?.code === "42703" && input.selectedCount != null) {
@@ -146,16 +162,23 @@ export async function createOrder(input: {
     ({ data, error } = await supabase.from("orders").insert(withoutWeekday).select("id").single());
   }
   // RLS 위반(42501)은 구매 자격이 없는 경우다 — 판매 기간(고정 만료일)이 지났거나 판매가 중지된 상품, 공개 범위 밖 상품. 서버 정책 메시지 대신 안내 문구를 쓴다.
+  // 계좌이체 서버 스위치 OFF / 센터 입금계좌 미등록·비활성(트리거 P0001, hint bank_transfer_*) — 직접결제를 안내한다. 이 메시지는 서버가 OFF 일 때도 같다(우회 불가).
+  if (error?.code === "P0001" && /bank_transfer_(disabled|unavailable)/.test(error.hint ?? "")) throw new Error("지금은 계좌이체를 받을 수 없어요. 직접결제를 이용해주세요.");
   if (error?.code === "42501") throw new Error("구매할 수 없는 상품이에요. 판매 기간이 지났거나 판매가 중지된 상품일 수 있어요.");
   if (error || !data) throw new Error("주문 생성에 실패했어요: " + (error?.message ?? "no data"));
   return data.id;
 }
 
+// 계좌이체 컬럼(SQL 2) 지원 여부 — 한 번 미지원(42703)으로 확인되면 이후 조회는 처음부터 제외해 실패 요청을 반복하지 않는다.
+const DEPOSIT_COLS = "depositor_name, deposit_bank_name, deposit_account_number, deposit_account_holder, deposit_confirmed_at";
+let depositColumnsSupported = true;
+
 // 회원: 내 주문 내역
 export async function fetchMyOrders(): Promise<Order[]> {
   const myCols = "id, center_id, profile_id, product_id, product_name, amount, pay_method, status, created_at, paid_at, centers(name)";
   const runMy = (cols: string) => supabase.from("orders").select(cols).order("created_at", { ascending: false });
-  let { data, error } = queryOf<OrderRow>(await runMy(`${myCols}, selected_count, selected_size`));
+  let { data, error } = depositColumnsSupported ? queryOf<OrderRow>(await runMy(`${myCols}, selected_count, selected_size, ${DEPOSIT_COLS}`)) : { data: null, error: { code: "42703" } as { code?: string; message: string } | null };
+  if (error?.code === "42703") { depositColumnsSupported = false; ({ data, error } = queryOf<OrderRow>(await runMy(`${myCols}, selected_count, selected_size`))); }
   if (error?.code === "42703") ({ data, error } = queryOf<OrderRow>(await runMy(myCols)));
   if (error) throw new Error("주문 내역을 불러오지 못했어요: " + error.message);
   return (data ?? []).map(mapOrder);
@@ -173,7 +196,8 @@ export async function fetchCenterOrders(centerId: string, status?: string): Prom
     return q.limit(1000);
   };
   // 구매 횟수/사이즈(2026-10-01) 컬럼이 없는 환경(42703)은 기존 컬럼만으로 다시 조회
-  let { data, error } = queryOf<OrderRow>(await build(`${centerCols}, selected_count, selected_size`));
+  let { data, error } = depositColumnsSupported ? queryOf<OrderRow>(await build(`${centerCols}, selected_count, selected_size, ${DEPOSIT_COLS}`)) : { data: null, error: { code: "42703" } as { code?: string; message: string } | null };
+  if (error?.code === "42703") { depositColumnsSupported = false; ({ data, error } = queryOf<OrderRow>(await build(`${centerCols}, selected_count, selected_size`))); }
   if (error?.code === "42703") ({ data, error } = queryOf<OrderRow>(await build(centerCols)));
   if (error) throw new Error("주문을 불러오지 못했어요: " + error.message);
   return (data ?? []).map((o) => ({
@@ -345,6 +369,8 @@ function mapOrder(o: OrderRow): Order & { centerName?: string } {
     productId: o.product_id, productName: o.product_name, amount: o.amount,
     payMethod: o.pay_method, status: o.status, createdAt: o.created_at, paidAt: o.paid_at,
     selectedCount: o.selected_count ?? null, selectedSize: o.selected_size ?? null,
+    depositorName: o.depositor_name ?? null, depositBankName: o.deposit_bank_name ?? null, depositAccountNumber: o.deposit_account_number ?? null,
+    depositAccountHolder: o.deposit_account_holder ?? null, depositConfirmedAt: o.deposit_confirmed_at ?? null,
     centerName: o.centers?.name,
   };
 }
@@ -377,6 +403,7 @@ export type PurchaseItem = {
   kind: "pass" | "goods";
   origin: MembershipOrigin;   // 무료 지급 / 유료 구매 / 알 수 없음(payments 기준). 주문을 못 찾은 것(amountKnown=false)과 무료는 다르다.
   amountKnown: boolean;       // amount가 실제 주문/결제에서 온 값인지
+  bankTransfer?: DepositGuide | null;   // 계좌이체(무통장입금) 입금 대기 주문의 접수 당시 입금계좌 스냅샷(그 외 null/undefined)
 };
 
 const KST_DT_FULL = new Intl.DateTimeFormat("ko-KR", {
@@ -404,10 +431,13 @@ export async function fetchMyPurchases(): Promise<PurchaseItem[]> {
 
   // 주문 (아직 발급 안 된 것 포함)
   const ordCols = "id, center_id, product_name, amount, status, created_at, centers(name)";
+  const ordColsBank = `${ordCols}, pay_method, ${DEPOSIT_COLS}, deposit_guided_at`;
   const runOrd = (cols: string) => supabase.from("orders").select(cols)
     .in("profile_id", profileIds).order("created_at", { ascending: false }).limit(100);
-  const ordsFirst = queryOf<OrderRow>(await runOrd(`${ordCols}, selected_count, selected_size`));
-  let ords = ordsFirst.data;
+  const ordsBank = depositColumnsSupported ? queryOf<OrderRow & { deposit_guided_at?: string | null }>(await runOrd(`${ordColsBank}, selected_count, selected_size`)) : null;
+  if (ordsBank?.error?.code === "42703") depositColumnsSupported = false;
+  const ordsFirst = ordsBank && !ordsBank.error ? ordsBank : queryOf<OrderRow>(await runOrd(`${ordCols}, selected_count, selected_size`));
+  let ords: (OrderRow & { pay_method?: string | null; deposit_guided_at?: string | null })[] | null = ordsFirst.data;
   if (ordsFirst.error?.code === "42703") ords = queryOf<OrderRow>(await runOrd(ordCols)).data;
 
   const out: PurchaseItem[] = [];
@@ -490,6 +520,10 @@ export async function fetchMyPurchases(): Promise<PurchaseItem[]> {
       countKind: null,
       origin: "unknown",
       amountKnown: true,
+      bankTransfer: o.pay_method === BANK_TRANSFER_METHOD_ID && st === "pending"
+        ? mapDepositGuide({ id: o.id, amount: o.amount, product_name: o.product_name, status: st, deposit_bank_name: o.deposit_bank_name ?? null, deposit_account_number: o.deposit_account_number ?? null,
+            deposit_account_holder: o.deposit_account_holder ?? null, depositor_name: o.depositor_name ?? null, deposit_guided_at: o.deposit_guided_at ?? null })
+        : null,
     });
   }
 
