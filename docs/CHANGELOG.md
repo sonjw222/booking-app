@@ -7183,3 +7183,4 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - 2026-12-22 운영 SQL 1·2·3 적용(Precheck→적용→Verify), 서버 스위치 OFF 유지. SQL 4·스위치 ON 미적용.
 - 2026-12-22 계좌이체 법률·세무 1차 검토 + SQL 4 필요 여부 판단 문서 추가(LEGAL_TAX_REVIEW.md). SQL 4 는 스위치 ON 전 필요, 현재 미적용.
 - 2026-12-22 병합되지 않은 로컬 브랜치의 Production 배포 기록(docs/qa/ux-production-20261110·20261112·20261116)과 회귀 QA 결함(#418) TODO 를 main 에 반영.
+- 2026-12-22 docs/TODO.md 계좌이체 항목을 구현·SQL 적용 완료 상태로 갱신(스위치 OFF 유지).
