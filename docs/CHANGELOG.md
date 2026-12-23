@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-23 — 성능·UX 감사 Phase 1 (`audit/performance-ux-20261223`, 기준 `c88ad932`, 문서·측정 스크립트만 — 앱 코드·SQL 변경 없음, 운영 미반영)
+- `docs/qa/performance-ux-audit-20261223/` 에 감사 보고(REPORT/FINDINGS/METHODOLOGY)·기준선 CSV·번들/메모리/이동 경로 측정·스크린샷·재현 스크립트(`experiments/`) 추가. 목(mock) Supabase·production 빌드 기준, 실기기·실DB 지연·INP 는 NOT MEASURED/BLOCKED. 로드맵: `docs/PERF_UX_ROADMAP_20261223.md`.
+
 ## 2026-12-23 — 출시 전 안정화 Sprint (인증·DB 보안·재조사, 기준 `c88ad932`, 운영 SQL 미적용)
 - 병합: #307(F1 매니저 홈 매출 RPC 게이트, 앱 변경만 반영), #308(운영 SQL↔Git 동기화 문서), #309(F2 알림톡 쓰기 정책 SQL 초안), #310(F3 청구키 컬럼 접근 SQL 초안). **F1·F2·F3 SQL 은 운영 미적용**(2026-12-23 읽기 전용 확인).
 - 병합: #312(B1 14개 search_path 고정·B2 12개 anon 실행 회수·B3 anon/authenticated 권한 회수 SQL 초안 — F1 소유 함수 제외로 순서 무관, 운영 미적용), #313(가입·비밀번호 재설정·온보딩 취소 로그아웃 결과 확인 + 비밀번호 재설정 확정 화면 보완, Production 배포 `d60a403f`), #314(이 PR — #274·#292 재조사, 정책 후속 설계 5건, KST 시계 고정 PoC 테스트 추가).
