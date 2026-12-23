@@ -7203,3 +7203,10 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 
 ## 2026-12-23 (회원 탈퇴 후 로컬 세션 정리 안정화)
 - 탈퇴 성공 후 signOut 실패를 탈퇴 실패로 오인해 재요청하던 결함 수정: 결과를 deleted/localCleared/failed/unknown 으로 구분, 정리만 재시도. 정책·Edge Function 불변. `docs/qa/withdraw-local-session-20261223/REPORT.md`.
+## 2026-12-23 (#292 예약·취소 RPC KST 경계 결정론적 테스트)
+- `tests/sql/kst-rpc-boundaries.test.mjs`(17건) + 운영 함수 스냅샷 fixture. 운영 RPC 는 모든 경계에서 KST 기준 정상, #292 간헐 실패 원인은 미확정(OPEN 유지). `docs/qa/kst-rpc-boundaries-20261223/REPORT.md`.
+## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
+- 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
+
+## 2026-12-24 (#317 3차 보완)
+- 탈퇴: 서버 상태 불명 시 500/4xx/네트워크 모두 unknown(재요청 잠금), 요청 계정(uid) 동일성 확인·다른 계정 세션 미정리, 새로고침/다중 탭 표식, Integration 테스트 추가. `docs/qa/withdraw-local-session-20261223/REPORT.md`.

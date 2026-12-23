@@ -37,3 +37,19 @@
 ## 검증
 - 단위 `tests/unit/accountDeletion.test.ts` 통과(성공 계약·500 retryable·500+사용자부재=완료·응답유실·상태확인불가 unknown·만료 JWT 401 비확정·정리 재시도·재인증 분류·화면 계약), tsc·ESLint(변경 파일) 0.
 - PR #311 과 파일 겹침 없음(`lib/signOutVerified.ts` 는 호출만). #311 병합 후 `localCleared` 판정이 양쪽 저장소 스캔으로 더 엄격해질 뿐 호환.
+
+## 3차 보완 (2026-12-24 후속 지시)
+| 발견 | 조치 |
+|---|---|
+| HTTP 500 과 `getUser` 확인 실패가 함께 오면 retryable 로 분류될 수 있었음 | 서버 상태를 모르면(`unknown`) 500·4xx·네트워크 어느 경우든 **unknown**(재요청 잠금). retryable 은 "사용자 존재가 확인된" 500/네트워크일 때만 |
+| 상태 확인이 요청 당시와 같은 계정을 대상으로 한다는 보장 부족 | 요청 직전 로컬 세션의 `uid` 를 캡처(없으면 요청하지 않음). `checkAccountStatus(uid)`: 확인 전후 로컬 세션 uid 와 `getUser().id` 가 모두 같을 때만 exists/gone, 아니면 `changed`. 정리 직전에도 재확인 — **다른 계정이 로그인돼 있으면 로그아웃하지 않는다**(`otherAccountActive`, 화면은 `done` 단계로 잠금) |
+| 새로고침·재시작 후 결과 불명 | `localStorage` 표식(`uid`+시각, 24h TTL) — 서버 결과를 대신하지 않고 **재요청 잠금용**일 뿐, 해제는 서버 확인(`exists`/`gone`)으로만. 같은 계정이 로그인돼 있을 때만 `unknown_lock` 으로 시작(다중 탭 공유). 저장소 실패 시에는 같은 화면의 state 잠금만 유지 |
+| 정리 재시도·상태 확인이 탈퇴 API 호출 | 두 경로 모두 `deactivateCurrentAccount` 를 호출하지 않음(소스 계약 테스트) |
+
+### delete-account 단계별 재시도 멱등성 (코드 확인)
+① 푸시 토큰·구독 DELETE: 이미 없으면 0행 성공 / ② 아바타 삭제: best-effort(재시도 시 `avatar_url` 이 이미 null 이면 대상 없음 — 알려진 한계, 주석 명시) / ③ accounts 익명화 UPDATE·④ profiles 익명화 UPDATE: 같은 값 재덮어쓰기 무해 / ⑤ `auth.admin.deleteUser`: 성공 후에는 같은 JWT 가 거절되므로 재호출은 계정 조회 전에 401 로 끝남. 부분 처리(③·④ 성공, ⑤ 실패) 후 같은 JWT 재시도는 ①~⑤ 를 다시 안전하게 수행. **통합 테스트로 확인**: `tests/integration/account-deletion-retry-and-stale-token.test.ts`(CI Integration 에서 실행 — 두 번째 호출 거절·익명화 상태 불변·탈퇴 후 기존 토큰의 `getUser` 응답 형태(status/code) 관측 로그 `[observed]`, `gone` 판정 근거 검증).
+
+### 검증 상태
+- 단위 33건(응답 유실, 500+상태확인 실패, 500+존재, 500+gone, 부분 처리 후 재시도, 계정 전환, 다중 탭 표식, JWT 만료, 저장소 삭제 실패·복구, 정상). tsc 0, 변경 파일 ESLint 0.
+- **격리 환경의 실제 GoTrue `user_not_found` 확인**: 로컬에서는 **BLOCKED**(Colima 정지 — 공유·정지 환경을 임의로 시작하지 않음). 대신 위 Integration 테스트가 CI 의 일회용 스택에서 실제 응답 형태를 단언한다 — 실패하면 `gone` 판정 조건을 실제 형태에 맞춰 수정한다(그 전까지 `gone` 미확인 시 unknown 으로 안전하게 동작).
+- 브라우저 QA: 미수행(이메일 로그인 + 계정 삭제 의존, BLOCKED).
