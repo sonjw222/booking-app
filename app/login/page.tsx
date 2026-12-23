@@ -31,6 +31,8 @@ import { stashPostLoginNext } from "../../lib/postLoginReturn";
 import { LOGIN_STORAGE_ERROR_MESSAGE, OAUTH_STATE_STORAGE_ERROR_MESSAGE, isStorageError } from "../../lib/authStorageError";
 import { sendPhoneOtp, verifyPhoneOtp } from "../../lib/phoneVerification";
 import { toUserMessage } from "../../lib/userError";
+import { signOutVerified } from "../../lib/signOutVerified";
+import { SIGNUP_SIGNOUT_FAILED_MESSAGE } from "../../lib/authStorageError";
 import { checkEmailAvailable } from "../../lib/emailSignupCheck";
 import { SIGNUP_SUCCESS_MESSAGE } from "../../lib/signupMessages";
 
@@ -331,11 +333,18 @@ export default function LoginPage() {
         // 위 단계까지 오면 session이 이미 확보돼 있다(= 이메일 인증이 꺼져 있어 확인 메일 자체가
         // 발송되지 않는 상태) — accounts/profiles/centers insert에만 필요했던 세션이므로, 로그인
         // 화면으로 돌아가려면 로그아웃해서 실제로 "로그인이 필요한" 상태로 되돌려야 한다.
-        await supabase.auth.signOut();
+        if (!(await signOutVerified())) {
+          // 계정은 만들어졌지만 이 기기의 임시 세션을 지우지 못했다 — 가입 완료로만 안내하면 로그아웃된 것으로 오해하므로 구분해서 알린다.
+          setMessage({ type: "error", text: SIGNUP_SIGNOUT_FAILED_MESSAGE });
+          return;
+        }
       }
 
       setMessage({ type: "ok", text: SIGNUP_SUCCESS_MESSAGE });
       setMode("login");
+    } catch (e) {
+      // supabase-js 는 세션 저장(저장소 쓰기) 실패를 예외로 던진다 — 로딩 고착·무응답 대신 안내한다(로그인 핸들러와 동일 기준).
+      setMessage({ type: "error", text: isStorageError(e) ? LOGIN_STORAGE_ERROR_MESSAGE : toUserMessage(e) });
     } finally {
       setBootstrapSuppressed(false);
       setLoading(false);
