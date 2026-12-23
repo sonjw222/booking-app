@@ -48,7 +48,7 @@ export default function PointHistoryPage() {
   const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">포인트 내역</div>
@@ -114,6 +114,6 @@ export default function PointHistoryPage() {
           <div style={{ height: 40 }} />
         </div>
       )}
-    </div>
+    </main>
   );
 }

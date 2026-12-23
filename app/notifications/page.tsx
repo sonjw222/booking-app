@@ -141,7 +141,7 @@ export default function NotificationsPage() {
   if (loading) return <Loading />;
 
   return (
-    <div className="app-shell member-notifications">
+    <main className="app-shell member-notifications">
       <div className="noti-head">
         <h1>알림</h1>
         <Link href="/settings/notifications" prefetch={false}>설정</Link>
@@ -252,6 +252,6 @@ export default function NotificationsPage() {
       )}
 
       <div style={{ height: 20 }} />
-    </div>
+    </main>
   );
 }

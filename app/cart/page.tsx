@@ -201,7 +201,7 @@ export default function CartPage() {
 
   if (done) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="checkout-done">
           <div className="checkout-done-icon" aria-hidden="true" />
           <div className="checkout-done-title">주문이 접수됐어요</div>
@@ -221,12 +221,12 @@ export default function CartPage() {
           <Link className="primary-btn" href="/mypage" style={{ margin: "20px", display: "block", width: "calc(100% - 40px)", textAlign: "center" }} prefetch={false}>마이페이지로</Link>
           <Link className="ghost-btn" href="/" style={{ margin: "0 20px", display: "block", width: "calc(100% - 40px)", textAlign: "center" }} prefetch={false}>홈으로</Link>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell commerce-page cart-page-v2">
+    <main className="app-shell commerce-page cart-page-v2">
       {error && (
         <div className={`error-toast${error === "로그인이 필요해요" ? " error-toast-with-action" : ""}`}>
           {error}<button onClick={() => setError(null)}>×</button>
@@ -376,6 +376,6 @@ export default function CartPage() {
           <div style={{ height: 30 }} />
         </>
       )}
-    </div>
+    </main>
   );
 }

@@ -157,7 +157,7 @@ export default function HolidaysPage() {
       {canManageHoliday ? (
         <div className="hol-add">
           <DatePicker value={date} onChange={setDate} label="휴무일 선택" />
-          <input className="input-field" placeholder="사유 (선택)" value={reason} onChange={(e) => setReason(e.target.value)} />
+          <input className="input-field" placeholder="사유 (선택)" aria-label="휴무 사유" value={reason} onChange={(e) => setReason(e.target.value)} />
           <button className="primary-btn small" disabled={busy} onClick={() => handleAdd()}>추가</button>
         </div>
       ) : (

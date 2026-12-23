@@ -269,7 +269,7 @@ export default function Home() {
 
   return (
     <div>
-      <div className="app-shell member-home">
+      <main className="app-shell member-home">
         {/* 헤더 */}
         <div className="header">
           <div className="header-row home-heading-row">
@@ -443,7 +443,7 @@ export default function Home() {
           </div>
         </div>
 
-      </div>
+      </main>
 
       {/* 하단 네비게이션 */}
     </div>

@@ -336,32 +336,32 @@ function CenterDetailContent() {
 
   if (loading) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="back-header">
           <BackButton fallbackHref={backHref} />
           <div className="title">센터 정보</div>
           <div className="side" />
         </div>
         <Loading />
-      </div>
+      </main>
     );
   }
 
   if (notFound || !center) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="back-header">
           <BackButton fallbackHref={backHref} />
           <div className="title">센터 정보</div>
           <div className="side" />
         </div>
         <div className="daylist-empty" style={{ paddingTop: 80 }}>센터를 찾을 수 없어요</div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell center-detail-v2">
+    <main className="app-shell center-detail-v2">
       {error && (
         <div className={`error-toast${error === "로그인이 필요해요" ? " error-toast-with-action" : ""}`}>
           {error}<button onClick={() => setError(null)}>×</button>
@@ -851,7 +851,7 @@ function CenterDetailContent() {
         onCancel={() => setNeedPassDialog(false)}
         onConfirm={() => { setNeedPassDialog(false); setBuySheet(true); }}
       />
-    </div>
+    </main>
   );
 }
 

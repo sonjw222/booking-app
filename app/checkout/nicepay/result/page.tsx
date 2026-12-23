@@ -56,13 +56,13 @@ function Content() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       {qaAuthOnly && <div className="daylist-empty" style={{ paddingTop: 80 }} role="status" data-testid="qa-auth-only-notice"><b>QA 테스트: 승인하지 않았어요.</b><br />결제창 인증 결과만 확인했고 카드 승인은 요청하지 않았어요. 결제는 완료되지 않았고 청구되지 않아요.</div>}
       {!qaAuthOnly && !invalid && view.kind === "working" && <Loading />}
       {!qaAuthOnly && view.kind === "done" && <div className="daylist-empty" style={{ paddingTop: 80 }}><b>결제가 완료됐어요.</b><br />모하빗 앱으로 돌아가면 구매내역이 자동으로 반영돼요.</div>}
       {!qaAuthOnly && view.kind === "review" && <div className="daylist-empty" style={{ paddingTop: 80 }} role="alert"><b>결제 확인이 필요해요.</b><br />카드 승인 결과를 운영자가 확인하고 있어요. 다시 결제하지 말고 센터 또는 운영자에게 문의해주세요.</div>}
       {!qaAuthOnly && view.kind === "failed" && <div className="daylist-empty" style={{ paddingTop: 80 }} role="alert"><b>결제가 완료되지 않았어요.</b><br />{view.message}</div>}
       {!qaAuthOnly && invalid && <div className="daylist-empty" style={{ paddingTop: 80 }} role="alert"><b>결제 확인 정보가 올바르지 않거나 만료됐어요.</b><br />모하빗 앱에서 구매내역을 확인해주세요.</div>}
-    </div>
+    </main>
   );
 }

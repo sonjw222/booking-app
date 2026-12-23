@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function AccountDeletionPage() {
   return (
-    <div className="app-shell settings-page-v2">
+    <main className="app-shell settings-page-v2">
       <div className="back-header">
         <a className="side" href="/">‹</a>
         <div className="title">계정 및 데이터 삭제</div>
@@ -128,6 +128,6 @@ export default function AccountDeletionPage() {
           <div>이메일: <b>{BUSINESS_INFO.email}</b></div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

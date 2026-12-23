@@ -109,7 +109,7 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       {toast && <div className="toast">{toast}</div>}
       {error && <div className="error-toast">{error}<button onClick={() => setError(null)}>×</button></div>}
 
@@ -214,6 +214,6 @@ export default function CalendarPage() {
           <div style={{ height: 40 }} />
         </>
       )}
-    </div>
+    </main>
   );
 }
