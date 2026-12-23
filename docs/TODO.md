@@ -1,5 +1,8 @@
 # TODO
 
+- **P2(성능·UX 감사 Phase 1 완료, 2026-12-23 — 승인 대기)**: 결과 `docs/qa/performance-ux-audit-20261223/REPORT.md`, 후속 계획 `docs/PERF_UX_ROADMAP_20261223.md`. 우선 후보: PERF-001/003(`my_account_id` 게스트 6회·동시 중복), PERF-002(로그인 2회, `INITIAL_SESSION` 무효화 가설 — 인증 Sprint 병합 후), PERF-005(뒤로가기/탭 복귀 재조회), PERF-009(업로드 이미지 리사이즈), UX-001(`<main>` 랜드마크). 실기기·Production Web Vitals·INP·실데이터 규모 프로파일은 미측정.
+- **P3(문서)**: CLAUDE.md 6번 규칙의 "lint 설정 파일 부재로 실패" 는 현재와 다르다(`npm run lint` = `scripts/lint/check.mjs`, 2026-12-23 통과 확인) — 갱신 필요.
+
 - **P2(Issue #274 진행 상황, 2026-12-09)**: Batch 1 완료(권한 18, PR #281) · Batch 2 완료 13/15(PR #282) · Batch 3 완료 12/12(PR #284) · Batch 4A 완료 4/4(PR #285) · Batch 4B 완료 5/5(PR #288) · Batch 5A 3/4(PR #291 병합 `9bf7e33d`) · **Batch 5B 4/4**(알림 설정·테마 설정·운영자 후기 신고; `set-state-in-effect` 33 → 29, ESLint 104 E·27 W; **로그인 2건은 분석만** — `LOGIN_ANALYSIS.md`). **남은 29건**: ① 매니저 고위험 보류 10 — `announcements:62`·`settlement:79`·`class-revenue:107,121`·`sales:172`·`staff/permissions:76`·`membership-rules:168`·`subscription:95`·`progress/record:99,107` ② 매니저 마운트 fetch 아님 6 — `manager/page:157`·`sales:152`·`subscription:107`·`classes:327`·`members:367`·`ManagerNav:123` ③ 회원·공통 화면 13 — `center/[id]:215`(구매 시트 자동 열기, `buy=1` 파생 — 별도 설계)·`cart:80`·`reservation:224,248,319,376,431`(예약 5)·`checkout:205,247`·`checkout/success:33`·`checkout/fail:31`(결제 인접)·`login:77,126`(분석 완료: 77 은 정적 플랫폼 값 → `useSyncExternalStore` 후보, 126 은 URL 파생 메시지 + next 저장 부수효과 분리 설계 필요). 다음 권장 순서: ① 로그인 77번(정적 값, 구조 테스트 문자열 갱신 필요) ② 매니저 기타 6 ③ `center/[id]` 자동 시트 열기 설계 ④ `progress/record`·`announcements`(화면별 설계) ⑤ 정산·매출·권한·구독·수강권 규칙(고위험) ⑥ 예약·checkout·cart·로그인 126 마지막. #274 는 OPEN 유지.
 
 - **~~P3(Integration `manager-set-attendance` memberships fixture 순서 의존 — Issue #289)~~ 해결 완료(2026-12-08, PR #290 병합 `3816a44e`, 이슈 종료)**: `createTestMembership(…, { fixtureAdmin: true })` 로 fixture admin 경로 직접 준비 + 이 파일이 새로 만든 행만 정리. 자정(KST) 전후 실제 시계 검증(6개 시각 창): 수정 전 main 전체·단독 12/12 실패 → 수정 후 단독 6/6·전체(대상 파일) 6/6 통과 — 순서 의존 확정. 자정 전후에 관찰된 **다른 파일의 간헐 실패(날짜 경계 의존 후보)는 별도 P3 Issue 로 추적**(아래 항목). QA 보고서 `docs/qa/integration-membership-fixture-order-20261207/REPORT.md`.
@@ -4159,3 +4162,5 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [ ] `_is_owner_of_center` search_path 초안은 여전히 미적용(별도 승인)
 
 - [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
+
+- [P3] 운영에서 활성 대표 프로필이 없는 계정 1건(2026-12-24 집계) — 원인(탈퇴/복구 대기) 읽기 전용 조사. 레코드 덤프 금지.

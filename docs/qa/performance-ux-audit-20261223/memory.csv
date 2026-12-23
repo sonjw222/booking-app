@@ -1,0 +1,5 @@
+﻿scenario,iterations,heap_MB_start,heap_MB_mid,heap_MB_end,dom_nodes_start,dom_nodes_end,js_listeners_start,js_listeners_end,documents_end
+"홈↔검색(하단 탭)",40,3.61,5.4,5.6,417,417,365,388,2
+"검색↔센터 상세(앱 내 이동/뒤로)",40,3.27,5.49,5.64,168,158,332,351,2
+"하단 탭 4개 순환",40,3.61,5.68,5.87,417,424,365,394,2
+"관리자 홈↔회원 목록(링크 이동)",0,3.61,3.61,3.61,75,75,314,314,1

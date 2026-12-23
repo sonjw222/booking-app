@@ -51,5 +51,5 @@
 
 ### 검증 상태
 - 단위 33건(응답 유실, 500+상태확인 실패, 500+존재, 500+gone, 부분 처리 후 재시도, 계정 전환, 다중 탭 표식, JWT 만료, 저장소 삭제 실패·복구, 정상). tsc 0, 변경 파일 ESLint 0.
-- **격리 환경의 실제 GoTrue `user_not_found` 확인**: 로컬에서는 **BLOCKED**(Colima 정지 — 공유·정지 환경을 임의로 시작하지 않음). 대신 위 Integration 테스트가 CI 의 일회용 스택에서 실제 응답 형태를 단언한다 — 실패하면 `gone` 판정 조건을 실제 형태에 맞춰 수정한다(그 전까지 `gone` 미확인 시 unknown 으로 안전하게 동작).
+- **격리 환경의 실제 GoTrue `user_not_found` 확인 — CI 일회용 스택에서 확인 완료(2026-12-24)**: 탈퇴(admin.deleteUser) 후 **기존 access token 으로 `auth.getUser()` → `status 403 / code user_not_found`**, 같은 JWT 로 `delete-account` 재호출 → **401**(거절·익명화 상태 불변). `gone` 판정(`code === "user_not_found"`)이 실제 응답과 일치. (아래는 로컬 시도 기록) 로컬에서는 **BLOCKED**(Colima 정지 — 공유·정지 환경을 임의로 시작하지 않음). 대신 위 Integration 테스트가 CI 의 일회용 스택에서 실제 응답 형태를 단언한다 — 실패하면 `gone` 판정 조건을 실제 형태에 맞춰 수정한다(그 전까지 `gone` 미확인 시 unknown 으로 안전하게 동작).
 - 브라우저 QA: 미수행(이메일 로그인 + 계정 삭제 의존, BLOCKED).
