@@ -4159,3 +4159,5 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [ ] `_is_owner_of_center` search_path 초안은 여전히 미적용(별도 승인)
 
 - [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
+
+- [P1] 탈퇴 계정 JWT 잔여 권한: `docs/qa/withdrawn-account-jwt-20261224/` 초안 승인 후 운영 적용 검토(별도 승인). delete-account 의 센터 역할/관리자 플래그 정리·마지막 오너 탈퇴 정책 결정 필요. 운영 JWT 만료 설정 확인(대시보드).
