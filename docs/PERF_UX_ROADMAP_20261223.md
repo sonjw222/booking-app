@@ -39,3 +39,15 @@ NATIVE-001(콜드 스타트·스플래시 상한), 002(리스너 정리), 003(�
 - PERF-006(prefetch): A/B 측정 완료, **기존 `prefetch=false` 유지**(이득 -65ms, 비-prefetch 항목엔 효과 없음, 의도 기반은 악화).
 - PERF-001/002/003: 원인·프로토타입 증거 제출, `lib/authAccount.ts` 소유 경계 확인 전 **BLOCKED**.
 - 미수행: 프로파일러·번들 분석(2A), 이미지(2C), 재진입 정책(2E), JS/CSS(2F), `<main>` 랜드마크.
+
+## Phase 2 후속 Sprint 진행 상태 (2026-12-24)
+| Batch | 상태 | 비고 |
+|---|---|---|
+| A 기존 PR 처리 | 완료 | #315 `b7352396`·#321·#322 `cdf2acbf` merge commit 병합(필수 CI 통과), #315 브랜치 보존 |
+| B CLS(PERF-010) | 부분 완료(#322 병합) | 모바일 회원 9개 0.309→0.0187. 768px+ 그리드 높이 변화·종목 1개·Lighthouse 0.153 재현은 미해결/NOT_MEASURED (`performance-patch-20261223/CLS_REPORT.md`) |
+| C 프로파일러·번들 | 측정 완료(Draft #333) | 공통 청크 234KB gzip(Next 런타임 36%·Supabase 27%·React 22%), dompurify 약 10KB 13개 라우트가 지연 로딩 최대 후보, 목록 1000개 규모에서만 long task. 개선 구현은 아직 없음 |
+| D 이미지 | 조사·후보(Draft #331) | 원본 무리사이즈 전송 확인(mock). 로드 실패 placeholder만 코드 반영, 아이콘 교체·업로드 리사이즈는 승인 대기 |
+| E JS 번들 최적화 | 측정 근거만 확보 | 구현 보류(라이브러리·구조 변경은 별도 승인) |
+| F 접근성 | 부분 완료(Draft #332) | `main` 정확히 1개 라우트 44→70, 입력 aria-label 8곳. #311·#263·legal 소유 10개 라우트 BLOCKED, 터치 영역 44px 미만은 디자인 승인 대기 |
+| G 인증 요청(PERF-001/002/003) | 보류 | `lib/authAccount.ts` 인증 Sprint 소유 — 읽기 전용 조사·프로토타입만 |
+| H prefetch | 정책 유지 | A/B 결과 보존, 기존 `prefetch={false}` |
