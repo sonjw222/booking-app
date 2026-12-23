@@ -4162,3 +4162,5 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [ ] `_is_owner_of_center` search_path 초안은 여전히 미적용(별도 승인)
 
 - [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
+
+- [P3] 운영에서 활성 대표 프로필이 없는 계정 1건(2026-12-24 집계) — 원인(탈퇴/복구 대기) 읽기 전용 조사. 레코드 덤프 금지.
