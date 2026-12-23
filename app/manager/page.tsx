@@ -63,9 +63,8 @@ export default function ManagerDashboard() {
   const [attBusy, setAttBusy] = useState(false);
   // 매출 요약 대시보드 (P4)
   const [dashPeriod, setDashPeriod] = useState<DashPeriod>("today");
-  const [dash, setDash] = useState<DashboardSummary | null>(null);
-  const [dashLoading, setDashLoading] = useState(false);
-  const [dashError, setDashError] = useState<string | null>(null);
+  // 매출 요약 결과는 "어느 센터·기간 기준인지(key)"와 함께 저장하고 렌더 중에 파생한다 — 센터·계정·기간이 바뀐 직후 이전 결과가 한 프레임도 보이지 않는다.
+  const [dashRes, setDashRes] = useState<{ key: string; data: DashboardSummary | null; error: string | null } | null>(null);
 
   // 출결 처리 (출석/결석/노쇼/예약취소) — 취소는 되돌릴 수 없음
   async function handleAttendance(a: ClassAttendee, status: "attended" | "no_show" | "confirmed" | "cancelled") {
@@ -154,20 +153,6 @@ export default function ManagerDashboard() {
     return () => { cancelled = true; };
   }, [activeCenterId]);
 
-  useEffect(() => {
-    if (!activeCenterId) return;
-    let cancelled = false;
-    setDashLoading(true);
-    setDash(null);
-    setDashError(null);
-    const { from, to } = dashRangeFor(dashPeriod);
-    fetchDashboardSummary(activeCenterId, from, to)
-      .then((d) => { if (!cancelled) setDash(d); })
-      .catch((e) => { if (!cancelled) setDashError(e.message); })
-      .finally(() => { if (!cancelled) setDashLoading(false); });
-    return () => { cancelled = true; };
-  }, [activeCenterId, dashPeriod]);
-
   const activeCenter = centers.find((c) => c.id === activeCenterId);
 
   // 활성 센터의 메뉴 노출용 권한 계산 (오너는 전권이라 건너뜀)
@@ -177,6 +162,25 @@ export default function ManagerDashboard() {
   function canSeeMenu(permissionKey: string): boolean {
     return canSeeManagerMenu(activeCenter?.isOwner ?? false, myPerms, permissionKey);
   }
+
+  // 매출 RPC(manager_dashboard_summary)는 서버가 pass.sales.view 를 강제한다 — 권한이 확인된 경우에만 호출한다.
+  // 권한 확인 중(myPerms=null)·조회 실패·권한 없음이면 호출하지 않는다(불필요한 거부 요청·오류 표시 방지).
+  const canSeeSales = !!activeCenterId && canSeeMenu("pass.sales.view");
+  const dashKey = `${activeCenterId ?? ""}|${dashPeriod}`;
+  useEffect(() => {
+    if (!canSeeSales || !activeCenterId) return;
+    let cancelled = false;
+    const key = `${activeCenterId}|${dashPeriod}`;
+    const { from, to } = dashRangeFor(dashPeriod);
+    fetchDashboardSummary(activeCenterId, from, to)
+      .then((d) => { if (!cancelled) setDashRes({ key, data: d, error: null }); })
+      .catch((e) => { if (!cancelled) setDashRes({ key, data: null, error: errMsg(e) }); });
+    return () => { cancelled = true; };
+  }, [canSeeSales, activeCenterId, dashPeriod]);
+  const dashCur = canSeeSales && dashRes?.key === dashKey ? dashRes : null;
+  const dash = dashCur?.data ?? null;
+  const dashError = dashCur?.error ?? null;
+  const dashLoading = canSeeSales && dashCur === null;
 
   if (loading) {
     return (

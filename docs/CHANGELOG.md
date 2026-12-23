@@ -7189,3 +7189,7 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - 2026-12-22 서버 보안 감사(카드 구독·알림톡 서버 게이트·RLS): P0/P1 없음, P2 3건·P3 3건. 구독 RPC 게이트·매출 통계 RPC 격리 테스트 추가, 수정 SQL 초안(미적용).
 - 2026-12-22 Issue #296 PR-3(카카오·네이버 OAuth state 저장 실패 시 fail-closed 중단·안내)·PR-2c(복귀 경로 이전 값 정리·30분 만료) 구현. PR-2b(저장소 어댑터) 미포함.
 - 2026-12-22 F3: center_subscriptions 청구키 컬럼 접근 회수 SQL 초안(미적용)·격리 테스트 8건·브라우저 코드 청구키 참조 금지 소스 계약 테스트.
+- 2026-12-22 F1: 관리자 홈은 매출 권한 확인 후에만 manager_dashboard_summary 호출(결과 센터·기간 키 저장), 수정 SQL 에 NULL 거부·정의 변경 감지 안전장치 추가(미적용), md5 오기 교정.
+## 2026-12-22
+- [docs] 센터 오너 구독 RPC(center_change_own_subscription_plan/center_cancel_own_subscription) 1차 출시 서버 게이트 초안·롤백·검증·P6 Precheck, helper(_is_owner_of_center) search_path 고정 초안·설계 추가(운영 미적용, docs/qa/launch-server-hardening-20261222).
+- 2026-12-22 운영 SQL↔Git 동기화: 구독 RPC 출시 게이트 SQL 을 main 에 기록(운영 적용 완료·동일성 확인), 계좌이체 SQL 1~4 적용 상태 문서 정정.
