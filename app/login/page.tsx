@@ -46,8 +46,17 @@ type Mode = "login" | "signup";
 
 // "로그인 상태 유지" 선택 저장 — 저장소 쓰기가 막힌 환경(Issue #296)에서 예외로 인증 요청 자체가 막히지 않게 한다.
 // 실패하면 저장값이 없는 것과 같다(= 기본 정책, 로컬 저장소 기준). OAuth state 저장(lib/naverAuth·kakaoAuth)과는 별개이며 그쪽은 건드리지 않는다.
-function saveRememberMe(on: boolean) {
-  try { localStorage.setItem(REMEMBER_ME_KEY, on ? "1" : "0"); } catch { /* 저장 실패 — 기본 정책으로 진행 */ }
+function saveRememberMe(on: boolean): boolean {
+  try {
+    localStorage.setItem(REMEMBER_ME_KEY, on ? "1" : "0");
+    return localStorage.getItem(REMEMBER_ME_KEY) === (on ? "1" : "0");
+  } catch {
+    return false;
+  }
+}
+// PR-2b — "로그인 상태 유지 OFF"를 저장하지 못했다면 세션이 영속 저장소(localStorage)에 남게 되므로 로그인을 시작하지 않는다(ON 쪽은 기본 정책과 같아 진행).
+function rememberChoiceUnsafe(on: boolean): boolean {
+  return !saveRememberMe(on) && !on;
 }
 
 export default function LoginPage() {
@@ -209,7 +218,11 @@ export default function LoginPage() {
   async function handleLogin() {
     setLoading(true);
     setMessage(null);
-    saveRememberMe(rememberMe);
+    if (rememberChoiceUnsafe(rememberMe)) {
+      setLoading(false);
+      setMessage({ type: "error", text: LOGIN_STORAGE_ERROR_MESSAGE });
+      return;
+    }
     let result: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
     try {
       result = await supabase.auth.signInWithPassword({ email, password });
@@ -385,10 +398,13 @@ export default function LoginPage() {
     // 새 소셜 로그인 시도는 항상 깨끗한 이름 stash에서 시작한다 — 이전 시도(같은 provider 포함)가 취소/실패로 남긴 후보가 10분 동안 다음 로그인에 소비되지 않게
     // (Apple/Google native 취소·플러그인 오류, 웹 OAuth 시작, Naver/Kakao redirect 시작 모두 이 지점 이후에 분기한다). 이름 값은 다루지 않는다.
     clearSocialNameStash();
-    setSocialLoading(provider);
     // 소셜 로그인도 "로그인 상태 유지" 설정을 그대로 따른다 — 이 탭에서 리다이렉트로
     // 나갔다가 돌아오므로, 세션이 실제로 만들어지기 전에 미리 저장해둬야 한다.
-    saveRememberMe(rememberMe);
+    if (rememberChoiceUnsafe(rememberMe)) {
+      setMessage({ type: "error", text: LOGIN_STORAGE_ERROR_MESSAGE });
+      return;
+    }
+    setSocialLoading(provider);
 
     // 네이버는 Supabase의 기본 제공 OAuth provider가 아니라 signInWithOAuth를 못 쓴다 —
     // 커스텀 authorize URL + Edge Function 흐름을 대신 쓴다(lib/naverAuth.ts,
