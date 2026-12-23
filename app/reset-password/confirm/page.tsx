@@ -9,6 +9,8 @@
 
 import { useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { signOutVerified } from "../../../lib/signOutVerified";
+import { PASSWORD_RESET_SIGNOUT_FAILED_MESSAGE } from "../../../lib/authStorageError";
 
 export default function ResetPasswordConfirmPage() {
   const [password, setPassword] = useState("");
@@ -39,7 +41,11 @@ export default function ResetPasswordConfirmPage() {
       return;
     }
     // 새 비밀번호로 실제 로그인 화면부터 다시 시작하도록 이 임시 세션은 로그아웃한다.
-    await supabase.auth.signOut();
+    if (!(await signOutVerified())) {
+      // 비밀번호는 이미 바뀌었다 — 임시 세션이 남았다면 "로그인하러 가기"로 안내하기 전에 사실대로 알린다.
+      setMessage({ type: "error", text: PASSWORD_RESET_SIGNOUT_FAILED_MESSAGE });
+      return;
+    }
     setDone(true);
   }
 
