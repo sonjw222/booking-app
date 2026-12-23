@@ -7203,3 +7203,14 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 ## 2026-12-22
 - [docs] 센터 오너 구독 RPC(center_change_own_subscription_plan/center_cancel_own_subscription) 1차 출시 서버 게이트 초안·롤백·검증·P6 Precheck, helper(_is_owner_of_center) search_path 고정 초안·설계 추가(운영 미적용, docs/qa/launch-server-hardening-20261222).
 - 2026-12-22 운영 SQL↔Git 동기화: 구독 RPC 출시 게이트 SQL 을 main 에 기록(운영 적용 완료·동일성 확인), 계좌이체 SQL 1~4 적용 상태 문서 정정.
+
+## 2026-12-23 (#292 예약·취소 RPC KST 경계 결정론적 테스트)
+- `tests/sql/kst-rpc-boundaries.test.mjs`(17건) + 운영 함수 스냅샷 fixture. 운영 RPC 는 모든 경계에서 KST 기준 정상, #292 간헐 실패 원인은 미확정(OPEN 유지). `docs/qa/kst-rpc-boundaries-20261223/REPORT.md`.
+## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
+- 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
+
+## 2026-12-23 (#274 Batch 1)
+- manager/announcements·settlement 초기 조회를 effect 내부 async + 취소 플래그로 이동: set-state-in-effect 28→26(18→16개 파일). 이슈 OPEN 유지. `docs/qa/hooks-batch-20261223/REPORT.md`.
+
+## 2026-12-24 (#320 보완)
+- settlement·announcements 센터 전환 회귀 수정(조회 결과를 centerId 에 귀속, 조회 성공 전 저장 차단, 저장 요청 시작 센터 귀속, 공지 중복 조회 제거). 센터 전환 브라우저 QA 17건(수정 전 8건 FAIL). `docs/qa/hooks-batch-20261223/REPORT.md`.
