@@ -1,0 +1,2138 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:25:30.792Z",
+  "runs": 2,
+  "viewport": "412x823@1.75",
+  "cpu": 4
+ },
+ "rows": [
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n1-100ms",
+   "run": 1,
+   "cls": 0.2996,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 644,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0801,
+     "t": 961,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        298,
+        92
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "svg.[object SVGAnimatedString]",
+       "from": [
+        168,
+        52
+       ],
+       "to": [
+        168,
+        52
+       ]
+      },
+      {
+       "el": "div.cat-label",
+       "from": [
+        228,
+        32
+       ],
+       "to": [
+        228,
+        32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n1-100ms",
+   "run": 2,
+   "cls": 0.2996,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 646,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0801,
+     "t": 969,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        298,
+        92
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "svg.[object SVGAnimatedString]",
+       "from": [
+        168,
+        52
+       ],
+       "to": [
+        168,
+        52
+       ]
+      },
+      {
+       "el": "div.cat-label",
+       "from": [
+        228,
+        32
+       ],
+       "to": [
+        228,
+        32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 647,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 636,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0.4831,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 651,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2636,
+     "t": 964,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0.4831,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 659,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2636,
+     "t": 980,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 650,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 646,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0.4389,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 657,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2195,
+     "t": 972,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0.4389,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 642,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2195,
+     "t": 963,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n1-100ms",
+   "run": 1,
+   "cls": 0.2996,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 643,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0801,
+     "t": 1080,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        298,
+        92
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "svg.[object SVGAnimatedString]",
+       "from": [
+        168,
+        52
+       ],
+       "to": [
+        168,
+        52
+       ]
+      },
+      {
+       "el": "div.cat-label",
+       "from": [
+        228,
+        32
+       ],
+       "to": [
+        228,
+        32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n1-100ms",
+   "run": 2,
+   "cls": 0.2996,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 648,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0801,
+     "t": 1081,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        298,
+        92
+       ],
+       "to": [
+        298,
+        92
+       ]
+      },
+      {
+       "el": "svg.[object SVGAnimatedString]",
+       "from": [
+        168,
+        52
+       ],
+       "to": [
+        168,
+        52
+       ]
+      },
+      {
+       "el": "div.cat-label",
+       "from": [
+        228,
+        32
+       ],
+       "to": [
+        228,
+        32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 645,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 653,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0.4831,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 651,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2636,
+     "t": 1096,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0.4831,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 646,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2636,
+     "t": 1089,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 646,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0.2195,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 652,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0.4389,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 645,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2195,
+     "t": 1079,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after4",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0.4389,
+   "shifts": [
+    {
+     "value": 0.2195,
+     "t": 647,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.2195,
+     "t": 1091,
+     "sources": [
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        168,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
