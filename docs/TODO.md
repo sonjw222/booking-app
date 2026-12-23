@@ -4152,3 +4152,7 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P0] 구독 RPC 서버 게이트 SQL(docs/qa/launch-server-hardening-20261222) 운영 적용 승인 후 PR #298 병합 판단
 - [P1] _is_owner_of_center search_path 고정(별도 승인)
 - **완료(2026-12-22)**: 구독 RPC 게이트 SQL Git 기록·계좌이체 SQL 1~4 적용 상태 대조. **남음**: `_is_owner_of_center` search_path 고정(미적용 초안, 승인 필요).
+
+## 2026-12-23 운영 SQL 적용 후 남은 것
+- [ ] 운영 `public` 재발 방지 읽기 전용 점검 쿼리(미고정 DEFINER 0·anon 쓰기 0·청구키 컬럼) 정례화 여부 결정(`docs/qa/applied-sql-20261223/ISOLATED_ENV.md` §한계 2)
+- [ ] `_is_owner_of_center` search_path 초안은 여전히 미적용(별도 승인)

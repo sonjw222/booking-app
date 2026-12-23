@@ -1,3 +1,4 @@
+-- ✅ 운영 적용 완료(2026-12-23, 사용자 승인 후 ChatGPT 실행) — **재실행 금지**. 순서 5/6, Precheck 3/3·Verify 9/9 통과, Supabase migration 이력 생성(20261223072029). 롤백: 같은 폴더의 `.rollback.sql`(조건은 이 폴더 REPORT.md·docs/qa/applied-sql-20261223/APPLIED.md 참고). 아래는 적용 당시 원문(감사 이력 보존).
 -- [초안·미적용·승인 필요] B3 테이블 권한 회수 — ★변경 범위(2개 역할): (1) anon: INSERT·UPDATE·DELETE·TRUNCATE·REFERENCES·TRIGGER 회수 (2) authenticated: TRUNCATE·REFERENCES·TRIGGER 만 회수(INSERT·UPDATE·DELETE·SELECT 불변). 컬럼 단위 권한(centers anon SELECT 컬럼, authenticated center_reviews INSERT·reservations.member_memo UPDATE 등)은 건드리지 않는다.
 -- 조사 기준: 2026-12-23 운영 읽기 전용 조회(스냅샷 md5 5bc5dd414a457cdd3f236ffa517ae32a). 운영 SQL 은 승인 후 실행(자동 실행 금지).
 -- 근거(운영 실측): anon 이 실제 행을 읽는 테이블은 classes·home_banners·products·rooms·service_categories·subscription_plans·product_sale_counts 뿐이고

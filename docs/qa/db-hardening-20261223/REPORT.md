@@ -1,5 +1,7 @@
 # DB 보안 강화 — SECURITY DEFINER search_path / anon 권한 (2026-12-23, 초안·운영 미적용)
 
+> ✅ **B1·B2·B3 는 2026-12-23 운영 적용 완료(순서 2·4·5/6).** 사용자 승인 후 ChatGPT 가 실행, 재실행 금지. 적용 순서·Verify 결과·migration 이력·롤백 조건: `docs/qa/applied-sql-20261223/APPLIED.md`. 아래 본문은 적용 전 감사·초안 원문(이력 보존).
+
 기준: main `c88ad932`, 운영 **읽기 전용** 조회(DB 쓰기 없음). 적용은 승인 후 별도 실행. 격리 PGlite 테스트 10건 통과(`tests/sql/db-hardening-20261223.test.mjs`).
 
 ## B-1. search_path 미고정 SECURITY DEFINER 15개 (전수, 소유자 모두 postgres)
