@@ -28,3 +28,9 @@
 
 ## 검증
 tsc 0, 신규 단위 8 통과(전체 Vitest 는 PR 본문 참고), 실기기·운영 계정 검증은 BLOCKED.
+
+## 2차 보완 (2026-12-23) — 비밀번호 재설정 확정 화면
+- 결함: ① `updateUser` 직후 로딩을 풀어 로그아웃 확인 중 재클릭 시 변경 요청이 다시 나갈 수 있음 ② `updateUser` 예외 미처리(로딩 고착 가능) ③ 로그아웃만 실패해도 재시도 시 변경 요청을 반복 ④ SDK 오류 `message` 를 화면에 그대로 표시.
+- 수정: 흐름을 `lib/passwordResetFlow.ts`(`submitPasswordReset`)로 분리 — 변경+로그아웃 확인이 끝날 때까지 로딩 유지(`inflightRef` 동기 가드, `finally` 한 곳에서 해제), 예외 처리, 변경 성공 후 로그아웃 실패 시 `passwordChanged` 로 다음 시도는 **로그아웃 확인만**(버튼 라벨 "로그아웃 다시 시도"), 오류는 `toUserMessage`/고정 문구만 표시.
+- 검증: 단위 18건(`passwordResetFlow`·`signOutVerified`), Vitest 3,529 통과, tsc 0, 격리 브라우저 QA 15/15(`tests/qa/authPaths/resetConfirm.mjs`, 더미 Supabase·외부 호스트 차단): 정상, 연속 Enter+연타(PUT 1회), 변경 중·로그아웃 대기 중 로딩 유지, 저장소 삭제 실패→재시도→복구 후 완료(PUT 총 1회), 네트워크 실패 후 재시도, 세션 없음/401, 6자 미만, 로그인·재설정 요청 화면 기본 렌더.
+- 회원가입·온보딩 취소: 단위 계약 테스트로 회귀 확인(가입 signOut 결과 확인·저장소 예외 안내, 온보딩 취소는 `logout()` 성공 시에만 이동). 브라우저 E2E(가입 OTP·온보딩 모달)는 가입 전화 인증 의존으로 이번에는 **BLOCKED**(CI E2E 결과로만 확인).

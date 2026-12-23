@@ -25,9 +25,12 @@ describe("호출부 계약(소스)", () => {
     expect(login).toMatch(/SIGNUP_SIGNOUT_FAILED_MESSAGE/);
     expect(login).toMatch(/\} catch \(e\) \{\s*\n\s*\/\/ supabase-js 는 세션 저장/);
   });
-  it("비밀번호 재설정 확인: signOut 실패 시 done 으로 넘어가지 않는다", () => {
+  it("비밀번호 재설정 확인: 흐름은 submitPasswordReset 한 곳(변경+로그아웃 확인 완료까지 로딩 유지)", () => {
     const s = readFileSync("app/reset-password/confirm/page.tsx", "utf8");
-    expect(s).toMatch(/if \(!\(await signOutVerified\(\)\)\)[\s\S]{0,300}return;\s*\}\s*setDone\(true\)/);
+    expect(s).toMatch(/submitPasswordReset\(/);
+    expect(s).toMatch(/inflightRef/);
+    expect(s).not.toMatch(/supabase\.auth\.signOut\(\)/);
+    expect(s).not.toMatch(/\.message\s*\n?\s*\}\)/);   // SDK 오류 message 를 화면에 직접 싣지 않음
   });
   it("온보딩 취소: 로그아웃 성공 시에만 이동(직접 href 이동 제거)", () => {
     const s = readFileSync("app/components/SessionWatcher.tsx", "utf8");
