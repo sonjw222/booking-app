@@ -10,6 +10,7 @@
 */
 
 import Link from "next/link";
+import FallbackImg from "../../components/FallbackImg";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fetchCentersByCategory, type SearchCenter } from "../../../lib/home";
@@ -174,7 +175,8 @@ function CategoryContent() {
               <Link key={c.id} className="cat-center-card" href={`/center/${c.id}`} prefetch={false} onClick={() => rememberListScroll(scrollKey)}>
                 <div className="cat-center-media">
                   {c.photoUrl
-                    ? <img className="cat-center-photo" loading="lazy" decoding="async" src={centerPhotoUrl(c.photoUrl) ?? ""} alt={`${c.name} 센터`} />
+                    ? <FallbackImg className="cat-center-photo" loading="lazy" decoding="async" src={centerPhotoUrl(c.photoUrl) ?? ""} alt={`${c.name} 센터`}
+                        fallback={<div className="cat-center-photo-empty"><UiIcon name="building" size={24} /></div>} />
                     : <div className="cat-center-photo-empty"><UiIcon name="building" size={24} /></div>}
                 </div>
                 <div className="cat-center-body">
