@@ -1,0 +1,10 @@
+{
+ "first": "acc-1",
+ "second": "acc-1",
+ "rpcAfterFirst": 1,
+ "rpcAfterSecond": 1,
+ "authEventsSeenByLateSubscriber": [
+  "INITIAL_SESSION@32ms"
+ ],
+ "note": "afterSecond>afterFirst 이면 TTL 이내 두 번째 호출이 서버로 감 = 캐시가 비워짐"
+}

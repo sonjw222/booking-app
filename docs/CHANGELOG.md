@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-23 — 성능·UX 감사 Phase 1 (`audit/performance-ux-20261223`, 기준 `c88ad932`, 문서·측정 스크립트만 — 앱 코드·SQL 변경 없음, 운영 미반영)
+- `docs/qa/performance-ux-audit-20261223/` 에 감사 보고(REPORT/FINDINGS/METHODOLOGY)·기준선 CSV·번들/메모리/이동 경로 측정·스크린샷·재현 스크립트(`experiments/`) 추가. 목(mock) Supabase·production 빌드 기준, 실기기·실DB 지연·INP 는 NOT MEASURED/BLOCKED. 로드맵: `docs/PERF_UX_ROADMAP_20261223.md`.
+
 ## 2026-12-23 — 출시 전 안정화 Sprint (인증·DB 보안·재조사, 기준 `c88ad932`, 운영 SQL 미적용)
 - 병합: #307(F1 매니저 홈 매출 RPC 게이트, 앱 변경만 반영), #308(운영 SQL↔Git 동기화 문서), #309(F2 알림톡 쓰기 정책 SQL 초안), #310(F3 청구키 컬럼 접근 SQL 초안). **F1·F2·F3 SQL 은 운영 미적용**(2026-12-23 읽기 전용 확인).
 - 병합: #312(B1 14개 search_path 고정·B2 12개 anon 실행 회수·B3 anon/authenticated 권한 회수 SQL 초안 — F1 소유 함수 제외로 순서 무관, 운영 미적용), #313(가입·비밀번호 재설정·온보딩 취소 로그아웃 결과 확인 + 비밀번호 재설정 확정 화면 보완, Production 배포 `d60a403f`), #314(이 PR — #274·#292 재조사, 정책 후속 설계 5건, KST 시계 고정 PoC 테스트 추가).
@@ -7201,6 +7204,10 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - [docs] 센터 오너 구독 RPC(center_change_own_subscription_plan/center_cancel_own_subscription) 1차 출시 서버 게이트 초안·롤백·검증·P6 Precheck, helper(_is_owner_of_center) search_path 고정 초안·설계 추가(운영 미적용, docs/qa/launch-server-hardening-20261222).
 - 2026-12-22 운영 SQL↔Git 동기화: 구독 RPC 출시 게이트 SQL 을 main 에 기록(운영 적용 완료·동일성 확인), 계좌이체 SQL 1~4 적용 상태 문서 정정.
 
+## 2026-12-23 (회원 탈퇴 후 로컬 세션 정리 안정화)
+- 탈퇴 성공 후 signOut 실패를 탈퇴 실패로 오인해 재요청하던 결함 수정: 결과를 deleted/localCleared/failed/unknown 으로 구분, 정리만 재시도. 정책·Edge Function 불변. `docs/qa/withdraw-local-session-20261223/REPORT.md`.
+## 2026-12-23 (회원가입 profiles 생성 실패 복구)
+- 가입 중 profiles insert 결과를 확인하고(존재 확인 후 1회 재시도) 실패 시 완료로 표시하지 않음, accounts 실패 시 임시 세션 정리 + 이어서 완료 안내. SQL·정책 변경 없음. `docs/qa/signup-profile-recovery-20261223/REPORT.md`.
 ## 2026-12-23 (#292 예약·취소 RPC KST 경계 결정론적 테스트)
 - `tests/sql/kst-rpc-boundaries.test.mjs`(17건) + 운영 함수 스냅샷 fixture. 운영 RPC 는 모든 경계에서 KST 기준 정상, #292 간헐 실패 원인은 미확정(OPEN 유지). `docs/qa/kst-rpc-boundaries-20261223/REPORT.md`.
 ## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
@@ -7208,3 +7215,12 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 
 ## 2026-12-24 (#311 3차 보완)
 - 최신 main 병합, #317/#318 시험 병합(충돌·타입·단위 테스트 이상 없음), 갱신↔로그아웃 경합 브라우저 QA(5/5), 실기기 체크리스트 보완. `docs/qa/auth-storage-2b-20261223/REPORT.md`.
+## 2026-12-24 (#317 3차 보완)
+- 탈퇴: 서버 상태 불명 시 500/4xx/네트워크 모두 unknown(재요청 잠금), 요청 계정(uid) 동일성 확인·다른 계정 세션 미정리, 새로고침/다중 탭 표식, Integration 테스트 추가. `docs/qa/withdraw-local-session-20261223/REPORT.md`.
+## 2026-12-24 (#318 2차 보완)
+- 가입 accounts 실패 분기의 임시 세션 정리 결과 확인·구분 안내, 예외 경로 정리, 동시 복구 테스트. 운영 대표 프로필 유니크 인덱스 읽기 전용 확인. `docs/qa/signup-profile-recovery-20261223/REPORT.md`.
+## 2026-12-23 (#274 Batch 1)
+- manager/announcements·settlement 초기 조회를 effect 내부 async + 취소 플래그로 이동: set-state-in-effect 28→26(18→16개 파일). 이슈 OPEN 유지. `docs/qa/hooks-batch-20261223/REPORT.md`.
+
+## 2026-12-24 (#320 보완)
+- settlement·announcements 센터 전환 회귀 수정(조회 결과를 centerId 에 귀속, 조회 성공 전 저장 차단, 저장 요청 시작 센터 귀속, 공지 중복 조회 제거). 센터 전환 브라우저 QA 17건(수정 전 8건 FAIL). `docs/qa/hooks-batch-20261223/REPORT.md`.

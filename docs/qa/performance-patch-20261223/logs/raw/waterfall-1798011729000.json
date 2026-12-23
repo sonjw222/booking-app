@@ -1,0 +1,3019 @@
+{
+ "meta": {
+  "at": "2026-12-23T07:42:09.000Z",
+  "runs": 3,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100
+ },
+ "screens": [
+  {
+   "name": "홈(비로그인)",
+   "route": "/",
+   "role": "guest",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 692,
+     "end": 801,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 725,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 725,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 725,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 725,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 725,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 726,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 726,
+     "end": 831,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 727,
+     "end": 832,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 835,
+     "end": 939,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 836,
+     "end": 939,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 940,
+     "end": 1041,
+     "status": 200,
+     "level": 2
+    }
+   ],
+   "depth": 3
+  },
+  {
+   "name": "홈(비로그인)",
+   "route": "/",
+   "role": "guest",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 614,
+     "end": 717,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 632,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 632,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 633,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 633,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 633,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 634,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 634,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 634,
+     "end": 738,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 741,
+     "end": 844,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 741,
+     "end": 843,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 845,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    }
+   ],
+   "depth": 3
+  },
+  {
+   "name": "홈(비로그인)",
+   "route": "/",
+   "role": "guest",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 605,
+     "end": 709,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 624,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 624,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 624,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 625,
+     "end": 730,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 625,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 625,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 625,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 626,
+     "end": 730,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 732,
+     "end": 834,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 732,
+     "end": 834,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 836,
+     "end": 938,
+     "status": 200,
+     "level": 2
+    }
+   ],
+   "depth": 3
+  },
+  {
+   "name": "홈(회원)",
+   "route": "/",
+   "role": "member",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 614,
+     "end": 718,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 614,
+     "end": 716,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 636,
+     "end": 739,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 636,
+     "end": 740,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 636,
+     "end": 740,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 637,
+     "end": 741,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 743,
+     "end": 847,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 743,
+     "end": 846,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 743,
+     "end": 846,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 743,
+     "end": 847,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 744,
+     "end": 848,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 744,
+     "end": 848,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=center_id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%2",
+     "start": 851,
+     "end": 954,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=title%2Cstart_time%2Ccenters%28name%29%2Creservations%21inner%",
+     "start": 851,
+     "end": 954,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 853,
+     "end": 955,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 853,
+     "end": 955,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 854,
+     "end": 955,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 957,
+     "end": 1059,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 959,
+     "end": 1060,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 959,
+     "end": 1060,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1063,
+     "end": 1165,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "홈(회원)",
+   "route": "/",
+   "role": "member",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 625,
+     "end": 731,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 627,
+     "end": 731,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 647,
+     "end": 750,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 647,
+     "end": 750,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 647,
+     "end": 751,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 648,
+     "end": 751,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 753,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 753,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 754,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 754,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 754,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 755,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=center_id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%2",
+     "start": 861,
+     "end": 963,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=title%2Cstart_time%2Ccenters%28name%29%2Creservations%21inner%",
+     "start": 861,
+     "end": 963,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 863,
+     "end": 965,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 864,
+     "end": 965,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 864,
+     "end": 965,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 965,
+     "end": 1067,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 968,
+     "end": 1069,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 968,
+     "end": 1069,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1074,
+     "end": 1177,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "홈(회원)",
+   "route": "/",
+   "role": "member",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 609,
+     "end": 713,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 610,
+     "end": 713,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET home_banners?select=id%2Ctitle%2Csubtitle%2Cemoji%2Clink_url%2Cis_active%2Csort_or",
+     "start": 626,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 626,
+     "end": 730,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET service_categories?select=id%2Clabel%2Cemoji%2Csort_order&order=sort_order.asc",
+     "start": 627,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 627,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=nicepay_review_access&id=eq.acc-1",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 734,
+     "end": 838,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=center_id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%2",
+     "start": 842,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=title%2Cstart_time%2Ccenters%28name%29%2Creservations%21inner%",
+     "start": 842,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Ccategories%2Clatitude%2Clongitude&status=eq.approv",
+     "start": 843,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 843,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 844,
+     "end": 946,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Ccenter_id%2Cstart_time%2Ccapacity%2Ccenters%21inn",
+     "start": 949,
+     "end": 1052,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 950,
+     "end": 1051,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 950,
+     "end": 1052,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1054,
+     "end": 1158,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "검색",
+   "route": "/search",
+   "role": "member",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 606,
+     "end": 709,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 606,
+     "end": 708,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 711,
+     "end": 812,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 814,
+     "end": 915,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 916,
+     "end": 1019,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1020,
+     "end": 1122,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "검색",
+   "route": "/search",
+   "role": "member",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 609,
+     "end": 714,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 611,
+     "end": 713,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 716,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 822,
+     "end": 924,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 925,
+     "end": 1026,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1028,
+     "end": 1129,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "검색",
+   "route": "/search",
+   "role": "member",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 599,
+     "end": 702,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 599,
+     "end": 701,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 703,
+     "end": 806,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 808,
+     "end": 909,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 910,
+     "end": 1012,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1014,
+     "end": 1115,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "센터 상세",
+   "route": "/center/c-near",
+   "role": "member",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 622,
+     "end": 727,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 623,
+     "end": 725,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Caddress%2Cphone%2Cintro%2Cintro_blocks%2Cphoto_url",
+     "start": 649,
+     "end": 754,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Ccapacity&center_id=eq.c-near&status=",
+     "start": 649,
+     "end": 754,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Cpass_selection_mode&center_id=eq.c-near",
+     "start": 650,
+     "end": 755,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/fetch_purchasable_products?select=id%2Cname%2Cprice%2Cproduct_kind%2Ctotal_count%2Cunlimited%2Cd",
+     "start": 650,
+     "end": 754,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 650,
+     "end": 755,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 650,
+     "end": 754,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-5%2Ccls-",
+     "start": 756,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_allowed_products?select=class_id%2Cproducts%28name%29&class_id=in.%28cls-1%29",
+     "start": 758,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 759,
+     "end": 860,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 759,
+     "end": 861,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 759,
+     "end": 861,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 862,
+     "end": 963,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%28produc",
+     "start": 863,
+     "end": 964,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 863,
+     "end": 964,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 968,
+     "end": 1070,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  },
+  {
+   "name": "센터 상세",
+   "route": "/center/c-near",
+   "role": "member",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 635,
+     "end": 740,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 635,
+     "end": 737,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Caddress%2Cphone%2Cintro%2Cintro_blocks%2Cphoto_url",
+     "start": 659,
+     "end": 763,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Ccapacity&center_id=eq.c-near&status=",
+     "start": 659,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Cpass_selection_mode&center_id=eq.c-near",
+     "start": 660,
+     "end": 763,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 660,
+     "end": 763,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/fetch_purchasable_products?select=id%2Cname%2Cprice%2Cproduct_kind%2Ctotal_count%2Cunlimited%2Cd",
+     "start": 660,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 660,
+     "end": 763,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-5%2Ccls-",
+     "start": 767,
+     "end": 869,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_allowed_products?select=class_id%2Cproducts%28name%29&class_id=in.%28cls-1%29",
+     "start": 767,
+     "end": 868,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 768,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 768,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 768,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 872,
+     "end": 975,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%28produc",
+     "start": 873,
+     "end": 975,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 873,
+     "end": 975,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 982,
+     "end": 1084,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  },
+  {
+   "name": "센터 상세",
+   "route": "/center/c-near",
+   "role": "member",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 624,
+     "end": 729,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 624,
+     "end": 727,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET centers?select=id%2Cname%2Caddress%2Cphone%2Cintro%2Cintro_blocks%2Cphoto_url",
+     "start": 647,
+     "end": 751,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Ccapacity&center_id=eq.c-near&status=",
+     "start": 647,
+     "end": 751,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET classes?select=id%2Cpass_selection_mode&center_id=eq.c-near",
+     "start": 647,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 648,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/fetch_purchasable_products?select=id%2Cname%2Cprice%2Cproduct_kind%2Ctotal_count%2Cunlimited%2Cd",
+     "start": 648,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 648,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-5%2Ccls-",
+     "start": 754,
+     "end": 855,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET class_allowed_products?select=class_id%2Cproducts%28name%29&class_id=in.%28cls-1%29",
+     "start": 754,
+     "end": 856,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 755,
+     "end": 857,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 755,
+     "end": 857,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 755,
+     "end": 857,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET center_reviews?select=id%2Cprofile_id%2Crating%2Ccontent%2Cphotos%2Creply%2Ccreated_",
+     "start": 858,
+     "end": 960,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Cremaining_count%2Cexpires_at%2Cstatus%2Cproducts%28produc",
+     "start": 859,
+     "end": 960,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 859,
+     "end": 960,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 962,
+     "end": 1064,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  },
+  {
+   "name": "예약 달력",
+   "route": "/reservation",
+   "role": "member",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 605,
+     "end": 710,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 605,
+     "end": 708,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET /auth/v1/user",
+     "start": 624,
+     "end": 726,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 624,
+     "end": 726,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 729,
+     "end": 832,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 730,
+     "end": 833,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Clabel%2Cis_primary&account_id=eq.acc-1&deleted_at=",
+     "start": 730,
+     "end": 832,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 834,
+     "end": 936,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Ccenter_id%2Cremaining_count%2Cexpires_at%2Cstatus&profile",
+     "start": 834,
+     "end": 936,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 938,
+     "end": 1040,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_all_classes&center_id=in.%28c-near%29",
+     "start": 938,
+     "end": 1040,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ccenter_id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2",
+     "start": 939,
+     "end": 1041,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_center_colors?select=center_id%2Ccolor&account_id=eq.acc-1",
+     "start": 1044,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_group_reserved_count%2Cshow_group_waitlist_co",
+     "start": 1044,
+     "end": 1147,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_holidays?select=center_id%2Choliday_date%2Creason&holiday_date=gte.2026-12-01&",
+     "start": 1044,
+     "end": 1147,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count%2Cwaitlisted_count&class_id=in.%28c",
+     "start": 1044,
+     "end": 1147,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1045,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET reservations?select=id%2Cclass_id%2Cprofile_id%2Cstatus&profile_id=in.%28p1%29&cla",
+     "start": 1045,
+     "end": 1149,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "예약 달력",
+   "route": "/reservation",
+   "role": "member",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 606,
+     "end": 711,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 608,
+     "end": 711,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET /auth/v1/user",
+     "start": 627,
+     "end": 728,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 627,
+     "end": 728,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 731,
+     "end": 834,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Clabel%2Cis_primary&account_id=eq.acc-1&deleted_at=",
+     "start": 732,
+     "end": 835,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 733,
+     "end": 836,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 837,
+     "end": 939,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Ccenter_id%2Cremaining_count%2Cexpires_at%2Cstatus&profile",
+     "start": 837,
+     "end": 939,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 941,
+     "end": 1043,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_all_classes&center_id=in.%28c-near%29",
+     "start": 941,
+     "end": 1043,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ccenter_id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2",
+     "start": 942,
+     "end": 1043,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_center_colors?select=center_id%2Ccolor&account_id=eq.acc-1",
+     "start": 1047,
+     "end": 1151,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_group_reserved_count%2Cshow_group_waitlist_co",
+     "start": 1047,
+     "end": 1151,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_holidays?select=center_id%2Choliday_date%2Creason&holiday_date=gte.2026-12-01&",
+     "start": 1047,
+     "end": 1151,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count%2Cwaitlisted_count&class_id=in.%28c",
+     "start": 1047,
+     "end": 1151,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET reservations?select=id%2Cclass_id%2Cprofile_id%2Cstatus&profile_id=in.%28p1%29&cla",
+     "start": 1047,
+     "end": 1152,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1048,
+     "end": 1151,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "예약 달력",
+   "route": "/reservation",
+   "role": "member",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 603,
+     "end": 707,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 604,
+     "end": 706,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET /auth/v1/user",
+     "start": 622,
+     "end": 725,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 623,
+     "end": 726,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 729,
+     "end": 831,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary&account_id=eq.acc-1&deleted_at=is.null",
+     "start": 729,
+     "end": 831,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Clabel%2Cis_primary&account_id=eq.acc-1&deleted_at=",
+     "start": 730,
+     "end": 831,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 834,
+     "end": 935,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET memberships?select=id%2Ccenter_id%2Cremaining_count%2Cexpires_at%2Cstatus&profile",
+     "start": 834,
+     "end": 935,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 937,
+     "end": 1041,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_all_classes&center_id=in.%28c-near%29",
+     "start": 938,
+     "end": 1040,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ccenter_id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2",
+     "start": 938,
+     "end": 1041,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_center_colors?select=center_id%2Ccolor&account_id=eq.acc-1",
+     "start": 1044,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_settings?select=center_id%2Cshow_group_reserved_count%2Cshow_group_waitlist_co",
+     "start": 1044,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET center_holidays?select=center_id%2Choliday_date%2Creason&holiday_date=gte.2026-12-01&",
+     "start": 1044,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count%2Cwaitlisted_count&class_id=in.%28c",
+     "start": 1045,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET reservations?select=id%2Cclass_id%2Cprofile_id%2Cstatus&profile_id=in.%28p1%29&cla",
+     "start": 1045,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1045,
+     "end": 1148,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "마이페이지",
+   "route": "/mypage",
+   "role": "member",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 596,
+     "end": 700,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 597,
+     "end": 699,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 609,
+     "end": 712,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=id%2Cname%2Cphone%2Cis_member%2Cis_platform_admin&id=eq.acc-1",
+     "start": 714,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 714,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 714,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Cnickname%2Clabel%2Cis_primary&account_id=eq.acc-1&",
+     "start": 715,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 715,
+     "end": 818,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=id%2Cprofile_id%2Cbound_profile_id%2Ccenter_id%2Cproduct_id%2C",
+     "start": 821,
+     "end": 921,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 821,
+     "end": 921,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET reservations?select=membership_id%2Cclasses%28end_time%29&membership_id=in.%28m1%2",
+     "start": 923,
+     "end": 1025,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 924,
+     "end": 1025,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET payments?select=membership_id%2Csale_type%2Ctotal_amount&membership_id=in.%28m",
+     "start": 1030,
+     "end": 1132,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "마이페이지",
+   "route": "/mypage",
+   "role": "member",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 607,
+     "end": 710,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 607,
+     "end": 709,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 621,
+     "end": 722,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=id%2Cname%2Cphone%2Cis_member%2Cis_platform_admin&id=eq.acc-1",
+     "start": 724,
+     "end": 829,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 724,
+     "end": 829,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Cnickname%2Clabel%2Cis_primary&account_id=eq.acc-1&",
+     "start": 725,
+     "end": 829,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 725,
+     "end": 829,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 726,
+     "end": 830,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=id%2Cprofile_id%2Cbound_profile_id%2Ccenter_id%2Cproduct_id%2C",
+     "start": 832,
+     "end": 934,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 832,
+     "end": 934,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET reservations?select=membership_id%2Cclasses%28end_time%29&membership_id=in.%28m1%2",
+     "start": 936,
+     "end": 1038,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 936,
+     "end": 1037,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET payments?select=membership_id%2Csale_type%2Ctotal_amount&membership_id=in.%28m",
+     "start": 1039,
+     "end": 1141,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "마이페이지",
+   "route": "/mypage",
+   "role": "member",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 601,
+     "end": 706,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 602,
+     "end": 705,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 615,
+     "end": 716,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET profiles?select=id%2Cis_primary%2Ccreated_at&account_id=eq.acc-1&deleted_at=is",
+     "start": 718,
+     "end": 822,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET profiles?select=id%2Cname%2Cnickname%2Clabel%2Cis_primary&account_id=eq.acc-1&",
+     "start": 718,
+     "end": 822,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "HEAD manager_centers?select=id&account_id=eq.acc-1&status=eq.active",
+     "start": 718,
+     "end": 822,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cname%2Cphone%2Cis_member%2Cis_platform_admin&id=eq.acc-1",
+     "start": 719,
+     "end": 822,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 719,
+     "end": 822,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET memberships?select=id%2Cprofile_id%2Cbound_profile_id%2Ccenter_id%2Cproduct_id%2C",
+     "start": 825,
+     "end": 925,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 826,
+     "end": 927,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET reservations?select=membership_id%2Cclasses%28end_time%29&membership_id=in.%28m1%2",
+     "start": 927,
+     "end": 1032,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 929,
+     "end": 1033,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET payments?select=membership_id%2Csale_type%2Ctotal_amount&membership_id=in.%28m",
+     "start": 1034,
+     "end": 1137,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 홈",
+   "route": "/manager",
+   "role": "manager",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 608,
+     "end": 711,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 625,
+     "end": 727,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 625,
+     "end": 726,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 715,
+     "end": 817,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 732,
+     "end": 834,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 732,
+     "end": 834,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 819,
+     "end": 921,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 834,
+     "end": 936,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 923,
+     "end": 1025,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Cend_time%2Ccapacity&center_id=eq.c-n",
+     "start": 951,
+     "end": 1054,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/manager_dashboard_summary",
+     "start": 952,
+     "end": 1054,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1026,
+     "end": 1128,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1055,
+     "end": 1158,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 홈",
+   "route": "/manager",
+   "role": "manager",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 606,
+     "end": 708,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 622,
+     "end": 724,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 622,
+     "end": 724,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 710,
+     "end": 812,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 729,
+     "end": 833,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 730,
+     "end": 832,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 813,
+     "end": 915,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 833,
+     "end": 935,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 917,
+     "end": 1018,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Cend_time%2Ccapacity&center_id=eq.c-n",
+     "start": 947,
+     "end": 1050,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/manager_dashboard_summary",
+     "start": 948,
+     "end": 1050,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1020,
+     "end": 1122,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1052,
+     "end": 1153,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 홈",
+   "route": "/manager",
+   "role": "manager",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 614,
+     "end": 718,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 632,
+     "end": 734,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 632,
+     "end": 735,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 726,
+     "end": 828,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 741,
+     "end": 844,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 741,
+     "end": 844,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 829,
+     "end": 931,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 845,
+     "end": 947,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 933,
+     "end": 1035,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cstart_time%2Cend_time%2Ccapacity&center_id=eq.c-n",
+     "start": 965,
+     "end": 1068,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/manager_dashboard_summary",
+     "start": 965,
+     "end": 1068,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1036,
+     "end": 1137,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1070,
+     "end": 1172,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 수업 관리",
+   "route": "/manager/classes",
+   "role": "manager",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 628,
+     "end": 731,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 649,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 649,
+     "end": 752,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 735,
+     "end": 836,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 757,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 838,
+     "end": 941,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 860,
+     "end": 962,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 942,
+     "end": 1045,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2Ccapacity%2C",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_holidays?select=holiday_date&center_id=eq.c-near",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET rooms?select=id%2Ccenter_id%2Cname%2Cmemo%2Caddress%2Cdetail_address%2Clati",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/unplaced_weekday_passes",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET products?select=id%2Cname%2Cprice%2Cpass_type%2Ctotal_count%2Cis_on_sale%2Cpro",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET manager_centers?select=id%2Caccount_id%2Cstatus%2Caccounts%28name%2Cphone%29%2Ccenter",
+     "start": 977,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=*&center_id=eq.c-near",
+     "start": 977,
+     "end": 1081,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1047,
+     "end": 1149,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1083,
+     "end": 1185,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1083,
+     "end": 1185,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 수업 관리",
+   "route": "/manager/classes",
+   "role": "manager",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 639,
+     "end": 742,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 661,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 662,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 744,
+     "end": 846,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 769,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 847,
+     "end": 949,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 872,
+     "end": 975,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 951,
+     "end": 1052,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2Ccapacity%2C",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_holidays?select=holiday_date&center_id=eq.c-near",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET rooms?select=id%2Ccenter_id%2Cname%2Cmemo%2Caddress%2Cdetail_address%2Clati",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/unplaced_weekday_passes",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET products?select=id%2Cname%2Cprice%2Cpass_type%2Ctotal_count%2Cis_on_sale%2Cpro",
+     "start": 990,
+     "end": 1095,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET manager_centers?select=id%2Caccount_id%2Cstatus%2Caccounts%28name%2Cphone%29%2Ccenter",
+     "start": 990,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=*&center_id=eq.c-near",
+     "start": 990,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1054,
+     "end": 1156,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1096,
+     "end": 1198,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1096,
+     "end": 1198,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 수업 관리",
+   "route": "/manager/classes",
+   "role": "manager",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 639,
+     "end": 743,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 660,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 661,
+     "end": 764,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 743,
+     "end": 846,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 769,
+     "end": 871,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 846,
+     "end": 949,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 872,
+     "end": 973,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 950,
+     "end": 1053,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET classes?select=id%2Ctitle%2Cdescription%2Cstart_time%2Cend_time%2Ccapacity%2C",
+     "start": 988,
+     "end": 1093,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_holidays?select=holiday_date&center_id=eq.c-near",
+     "start": 988,
+     "end": 1093,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET rooms?select=id%2Ccenter_id%2Cname%2Cmemo%2Caddress%2Cdetail_address%2Clati",
+     "start": 988,
+     "end": 1093,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "POST rpc/unplaced_weekday_passes",
+     "start": 988,
+     "end": 1093,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET products?select=id%2Cname%2Cprice%2Cpass_type%2Ctotal_count%2Cis_on_sale%2Cpro",
+     "start": 989,
+     "end": 1093,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET manager_centers?select=id%2Caccount_id%2Cstatus%2Caccounts%28name%2Cphone%29%2Ccenter",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_settings?select=*&center_id=eq.c-near",
+     "start": 989,
+     "end": 1094,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 1054,
+     "end": 1155,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "GET class_reservation_counts?select=class_id%2Cconfirmed_count&class_id=in.%28cls-1%2Ccls-2%2Ccls-",
+     "start": 1096,
+     "end": 1197,
+     "status": 200,
+     "level": 4
+    },
+    {
+     "key": "POST rpc/class_trainer_names",
+     "start": 1096,
+     "end": 1197,
+     "status": 200,
+     "level": 4
+    }
+   ],
+   "depth": 5
+  },
+  {
+   "name": "관리자 회원 목록",
+   "route": "/manager/members",
+   "role": "manager",
+   "run": 1,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 625,
+     "end": 728,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 642,
+     "end": 745,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 643,
+     "end": 745,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 657,
+     "end": 758,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 750,
+     "end": 852,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 760,
+     "end": 861,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 760,
+     "end": 861,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 853,
+     "end": 954,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 863,
+     "end": 963,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET center_subscriptions?select=id%2Ccenter_id%2Cplan_id%2Cstatus%2Ccard_last4%2Ccard_company%",
+     "start": 963,
+     "end": 1066,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_members?select=id%2Cprofile_id%2Cgrade_id%2Cregistered_at%2Clast_attended_at%",
+     "start": 963,
+     "end": 1066,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_grades?select=id%2Cname%2Ccolor&center_id=eq.c-near&order=sort_order.asc",
+     "start": 963,
+     "end": 1066,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 970,
+     "end": 1072,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  },
+  {
+   "name": "관리자 회원 목록",
+   "route": "/manager/members",
+   "role": "manager",
+   "run": 2,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 631,
+     "end": 733,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 648,
+     "end": 750,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 648,
+     "end": 750,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 664,
+     "end": 767,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 756,
+     "end": 859,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 768,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 768,
+     "end": 870,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 861,
+     "end": 964,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 872,
+     "end": 974,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET center_subscriptions?select=id%2Ccenter_id%2Cplan_id%2Cstatus%2Ccard_last4%2Ccard_company%",
+     "start": 978,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_members?select=id%2Cprofile_id%2Cgrade_id%2Cregistered_at%2Clast_attended_at%",
+     "start": 978,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_grades?select=id%2Cname%2Ccolor&center_id=eq.c-near&order=sort_order.asc",
+     "start": 978,
+     "end": 1080,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 980,
+     "end": 1081,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  },
+  {
+   "name": "관리자 회원 목록",
+   "route": "/manager/members",
+   "role": "manager",
+   "run": 3,
+   "reqs": [
+    {
+     "key": "GET /auth/v1/user",
+     "start": 638,
+     "end": 740,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 654,
+     "end": 756,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "HEAD notifications?select=id&read_at=is.null",
+     "start": 655,
+     "end": 757,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "POST rpc/my_account_id",
+     "start": 669,
+     "end": 770,
+     "status": 200,
+     "level": 0
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 762,
+     "end": 863,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=is_platform_admin&id=eq.acc-1",
+     "start": 771,
+     "end": 873,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET accounts?select=id%2Cphone%2Cname&id=eq.acc-1",
+     "start": 771,
+     "end": 874,
+     "status": 200,
+     "level": 1
+    },
+    {
+     "key": "GET manager_centers?select=id%2Crole_id%2Cstatus%2Ccenters%28id%2Cname%2Cstatus%29%2Ccent",
+     "start": 864,
+     "end": 966,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET profiles?select=id&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null&l",
+     "start": 876,
+     "end": 978,
+     "status": 200,
+     "level": 2
+    },
+    {
+     "key": "GET center_subscriptions?select=id%2Ccenter_id%2Cplan_id%2Cstatus%2Ccard_last4%2Ccard_company%",
+     "start": 975,
+     "end": 1077,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET center_members?select=id%2Cprofile_id%2Cgrade_id%2Cregistered_at%2Clast_attended_at%",
+     "start": 975,
+     "end": 1077,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET member_grades?select=id%2Cname%2Ccolor&center_id=eq.c-near&order=sort_order.asc",
+     "start": 975,
+     "end": 1077,
+     "status": 200,
+     "level": 3
+    },
+    {
+     "key": "GET profiles?select=name&account_id=eq.acc-1&is_primary=eq.true&deleted_at=is.null",
+     "start": 985,
+     "end": 1086,
+     "status": 200,
+     "level": 3
+    }
+   ],
+   "depth": 4
+  }
+ ]
+}
