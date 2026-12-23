@@ -10,7 +10,7 @@ import SheetOverlay from "../../components/SheetOverlay";
   - 작성 시 관계된 회원 전원에게 알림 발송 (create_announcement RPC)
 */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import {
   fetchCenterAnnouncements, createAnnouncement, updateAnnouncement,
@@ -45,21 +45,29 @@ export default function ManagerAnnouncementsPage() {
 
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2200); }
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const cs = await fetchMyCenters();
-      setCenters(cs);
-      const cid = centerId ?? cs[0]?.id ?? null;
-      setCenterId(cid);
-      if (cid) setList(await fetchCenterAnnouncements(cid));
-    } catch (e) {
-      setError(errMsg(e) || "불러오지 못했어요");
-    } finally {
-      setLoading(false);
-    }
+  // 초기 조회: 컴포넌트 안에서 effect 로 직접 수행(응답 후에만 setState, 언마운트/센터 변경 시 이전 응답은 버림). loading 은 true 로 시작.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const cs = await fetchMyCenters();
+        if (cancelled) return;
+        setCenters(cs);
+        const cid = centerId ?? cs[0]?.id ?? null;
+        setCenterId(cid);
+        if (cid) {
+          const rows = await fetchCenterAnnouncements(cid);
+          if (cancelled) return;
+          setList(rows);
+        }
+      } catch (e) {
+        if (!cancelled) setError(errMsg(e) || "불러오지 못했어요");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [centerId]);
-  useEffect(() => { load(); }, [load]);
 
   const activeCenter = centers.find((c) => c.id === centerId);
 

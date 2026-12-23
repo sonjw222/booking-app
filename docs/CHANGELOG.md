@@ -7203,3 +7203,6 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 
 ## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
 - 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
+
+## 2026-12-23 (#274 Batch 1)
+- manager/announcements·settlement 초기 조회를 effect 내부 async + 취소 플래그로 이동: set-state-in-effect 28→26(18→16개 파일). 이슈 OPEN 유지. `docs/qa/hooks-batch-20261223/REPORT.md`.

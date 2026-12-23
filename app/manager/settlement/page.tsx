@@ -18,7 +18,7 @@
 
 import { errMsg } from "../../components/errorMessage";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import { fetchCenterPayoutAccount, PAYOUTS_ENABLED, STATUS_LABEL, type CenterPayoutAccount } from "../../../lib/payouts";
@@ -55,28 +55,32 @@ export default function ManagerSettlementPage() {
     })();
   }, []);
 
-  const loadManualAccount = useCallback(async () => {
+  // 초기 조회 2건: effect 안에서 직접 수행(응답 후에만 setState, 센터 변경/언마운트 시 이전 응답은 버림). *Loading 상태는 true 로 시작한다.
+  useEffect(() => {
     if (!centerId) return;
-    setManualLoading(true); setManualMessage(null);
-    try {
-      const acc = await fetchCenterSettlementAccount(centerId);
-      setBankName(acc?.bankName ?? "");
-      setAccountNumber(acc?.accountNumber ?? "");
-      setAccountHolderName(acc?.accountHolderName ?? "");
-    } catch (e) { setManualMessage({ type: "error", text: errMsg(e) }); }
-    finally { setManualLoading(false); }
+    let cancelled = false;
+    (async () => {
+      try {
+        const acc = await fetchCenterSettlementAccount(centerId);
+        if (cancelled) return;
+        setManualMessage(null);
+        setBankName(acc?.bankName ?? "");
+        setAccountNumber(acc?.accountNumber ?? "");
+        setAccountHolderName(acc?.accountHolderName ?? "");
+      } catch (e) { if (!cancelled) setManualMessage({ type: "error", text: errMsg(e) }); }
+      finally { if (!cancelled) setManualLoading(false); }
+    })();
+    (async () => {
+      try {
+        const acct = await fetchCenterPayoutAccount(centerId);
+        if (cancelled) return;
+        setAccount(acct);
+        setAcctError(null);
+      } catch (e) { if (!cancelled) setAcctError(errMsg(e)); }
+      finally { if (!cancelled) { setAcctLoading(false); setLoading(false); } }
+    })();
+    return () => { cancelled = true; };
   }, [centerId]);
-
-  const loadPayoutAccount = useCallback(async () => {
-    if (!centerId) return;
-    setAcctLoading(true); setAcctError(null);
-    try {
-      setAccount(await fetchCenterPayoutAccount(centerId));
-    } catch (e) { setAcctError(errMsg(e)); }
-    finally { setAcctLoading(false); setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { loadManualAccount(); loadPayoutAccount(); }, [loadManualAccount, loadPayoutAccount]);
 
   async function handleSaveManual() {
     if (!centerId || manualSaving) return;
