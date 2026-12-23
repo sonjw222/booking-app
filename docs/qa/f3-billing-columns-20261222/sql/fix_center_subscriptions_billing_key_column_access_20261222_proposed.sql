@@ -1,3 +1,4 @@
+-- ✅ 운영 적용 완료(2026-12-23, 사용자 승인 후 ChatGPT 실행) — **재실행 금지**. 순서 3/6, Precheck 5/5·Verify 7/7 통과, Supabase migration 이력 생성(20261223072018). 롤백: 같은 폴더의 `.rollback.sql`(조건은 이 폴더 REPORT.md·docs/qa/applied-sql-20261223/APPLIED.md 참고). 아래는 적용 당시 원문(감사 이력 보존).
 -- ============================================================
 -- [초안·미적용·승인 필요] center_subscriptions 청구키 컬럼(billing_key·billing_customer_key)을 로그인 사용자(PostgREST)에게서 숨김 (F3, 2026-12-22, P2)
 --

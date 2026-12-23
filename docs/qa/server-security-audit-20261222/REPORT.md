@@ -1,5 +1,7 @@
 # 서버 보안 감사 — 카드 구독·유료 알림톡 서버 게이트 및 RLS (2026-12-22)
 
+> ✅ **F1(`manager_dashboard_summary`)은 2026-12-23 운영 적용 완료(순서 1/6). 나머지 감사 항목은 해당 폴더 보고서 본문 참고.** 사용자 승인 후 ChatGPT 가 실행, 재실행 금지. 적용 순서·Verify 결과·migration 이력·롤백 조건: `docs/qa/applied-sql-20261223/APPLIED.md`. 아래 본문은 적용 전 감사·초안 원문(이력 보존).
+
 기준 main `c05a3a40`, Production DB `bxntqggkfwnhcczsbqtj`(**읽기 전용 조회만**). 운영 SQL·데이터·환경변수·배포 변경 없음, 실제 결제·알림톡·SMS 발송 없음.
 범위 밖: NICEPAY(Draft #254·#260·#263), 계좌이체 스위치(OFF 유지), 결제 승인 API(`/api/payments/*`)의 PG 로직.
 
