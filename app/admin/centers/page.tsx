@@ -174,6 +174,7 @@ export default function AdminCentersPage() {
         <input
           className="input-field"
           placeholder="센터명, 대표자, 주소, 전화번호로 검색"
+          aria-label="센터 검색"
           value={keyword}
           maxLength={200}
           onChange={(e) => {
@@ -274,6 +275,7 @@ export default function AdminCentersPage() {
             <input
               className="input-field"
               placeholder="반려 사유 (예: 사업자등록증 확인 불가)"
+              aria-label="반려 사유"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
             />

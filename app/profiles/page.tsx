@@ -117,7 +117,7 @@ export default function ProfilesPage() {
   }
 
   return (
-    <div className="app-shell account-page-v2">
+    <main className="app-shell account-page-v2">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">프로필 관리</div>
@@ -241,6 +241,6 @@ export default function ProfilesPage() {
           </div>
         </SheetOverlay>
       )}
-    </div>
+    </main>
   );
 }

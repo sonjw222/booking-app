@@ -287,7 +287,7 @@ export default function MyInfoPage() {
   }
 
   return (
-    <div className="app-shell account-page-v2 settings-page-v2">
+    <main className="app-shell account-page-v2 settings-page-v2">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">내 정보 관리</div>
@@ -449,6 +449,6 @@ export default function MyInfoPage() {
         </>
       )}
 
-    </div>
+    </main>
   );
 }

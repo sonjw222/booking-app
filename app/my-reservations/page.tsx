@@ -139,7 +139,7 @@ export default function MyReservationsPage() {
   }, [sorted]);
 
   return (
-    <div className="app-shell member-my-reservations">
+    <main className="app-shell member-my-reservations">
       {toast && <div className="toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>}
 
       <div className="back-header">
@@ -212,6 +212,6 @@ export default function MyReservationsPage() {
         </div>
       )}
 
-    </div>
+    </main>
   );
 }

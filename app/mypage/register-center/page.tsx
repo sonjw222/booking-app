@@ -47,7 +47,7 @@ export default function RegisterCenterPage() {
 
   if (done) {
     return (
-      <div className="app-shell account-page-v2 register-center-page-v2">
+      <main className="app-shell account-page-v2 register-center-page-v2">
         <div className="holiday-notice register-center-done-notice">
           <div className="holiday-chip">
             <span className="hc-dot" />
@@ -57,12 +57,12 @@ export default function RegisterCenterPage() {
         <div style={{ padding: 20 }}>
           <Link className="primary-btn" href="/mypage" prefetch={false}>마이페이지로</Link>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell account-page-v2 register-center-page-v2">
+    <main className="app-shell account-page-v2 register-center-page-v2">
       <div className="section-title register-center-head">내 센터 등록하기</div>
       <div className="hist-sub" style={{ padding: "0 16px 12px" }}>
         새 센터 정보를 등록하고 운영 승인을 요청합니다.
@@ -83,6 +83,6 @@ export default function RegisterCenterPage() {
           취소
         </button>
       </div>
-    </div>
+    </main>
   );
 }

@@ -513,14 +513,14 @@ function CheckoutContent() {
 
   if (loading) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="back-header">
           <BackButton fallbackHref={centerBackHref} />
           <div className="title">결제</div>
           <div className="side" />
         </div>
         <Loading />
-      </div>
+      </main>
     );
   }
 
@@ -529,7 +529,7 @@ function CheckoutContent() {
     // 발급 RPC가 실제로 membership_id를 돌려준 경우에만 "수강권 등록" 문구를 씀
     const passIssued = product?.kind === "pass" && !!issuedMembershipId;
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="checkout-done">
           <div className="checkout-done-icon" aria-hidden="true" />
           <div className="checkout-done-title">
@@ -587,13 +587,13 @@ function CheckoutContent() {
             </>
           )}
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!product) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="back-header">
           <BackButton fallbackHref={centerBackHref} />
           <div className="title">결제</div>
@@ -607,7 +607,7 @@ function CheckoutContent() {
             <Link className="ghost-btn" style={{ marginTop: 8 }} href="/">홈으로</Link>
           </>}
         />
-      </div>
+      </main>
     );
   }
 
@@ -615,7 +615,7 @@ function CheckoutContent() {
   const reviewCardLock = reviewWindowStatus !== "hidden" && effectivePayMethodUi !== "direct";
 
   return (
-    <div className="app-shell commerce-page checkout-page-v2">
+    <main className="app-shell commerce-page checkout-page-v2">
       {error && (
         <div className={`error-toast${error === "로그인이 필요해요" ? " error-toast-with-action" : ""}`}>
           {error}<button onClick={() => setError(null)}>×</button>
@@ -907,6 +907,6 @@ function CheckoutContent() {
         <a href="/legal/terms" target="_blank" rel="noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>이용약관</a>에 동의하는 것으로 간주돼요.
       </div>
       <div style={{ height: 30 }} />
-    </div>
+    </main>
   );
 }
