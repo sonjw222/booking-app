@@ -3,6 +3,9 @@
 ## 2026-12-24 — 홈 종목 헤더 CLS 완화 (PERF-010, `perf/cls-home-category-head-20261224`, 앱 코드(홈 page.tsx + CSS 1줄)만 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 원인(측정): 종목 데이터 도착 전 정적 8개 목록엔 "전체 종목" 토글이 없다가, 실제 종목(9개 이상)이 도착하면 44px 터치 영역 버튼이 생겨 `.home-category-head` 가 58→76px(+18px)로 커지며 종목 그리드·프로모션·수업 목록이 밀림. 데이터 도착 전(모바일)에만 같은 크기의 보이지 않는 자리(`aria-hidden`)를 잡도록 수정. mock·Playwright 5회: member `cats10` CLS 0.3092→0.0187, guest `cats10` 0.0161→0. 실기기·Lighthouse 실측은 NOT MEASURED. 증거: `docs/qa/performance-patch-20261223/`.
 
+## 2026-12-23 — 성능·UX 감사 Phase 1 (`audit/performance-ux-20261223`, 기준 `c88ad932`, 문서·측정 스크립트만 — 앱 코드·SQL 변경 없음, 운영 미반영)
+- `docs/qa/performance-ux-audit-20261223/` 에 감사 보고(REPORT/FINDINGS/METHODOLOGY)·기준선 CSV·번들/메모리/이동 경로 측정·스크린샷·재현 스크립트(`experiments/`) 추가. 목(mock) Supabase·production 빌드 기준, 실기기·실DB 지연·INP 는 NOT MEASURED/BLOCKED. 로드맵: `docs/PERF_UX_ROADMAP_20261223.md`.
+
 ## 2026-12-23 — 출시 전 안정화 Sprint (인증·DB 보안·재조사, 기준 `c88ad932`, 운영 SQL 미적용)
 - 병합: #307(F1 매니저 홈 매출 RPC 게이트, 앱 변경만 반영), #308(운영 SQL↔Git 동기화 문서), #309(F2 알림톡 쓰기 정책 SQL 초안), #310(F3 청구키 컬럼 접근 SQL 초안). **F1·F2·F3 SQL 은 운영 미적용**(2026-12-23 읽기 전용 확인).
 - 병합: #312(B1 14개 search_path 고정·B2 12개 anon 실행 회수·B3 anon/authenticated 권한 회수 SQL 초안 — F1 소유 함수 제외로 순서 무관, 운영 미적용), #313(가입·비밀번호 재설정·온보딩 취소 로그아웃 결과 확인 + 비밀번호 재설정 확정 화면 보완, Production 배포 `d60a403f`), #314(이 PR — #274·#292 재조사, 정책 후속 설계 5건, KST 시계 고정 PoC 테스트 추가).
@@ -7208,3 +7211,9 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 - `tests/sql/kst-rpc-boundaries.test.mjs`(17건) + 운영 함수 스냅샷 fixture. 운영 RPC 는 모든 경계에서 KST 기준 정상, #292 간헐 실패 원인은 미확정(OPEN 유지). `docs/qa/kst-rpc-boundaries-20261223/REPORT.md`.
 ## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
 - 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
+
+## 2026-12-23 (#274 Batch 1)
+- manager/announcements·settlement 초기 조회를 effect 내부 async + 취소 플래그로 이동: set-state-in-effect 28→26(18→16개 파일). 이슈 OPEN 유지. `docs/qa/hooks-batch-20261223/REPORT.md`.
+
+## 2026-12-24 (#320 보완)
+- settlement·announcements 센터 전환 회귀 수정(조회 결과를 centerId 에 귀속, 조회 성공 전 저장 차단, 저장 요청 시작 센터 귀속, 공지 중복 조회 제거). 센터 전환 브라우저 QA 17건(수정 전 8건 FAIL). `docs/qa/hooks-batch-20261223/REPORT.md`.
