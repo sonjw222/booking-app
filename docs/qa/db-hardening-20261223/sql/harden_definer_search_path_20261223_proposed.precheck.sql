@@ -1,10 +1,10 @@
--- [초안·미적용·승인 필요] B1 SECURITY DEFINER 15개 search_path 고정 — 읽기 전용 Precheck
+-- [초안·미적용·승인 필요] B1 SECURITY DEFINER 14개 search_path 고정 — 읽기 전용 Precheck
 -- 조사 기준: 2026-12-23 운영 읽기 전용 조회. 운영 SQL 은 승인 후 ChatGPT/담당자가 실행(자동 실행 금지). 앱 배포와 순서 무관.
+-- manager_dashboard_summary 는 F1 SQL 이 search_path 고정·anon 회수까지 소유한다 → 이 세트는 건드리지 않는다(F1 전/후 어느 순서로 실행해도 충돌 없음, 롤백도 F1 상태를 되돌리지 않음).
 
--- 모두 true 여야 적용. (manager_dashboard_summary 는 F1 SQL 적용 전/후 본문이 달라 md5 대신 'search_path 없음'만 확인 — F1 적용 후 B1 실행)
-select 'unpinned_definer_count_is_15' as check_name,
-  (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef
-     and not exists (select 1 from unnest(coalesce(p.proconfig,'{}')) c where c like 'search_path=%'))=15 as ok
+-- 모두 true 여야 적용. dashboard_state 는 정보용(pre_F1 / post_F1 만 허용, UNKNOWN 이면 먼저 F1 상태를 확인).
+select 'targets_14_all_unpinned' as check_name, (select count(*) from pg_proc p where p.oid in ('public.add_holiday_safe(uuid,date,text,boolean)'::regprocedure,'public.admin_cancel_center_subscription(uuid)'::regprocedure,'public.admin_reactivate_center_subscription(uuid)'::regprocedure,'public.admin_set_center_alimtalk_addon(uuid,boolean,integer)'::regprocedure,'public.admin_set_center_subscription_plan(uuid,uuid)'::regprocedure,'public.cancel_test_payment(uuid)'::regprocedure,'public.center_review_stats(uuid)'::regprocedure,'public.delete_class_group_safe(uuid)'::regprocedure,'public.delete_class_safe(uuid)'::regprocedure,'public.ensure_center_member(uuid,uuid)'::regprocedure,'public.guard_center_status_change()'::regprocedure,'public.manager_book_member(uuid,uuid,uuid,boolean)'::regprocedure,'public.remove_holiday_safe(uuid)'::regprocedure,'public.set_default_subscription_plan(uuid)'::regprocedure)
+   and not exists (select 1 from unnest(coalesce(p.proconfig,'{}')) c where c like 'search_path=%'))=14 as ok
 union all select 'md5_matches_audit('||s||')', md5(pg_get_functiondef(s::regprocedure))=m
 from (values
     ('public.add_holiday_safe(uuid,date,text,boolean)','82bdc4e55de531e3291425f822673eb5'),
@@ -21,4 +21,9 @@ from (values
     ('public.manager_book_member(uuid,uuid,uuid,boolean)','c322c9b2d4563d6d95449bc4fadef3ca'),
     ('public.remove_holiday_safe(uuid)','99bb915db3fa1c6dc2a4c8d873d44d3c'),
     ('public.set_default_subscription_plan(uuid)','866e34e29098544f10f05a18b170aca3')
-) v(s,m);
+) v(s,m)
+union all select 'dashboard_state_is_pre_or_post_F1', (select case
+    when md5(pg_get_functiondef('public.manager_dashboard_summary(uuid,date,date)'::regprocedure))='89c3e0fc4736a0be8b3c17c961f38318' then 'pre_F1'
+    when exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid='public.manager_dashboard_summary(uuid,date,date)'::regprocedure and c='search_path=public, pg_temp')
+         and not has_function_privilege('anon','public.manager_dashboard_summary(uuid,date,date)'::regprocedure,'execute') then 'post_F1'
+    else 'UNKNOWN' end) in ('pre_F1','post_F1');

@@ -1,4 +1,4 @@
--- [초안·미적용·승인 필요] B3 anon 테이블 쓰기·구조 권한 회수
+-- [초안·미적용·승인 필요] B3 테이블 권한 회수 — ★변경 범위(2개 역할): (1) anon: INSERT·UPDATE·DELETE·TRUNCATE·REFERENCES·TRIGGER 회수 (2) authenticated: TRUNCATE·REFERENCES·TRIGGER 만 회수(INSERT·UPDATE·DELETE·SELECT 불변). 컬럼 단위 권한(centers anon SELECT 컬럼, authenticated center_reviews INSERT·reservations.member_memo UPDATE 등)은 건드리지 않는다.
 -- 조사 기준: 2026-12-23 운영 읽기 전용 조회(스냅샷 md5 5bc5dd414a457cdd3f236ffa517ae32a). 운영 SQL 은 승인 후 실행(자동 실행 금지).
 -- 근거(운영 실측): anon 이 실제 행을 읽는 테이블은 classes·home_banners·products·rooms·service_categories·subscription_plans·product_sale_counts 뿐이고
 -- anon 이 쓸 수 있는 정책은 없다(모든 쓰기 정책이 auth.uid()/my_*()/has_permission() 기반). SELECT 는 건드리지 않는다(RLS 정책 하위쿼리 평가에 anon SELECT 가 필요할 수 있음).
@@ -189,4 +189,23 @@ revoke DELETE, INSERT, REFERENCES, TRIGGER, TRUNCATE, UPDATE on public."subscrip
 revoke REFERENCES, TRIGGER, TRUNCATE on public."subscription_plans" from authenticated;
 revoke DELETE, INSERT, REFERENCES, TRIGGER, TRUNCATE, UPDATE on public."terms" from anon;
 revoke REFERENCES, TRIGGER, TRUNCATE on public."terms" from authenticated;
+do $post$
+declare bad int;
+begin
+  -- 유효 권한(PUBLIC·역할 상속 포함, has_table_privilege) 기준 사후 검증 — 어긋나면 트랜잭션 전체 취소
+  select count(*) into bad from pg_class c join pg_namespace n on n.oid=c.relnamespace
+   where n.nspname='public' and c.relkind in ('r','p','v','m') and (
+     has_table_privilege('anon',c.oid,'INSERT') or has_table_privilege('anon',c.oid,'UPDATE') or has_table_privilege('anon',c.oid,'DELETE')
+     or has_table_privilege('anon',c.oid,'TRUNCATE') or has_table_privilege('anon',c.oid,'REFERENCES') or has_table_privilege('anon',c.oid,'TRIGGER')
+     or has_table_privilege('authenticated',c.oid,'TRUNCATE') or has_table_privilege('authenticated',c.oid,'REFERENCES') or has_table_privilege('authenticated',c.oid,'TRIGGER'));
+  if bad > 0 then raise exception '적용 후 유효 권한이 남아 있음(%개 객체) — 롤백(트랜잭션 취소)', bad; end if;
+  -- anon 컬럼 단위 쓰기 권한 없음(조사 시점 기준) + 공개 조회 유지
+  if exists (select 1 from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace, aclexplode(a.attacl) x join pg_roles r on r.oid=x.grantee
+             where n.nspname='public' and r.rolname='anon' and x.privilege_type in ('INSERT','UPDATE','REFERENCES')) then
+    raise exception 'anon 컬럼 단위 쓰기 권한이 있음 — 중단';
+  end if;
+  if not (has_table_privilege('anon','public.classes','SELECT') and has_table_privilege('anon','public.products','SELECT') and has_any_column_privilege('anon','public.centers','SELECT')) then
+    raise exception '공개 조회 권한이 사라짐 — 롤백(트랜잭션 취소)';
+  end if;
+end $post$;
 commit;
