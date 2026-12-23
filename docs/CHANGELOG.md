@@ -7206,3 +7206,6 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 
 ## 2026-12-23 (#274 Batch 1)
 - manager/announcements·settlement 초기 조회를 effect 내부 async + 취소 플래그로 이동: set-state-in-effect 28→26(18→16개 파일). 이슈 OPEN 유지. `docs/qa/hooks-batch-20261223/REPORT.md`.
+
+## 2026-12-24 (#320 보완)
+- settlement·announcements 센터 전환 회귀 수정(조회 결과를 centerId 에 귀속, 조회 성공 전 저장 차단, 저장 요청 시작 센터 귀속, 공지 중복 조회 제거). 센터 전환 브라우저 QA 17건(수정 전 8건 FAIL). `docs/qa/hooks-batch-20261223/REPORT.md`.

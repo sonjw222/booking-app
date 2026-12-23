@@ -10,7 +10,7 @@ import SheetOverlay from "../../components/SheetOverlay";
   - 작성 시 관계된 회원 전원에게 알림 발송 (create_announcement RPC)
 */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import {
   fetchCenterAnnouncements, createAnnouncement, updateAnnouncement,
@@ -26,8 +26,11 @@ import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
 export default function ManagerAnnouncementsPage() {
   const [centers, setCenters] = useState<ManagedCenter[]>([]);
   const [centerId, setCenterId] = useState<string | null>(null);
-  const [list, setList] = useState<Announcement[]>([]);
-  const [loading, setLoading] = useState(true);
+  // 공지 목록은 조회한 센터(centerId)에 귀속한다 — 현재 센터와 다르면 표시·수정·삭제하지 않는다(센터 전환 중 이전 센터 공지가 잠깐 보이거나 잘못 수정·삭제되는 경로 차단).
+  const [listState, setListState] = useState<{ centerId: string; rows: Announcement[]; failed: boolean } | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [loading, setLoading] = useState(true);   // 센터 목록 조회 중
+  const activeCenterRef = useRef<string | null>(null);   // 비동기 완료 시점에 "아직 같은 센터를 보고 있는가" 판단용(토스트·오류가 새 센터 화면을 오염시키지 않게)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export default function ManagerAnnouncementsPage() {
 
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2200); }
 
-  // 초기 조회: 컴포넌트 안에서 effect 로 직접 수행(응답 후에만 setState, 언마운트/센터 변경 시 이전 응답은 버림). loading 은 true 로 시작.
+  // 센터 목록은 한 번만 조회(센터 전환마다 다시 받지 않는다).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -53,13 +56,9 @@ export default function ManagerAnnouncementsPage() {
         const cs = await fetchMyCenters();
         if (cancelled) return;
         setCenters(cs);
-        const cid = centerId ?? cs[0]?.id ?? null;
+        const cid = cs[0]?.id ?? null;
+        activeCenterRef.current = cid;
         setCenterId(cid);
-        if (cid) {
-          const rows = await fetchCenterAnnouncements(cid);
-          if (cancelled) return;
-          setList(rows);
-        }
       } catch (e) {
         if (!cancelled) setError(errMsg(e) || "불러오지 못했어요");
       } finally {
@@ -67,7 +66,33 @@ export default function ManagerAnnouncementsPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [centerId]);
+  }, []);
+
+  // 선택한 센터의 공지 조회: 센터 변경/재시도/언마운트 시 이전 응답은 버리고, 결과는 조회한 centerId 와 함께 저장한다.
+  useEffect(() => {
+    if (!centerId) return;
+    const cid = centerId;
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await fetchCenterAnnouncements(cid);
+        if (!cancelled) setListState({ centerId: cid, rows, failed: false });
+      } catch (e) {
+        if (!cancelled) { setListState({ centerId: cid, rows: [], failed: true }); setError(errMsg(e) || "불러오지 못했어요"); }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [centerId, reloadKey]);
+  const list = listState !== null && listState.centerId === centerId ? listState : null;
+  const listLoading = centerId !== null && list === null;
+
+  function switchCenter(id: string) {
+    if (id === centerId) return;
+    activeCenterRef.current = id;
+    setSheet(false); setEditingId(null);   // 이전 센터용 작성/수정 시트를 닫는다
+    setError(null);
+    setCenterId(id);
+  }
 
   const activeCenter = centers.find((c) => c.id === centerId);
 
@@ -80,8 +105,9 @@ export default function ManagerAnnouncementsPage() {
   const canDeleteAnnouncement = canDo("board.notice.delete");
 
   async function reloadList(cid: string) {
-    try { setList(await fetchCenterAnnouncements(cid)); } catch { /* 무시 */ }
+    try { const rows = await fetchCenterAnnouncements(cid); setListState({ centerId: cid, rows, failed: false }); } catch { /* 무시 */ }   // 조회한 센터에 귀속 — 이미 다른 센터를 보고 있으면 표시되지 않는다
   }
+  const sameCenter = (cid: string) => activeCenterRef.current === cid;
 
   function openNew() {
     setEditingId(null);
@@ -102,29 +128,31 @@ export default function ManagerAnnouncementsPage() {
     if (!title.trim()) { setError("제목을 입력해주세요"); return; }
     const plain = body.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
     if (!plain && photos.length === 0) { setError("내용이나 사진을 넣어주세요"); return; }
+    const cid = centerId;   // 저장 요청은 시작 시점의 센터에만 귀속
     setBusy(true); setError(null);
     try {
       if (editingId) {
         await updateAnnouncement(editingId, title.trim(), body, photos, pinned);
-        showToast("공지를 수정했어요");
+        if (sameCenter(cid)) showToast("공지를 수정했어요");
       } else {
-        await createAnnouncement(centerId, title.trim(), body, photos, pinned);
-        showToast("공지를 등록하고 회원에게 알렸어요");
+        await createAnnouncement(cid, title.trim(), body, photos, pinned);
+        if (sameCenter(cid)) showToast("공지를 등록하고 회원에게 알렸어요");
       }
-      setSheet(false);
-      await reloadList(centerId);
-    } catch (e) { setError(errMsg(e)); }
+      if (sameCenter(cid)) setSheet(false);
+      await reloadList(cid);
+    } catch (e) { if (sameCenter(cid)) setError(errMsg(e)); }
     finally { setBusy(false); }
   }
 
   async function handleDelete(id: string) {
     if (!(await globalThis.appConfirm("이 공지를 삭제할까요?"))) return;
+    const cid = centerId;   // 삭제 요청도 시작 시점의 센터에 귀속(목록은 현재 센터 것만 표시되므로 id 는 그 센터의 공지)
     setBusy(true);
     try {
       await deleteAnnouncement(id);
-      showToast("공지를 삭제했어요");
-      if (centerId) await reloadList(centerId);
-    } catch (e) { setError(errMsg(e)); }
+      if (cid && sameCenter(cid)) showToast("공지를 삭제했어요");
+      if (cid) await reloadList(cid);
+    } catch (e) { if (!cid || sameCenter(cid)) setError(errMsg(e)); }
     finally { setBusy(false); }
   }
 
@@ -155,7 +183,7 @@ export default function ManagerAnnouncementsPage() {
           {centers.map((c) => (
             <button key={c.id}
               className={`filter-chip ${c.id === centerId ? "on" : ""}`}
-              onClick={async () => { setCenterId(c.id); await reloadList(c.id); }}>
+              onClick={() => switchCenter(c.id)}>
               {c.name}
             </button>
           ))}
@@ -164,13 +192,20 @@ export default function ManagerAnnouncementsPage() {
 
       {error && <div className="auth-msg error" style={{ margin: "0 20px 10px" }}>{error}</div>}
 
-      {list.length === 0 ? (
+      {listLoading ? (
+        <Loading />
+      ) : list?.failed ? (
+        <div className="empty-note" style={{ padding: "40px 20px", textAlign: "center", color: "var(--text-dim)" }}>
+          공지를 불러오지 못했어요
+          <div><button className="ghost-btn" style={{ marginTop: 12 }} onClick={() => { setListState(null); setError(null); setReloadKey((k) => k + 1); }}>다시 불러오기</button></div>
+        </div>
+      ) : (list?.rows ?? []).length === 0 ? (
         <div className="empty-note" style={{ padding: "40px 20px", textAlign: "center", color: "var(--text-dim)" }}>
           아직 공지가 없어요. 첫 공지를 올려보세요!
         </div>
       ) : (
         <div className="announce-list" style={{ padding: "0 20px" }}>
-          {list.map((a) => (
+          {(list?.rows ?? []).map((a) => (
             <div key={a.id} className="announce-item">
               <div className="announce-head">
                 {a.pinned && <span className="announce-pin">고정</span>}
