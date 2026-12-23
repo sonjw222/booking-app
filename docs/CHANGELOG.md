@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-24 — 홈 CLS 개선 (PERF-010, `perf/cls-home-category-head-20261224`, 앱 코드(홈 page.tsx + CSS 2줄)만 — SQL·데이터 변경 없음, Draft·운영 미반영)
+- 원인(측정): ① 종목 도착 후 "전체 종목" 토글(44px)이 생겨 종목 헤더 +18px ② `.header-icons` min-height 40px 인데 로그인 링크·알림 버튼은 44px 라 상태 확정 후 +4px. 토글이 없는 모든 상태에 같은 크기의 aria-hidden 자리를 유지하고 헤더 아이콘 영역을 44px 로 선확보. mock 측정: 모바일 회원 9개 CLS 0.309→0.0187, 비로그인 0. 768px 이상은 부분 개선(9개 0.46→0.27)·종목 수 변화에 따른 그리드 높이 이동은 미해결, 종목 1개·실기기·Lighthouse 는 NOT MEASURED. 상세: `docs/qa/performance-patch-20261223/CLS_REPORT.md`.
+
 ## 2026-12-23 — 성능·UX 감사 Phase 1 (`audit/performance-ux-20261223`, 기준 `c88ad932`, 문서·측정 스크립트만 — 앱 코드·SQL 변경 없음, 운영 미반영)
 - `docs/qa/performance-ux-audit-20261223/` 에 감사 보고(REPORT/FINDINGS/METHODOLOGY)·기준선 CSV·번들/메모리/이동 경로 측정·스크린샷·재현 스크립트(`experiments/`) 추가. 목(mock) Supabase·production 빌드 기준, 실기기·실DB 지연·INP 는 NOT MEASURED/BLOCKED. 로드맵: `docs/PERF_UX_ROADMAP_20261223.md`.
 
