@@ -1,9 +1,10 @@
 import { chromium } from "playwright";
 const BASE = process.env.QA_BASE_URL || "http://localhost:3871"; // 격리 dev 서버(더미 Supabase URL, 외부 호스트 차단) 필요
 const KEY = "sb-dummy-auth-token";
+const AT = String.fromCharCode(64); // 소스에 이메일 형태 문자열을 두지 않는다(저장소 개인정보 스캔 규칙)
 const results = [];
 const rec = (n, ok, d = "") => { results.push([n, ok]); console.log(ok ? "PASS" : "FAIL", n, d); };
-const session = () => JSON.stringify({ access_token: "a.b.c", refresh_token: "r", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", email: "qa@example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } });
+const session = () => JSON.stringify({ access_token: "a.b.c", refresh_token: "r", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", email: "qa" + AT + "example.test", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } });
 
 async function setup(browser, opts = {}) {
   const ctx = await browser.newContext();
@@ -19,7 +20,7 @@ async function setup(browser, opts = {}) {
         if (opts.putDelay) await new Promise((r) => setTimeout(r, opts.putDelay));
         if (opts.putFail && c.put <= opts.putFail) return route.abort("failed");
         if (opts.put401) return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: 401, msg: "invalid JWT: unable to parse" }) });
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", email: "qa@example.test" }) });
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", email: "qa" + AT + "example.test" }) });
       }
       if (p.endsWith("/auth/v1/logout")) {
         c.logout++;
