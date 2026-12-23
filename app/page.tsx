@@ -308,9 +308,9 @@ export default function Home() {
           )}
           {/* PERF-010(CLS) — 종목 데이터 도착 전에는 정적 8개 목록이라 토글 버튼이 없다가, 실제 종목(9개 이상)이
               도착하면 버튼(44px 터치 영역)이 생기면서 헤더 줄이 18px 커져 아래 전체(종목 그리드·프로모션·수업 목록)가
-              밀렸다. 데이터 도착 전(모바일)에만 버튼과 같은 크기의 보이지 않는 자리를 먼저 잡아 높이를 같게 맞춘다.
+              밀렸다. 모바일에서 토글이 없는 모든 상태(로딩·빈 응답·조회 실패·8개 이하)에 버튼과 같은 크기의 보이지 않는 자리를 둬 데이터 도착 전후 높이를 같게 맞춘다(8개 이하일 때 도착 후 자리가 사라지며 반대로 밀리는 회귀 방지).
               접근성 트리/포커스에는 나타나지 않는다(aria-hidden, 포커스 불가). */}
-          {!showCategoryToggle && isMobileViewport && catList.length === 0 && (
+          {!showCategoryToggle && isMobileViewport && (
             <span className="home-category-toggle-reserve" aria-hidden="true" />
           )}
         </div>
