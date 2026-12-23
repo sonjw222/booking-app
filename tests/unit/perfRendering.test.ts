@@ -15,7 +15,7 @@ describe("이미지: 목록 썸네일은 lazy + async decode, 뷰어 활성 이�
   ];
   for (const [f, marker] of thumbs) {
     it(`${f}: lazy + decoding async`, () => {
-      const tags = [...read(f).matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes(marker));
+      const tags = [...read(f).matchAll(/<(?:img|FallbackImg)\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes(marker));
       expect(tags.length).toBeGreaterThan(0);
       for (const tag of tags) { expect(tag).toContain('loading="lazy"'); expect(tag).toContain('decoding="async"'); }
     });
