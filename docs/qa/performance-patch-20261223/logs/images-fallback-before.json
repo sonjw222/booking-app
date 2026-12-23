@@ -1,0 +1,11 @@
+{
+ "variant": "before",
+ "category": {
+  "brokenImgElements": 1,
+  "placeholders": 0
+ },
+ "search": {
+  "brokenImgElements": 1,
+  "placeholders": 0
+ }
+}

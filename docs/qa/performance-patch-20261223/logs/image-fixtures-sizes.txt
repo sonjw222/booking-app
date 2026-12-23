@@ -1,0 +1,8 @@
+hires-landscape-4000x3000.jpg	4012 KB
+phone-landscape-4032x3024.jpg	4944 KB
+portrait-3024x4032.jpg	4504 KB
+exif-rotated-6-4032x3024.jpg	4497 KB
+transparent-1200x1200.png	1816 KB
+webp-2000x1500.webp	945 KB
+small-photo-800x600.jpg	124 KB
+animated-600x400.gif	442 KB

@@ -1,0 +1,9 @@
+heif: {"id":"heif","input":{"file":true,"buffer":true,"stream":true,"fileSuffix":[".avif"]},"output":{"file":true,"buffer":true,"stream":true,"alias":["avif"]}}
+fixture	original_KB	long1280_jpeg_q80	long1600_jpeg_q80	long1600_webp_q80	long1600_avif_q50	result_dims	exif_after_rotate_dims
+exif-rotated-6-4032x3024.jpg	4497	91	174	141	17	1200x1600	
+hires-landscape-4000x3000.jpg	4012	88	169	136	18	1600x1200	
+phone-landscape-4032x3024.jpg	4944	88	171	135	17	1600x1200	
+portrait-3024x4032.jpg	4504	86	169	115	16	1200x1600	
+small-photo-800x600.jpg	124	122	122	131	73	800x600	
+transparent-1200x1200.png (alpha: JPEG would flatten)	1816	164	164	141	93	1200x1200	
+webp-2000x1500.webp	945	154	288	305	63	1600x1200	
