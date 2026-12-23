@@ -1,5 +1,7 @@
 # F3 — 구독·카드 관련 민감정보 접근 권한 (2026-12-22)
 
+> ✅ **F3 청구키 컬럼 접근 제한은 2026-12-23 운영 적용 완료(순서 3/6).** 사용자 승인 후 ChatGPT 가 실행, 재실행 금지. 적용 순서·Verify 결과·migration 이력·롤백 조건: `docs/qa/applied-sql-20261223/APPLIED.md`. 아래 본문은 적용 전 감사·초안 원문(이력 보존).
+
 **운영 SQL 미실행.** 초안: `sql/fix_center_subscriptions_billing_key_column_access_20261222_proposed.{sql,precheck,verify,rollback}.sql`. 운영 읽기 전용 Precheck 5개 모두 true. 실제 청구키 값은 조회·출력·기록하지 않았다(운영에서는 컬럼 존재·권한·건수만 확인, 테스트는 더미 문자열).
 
 ## 1. 참조 경로 전수 조사

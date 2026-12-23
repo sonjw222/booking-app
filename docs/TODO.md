@@ -4154,3 +4154,8 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - **완료(2026-12-22)**: 구독 RPC 게이트 SQL Git 기록·계좌이체 SQL 1~4 적용 상태 대조. **남음**: `_is_owner_of_center` search_path 고정(미적용 초안, 승인 필요).
 
 - [ ] (#292) 격리 baseline(DEV 10/27)의 reserve_class/cancel_reservation 본문이 운영과 다름 — SCHEMA_REPRODUCIBILITY_PLAN S1 에서 대조, Integration 자정 구간 fixture 점검
+## 2026-12-23 운영 SQL 적용 후 남은 것
+- [ ] 운영 `public` 재발 방지 읽기 전용 점검 쿼리(미고정 DEFINER 0·anon 쓰기 0·청구키 컬럼) 정례화 여부 결정(`docs/qa/applied-sql-20261223/ISOLATED_ENV.md` §한계 2)
+- [ ] `_is_owner_of_center` search_path 초안은 여전히 미적용(별도 승인)
+
+- [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
