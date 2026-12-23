@@ -33,3 +33,9 @@ NATIVE-001(콜드 스타트·스플래시 상한), 002(리스너 정리), 003(�
 
 ## Phase 5 — Regression QA & Release
 전후 성능 비교(동일 하네스), 전체 기능 회귀(unit/integration/E2E), 실기기 QA, 사용자 승인 후 단계적 운영 배포(Vercel Production은 사용자 승인 사항).
+
+## Phase 2 진행 상태 (2026-12-24, `docs/qa/performance-patch-20261223/REPORT.md`)
+- PERF-010(CLS): 홈 종목 헤더 토글 자리 확보 — Draft PR(`perf/cls-home-category-head-20261224`), mock CLS 0.31→0.02.
+- PERF-006(prefetch): A/B 측정 완료, **기존 `prefetch=false` 유지**(이득 -65ms, 비-prefetch 항목엔 효과 없음, 의도 기반은 악화).
+- PERF-001/002/003: 원인·프로토타입 증거 제출, `lib/authAccount.ts` 소유 경계 확인 전 **BLOCKED**.
+- 미수행: 프로파일러·번들 분석(2A), 이미지(2C), 재진입 정책(2E), JS/CSS(2F), `<main>` 랜드마크.

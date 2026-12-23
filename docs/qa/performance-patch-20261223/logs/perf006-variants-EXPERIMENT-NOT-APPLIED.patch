@@ -1,0 +1,44 @@
+diff --git a/app/search/page.tsx b/app/search/page.tsx
+index 4978a4bf..29c6ed67 100644
+--- a/app/search/page.tsx
++++ b/app/search/page.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
++import { useRouter } from "next/navigation";
+ import { useEffect, useRef, useState } from "react";
+ import { useResetOnChange } from "../components/useResetOnChange";
+ import { searchHome, searchClasses, haversineKm, NEARBY_RADIUS_KM, type SearchCenter, type SearchClass } from "../../lib/home";
+@@ -18,7 +19,13 @@ const RECENT_KEY = "mwhabit_recent_searches";
+ const STATE_KEY = "mwhabit_search_state";
+ const SCROLL_KEY = "search";
+ 
++
++// ⚠️ PERF-006 A/B 실험 전용(커밋 금지) — 빌드 시점 env NEXT_PUBLIC_PERF_PF 로 variant 선택
++const PERF_PF = process.env.NEXT_PUBLIC_PERF_PF ?? "off";
++const pfProp = (i: number): false | undefined | true => PERF_PF === "top1" ? (i < 1 ? undefined : false) : PERF_PF === "top3" ? (i < 3 ? undefined : false) : PERF_PF === "top1full" ? (i < 1 ? true : false) : false;
++
+ export default function SearchPage() {
++  const router = useRouter();
+   const [kw, setKw] = useState("");
+   const [centers, setCenters] = useState<SearchCenter[]>([]);
+   const [classes, setClasses] = useState<SearchClass[]>([]);
+@@ -228,7 +235,7 @@ export default function SearchPage() {
+           {showClasses && <section aria-label="수업 검색 결과">
+             <h2 className="menu-section-label">수업 {filteredClasses.length > 0 ? `(${filteredClasses.length}${classes.length === 100 ? "+" : ""})` : ""}</h2>
+             {filteredClasses.length === 0 ? <p className="discovery-section-empty">조건에 맞는 예정 수업이 없어요.</p> :
+-              <><div className="search-class-grid">{filteredClasses.slice(0, visibleClassCount).map((cls) => <Link key={cls.id} className="search-class-row" href={`/center/${cls.centerId}/class/${cls.id}`} prefetch={false} onClick={rememberSearchState}>
++              <><div className="search-class-grid">{filteredClasses.slice(0, visibleClassCount).map((cls, i) => <Link key={cls.id} className="search-class-row" href={`/center/${cls.centerId}/class/${cls.id}`} prefetch={pfProp(i)} onPointerDown={PERF_PF === "intent" ? () => router.prefetch(`/center/${cls.centerId}/class/${cls.id}`) : undefined} onClick={rememberSearchState}>
+                 <span className="search-class-time">{cls.startText}</span><strong>{cls.title}</strong><span>{cls.centerName}</span><b>수업 보기 <span aria-hidden="true">›</span></b>
+               </Link>)}</div>
+               {filteredClasses.length > visibleClassCount && <button type="button" className="discovery-more" onClick={() => setVisibleClassCount((count) => count + PAGE_SIZE)}>수업 더보기 ({filteredClasses.length - visibleClassCount}개 남음)</button>}</>}
+@@ -236,7 +243,7 @@ export default function SearchPage() {
+           {showCenters && <section aria-label="센터 검색 결과">
+             <h2 className="menu-section-label">센터 {filteredCenters.length > 0 ? `(${filteredCenters.length})` : ""}</h2>
+             {filteredCenters.length === 0 ? <p className="discovery-section-empty">조건에 맞는 센터가 없어요.</p> : <>
+-              <div className="search-center-grid">{filteredCenters.slice(0, visibleCount).map((c) => <Link key={c.id} className="search-center-row" href={`/center/${c.id}`} prefetch={false} onClick={rememberSearchState}>
++              <div className="search-center-grid">{filteredCenters.slice(0, visibleCount).map((c, i) => <Link key={c.id} className="search-center-row" href={`/center/${c.id}`} prefetch={pfProp(i)} onPointerDown={PERF_PF === "intent" ? () => router.prefetch(`/center/${c.id}`) : undefined} onClick={rememberSearchState}>
+                 {c.photoUrl ? <img className="search-center-photo" loading="lazy" decoding="async" src={centerPhotoUrl(c.photoUrl) ?? ""} alt="" /> :
+                   <div className="search-center-badge" aria-hidden="true">{c.name.slice(0, 1)}</div>}
+                 <div className="search-center-info"><div className="search-center-name">{c.name}</div>
