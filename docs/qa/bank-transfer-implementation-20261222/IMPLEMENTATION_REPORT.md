@@ -1,6 +1,6 @@
 # 계좌이체(무통장입금) 구현 — 운영 기능 OFF / 법률·세무 검토 및 SQL 적용 대기 (2026-12-22)
 
-기준 main `9f8dca0a`. **운영 SQL 1·2·3 적용 완료(2026-12-22, 아래 §7) · SQL 4 미적용 · 서버 스위치 OFF · Production 환경변수 미변경 · 운영 기능 OFF · main 병합/배포 미실행.** 설계 문서는 같은 폴더의 `REPORT.md`(2026-12-11 설계), `SQL1_REVIEW.md`(SQL 1 rev3).
+기준 main `9f8dca0a`. **운영 SQL 1·2·3·4 모두 적용 완료(2026-12-22, 아래 §7; 2026-12-22 읽기 전용 Verify 재실행 전부 통과) · 서버 스위치 OFF · Production 환경변수 미변경 · 운영 기능 OFF · main 병합/배포 미실행.** 설계 문서는 같은 폴더의 `REPORT.md`(2026-12-11 설계), `SQL1_REVIEW.md`(SQL 1 rev3).
 
 ## 1. ON/OFF 구조 (fail-closed)
 | 계층 | 스위치 | 기본 | 역할 |
@@ -27,7 +27,7 @@
 - 구현하지 않은 것(범위 밖, 정책): 자동 입금확인, 자동 만료·취소·환불, 현금영수증 자동 발급, 부분·초과 입금 자동 처리(관리자 수동).
 - 변경 이력 관리: 센터 계좌는 `updated_by/updated_at` 만 기록(마지막 변경). **주문별 접수 당시 계좌는 주문에 스냅샷**으로 남아 분쟁 증빙이 된다. 계좌 변경 전체 이력 테이블은 후속 과제(TODO P2).
 
-## 3. SQL 1~4 (운영 미적용, 파일: `docs/qa/bank-transfer-implementation-20261222/sql/`)
+## 3. SQL 1~4 (운영 적용 완료 2026-12-22 — 재실행 금지, 파일: `docs/qa/bank-transfer-implementation-20261222/sql/`)
 각 SQL 마다 `.precheck.sql`(읽기 전용) · `.verify.sql`(읽기 전용) · `.rollback.sql` 포함. 적용은 **한 번에 하나, 승인 → 실행 → Verify → 다음.**
 | # | 파일 | 변경 대상 | 앱/기능 영향 | 선행 | 롤백 시 데이터 위험 |
 |---|---|---|---|---|---|
@@ -76,5 +76,5 @@
 | 2 `add_orders_bank_transfer_20261211.sql` | 10항목 전부 통과(기존 bank_transfer 주문 0건) | 완료 | 11/11 통과 · **서버 스위치 `enabled=false`** |
 | 3 `add_payments_bank_transfer_breakdown_20261211.sql` | 전부 통과 | 완료 | 통과(기존 payments 20건의 transfer_amount 변화 없음) |
 - 적용 후 상태: `bank_transfer_orders=0`, `deposit_accounts=0`, `server_switch_enabled=false`. 앱 코드(PR #300)는 미배포라 화면에 변화 없음.
-- **미적용**: SQL 4(만료 상품 대기 주문 처리, 계좌이체 ON 전에 필요 여부 판단), 서버 스위치 ON(법률·세무 검토 + 별도 승인).
+- **적용 완료**: SQL 4(만료 상품 대기 주문 처리, 2026-12-22 승인 후 적용·Verify 2/2). **미적용**: 서버 스위치 ON(`bank_transfer_settings.enabled=false` 유지, 법률·세무 검토 + 별도 승인).
 - 롤백: SQL 3 → 2 → 1 순서, 각 `.rollback.sql`(데이터가 있으면 중단·승인 필요).

@@ -4136,3 +4136,6 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - **P2(서버 보안 감사 2026-12-22)**: F1 `manager_dashboard_summary` 에 `pass.sales.view` 검사 추가(SQL 초안 `docs/qa/server-security-audit-20261222/sql/`, 운영 적용은 별도 승인) · F2 알림톡 규칙·템플릿 쓰기 정책을 `message.alimtalk.*` 권한으로 세분화(제품 결정 필요) · F3 `center_subscriptions` 청구키·카드 컬럼 조회 범위 축소(BILLING ON 전).
 - **P3(서버 보안 감사)**: SECURITY DEFINER 15개 `search_path` 고정·`anon` 실행 회수, `docs/launch-server-hardening-20261222` 문서 PR 병합, `check-signup-email` 계정 열거 점검.
 - **P2(Issue #296 PR-2b)**: `lib/supabaseClient.ts` 인증 저장소 어댑터 쓰기 실패 시 메모리 폴백 설계·보안 검토. PR-3·PR-2c 는 별도 PR 로 처리(`docs/qa/auth-stabilization-20261222/REPORT.md`).
+- [P0] 구독 RPC 서버 게이트 SQL(docs/qa/launch-server-hardening-20261222) 운영 적용 승인 후 PR #298 병합 판단
+- [P1] _is_owner_of_center search_path 고정(별도 승인)
+- **완료(2026-12-22)**: 구독 RPC 게이트 SQL Git 기록·계좌이체 SQL 1~4 적용 상태 대조. **남음**: `_is_owner_of_center` search_path 고정(미적용 초안, 승인 필요).
