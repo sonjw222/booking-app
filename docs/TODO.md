@@ -4152,3 +4152,5 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [P0] 구독 RPC 서버 게이트 SQL(docs/qa/launch-server-hardening-20261222) 운영 적용 승인 후 PR #298 병합 판단
 - [P1] _is_owner_of_center search_path 고정(별도 승인)
 - **완료(2026-12-22)**: 구독 RPC 게이트 SQL Git 기록·계좌이체 SQL 1~4 적용 상태 대조. **남음**: `_is_owner_of_center` search_path 고정(미적용 초안, 승인 필요).
+
+- [ ] (#292) 격리 baseline(DEV 10/27)의 reserve_class/cancel_reservation 본문이 운영과 다름 — SCHEMA_REPRODUCIBILITY_PLAN S1 에서 대조, Integration 자정 구간 fixture 점검
