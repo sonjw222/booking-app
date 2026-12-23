@@ -1,6 +1,8 @@
 # 격리 환경(CI) 재현 범위 점검 (2026-12-23)
 
 ## 사실
+> 정정(2026-12-23 후속): 아래 첫 항목은 `supabase/migrations/` 만 본 것이다. CI Integration/E2E 는 별도 `isolated-supabase/supabase/migrations/`(공유 DEV 스키마-only baseline + 격리 전용 보안 추가분)를 쓴다. 상세 비교·계획은 `SCHEMA_REPRODUCIBILITY_PLAN.md`.
+
 - `supabase/migrations/` 에는 파일이 **1개**(`20261011113106_admin_center_page_draft.sql`)뿐이고, 운영 migration 이력(수백 건)은 저장소에 없다. 즉 새 DB 를 `migrations` 로 초기화해도 운영 스키마·정책이 재현되지 않는다 — 이 상태는 이번 적용 이전부터 동일하며, 6건 적용으로 새로 생긴 차이가 아니다.
 - 6건 SQL 은 `docs/qa/**/sql/` 문서이며 `supabase/migrations`·package scripts·워크플로 어디에서도 자동 실행되지 않는다(`tests/sql/db-hardening-20261223.test.mjs` 가 B1~B3 에 대해 검증).
 - 운영 migration 이력 6건(20261223071529~20261223072146)은 ChatGPT 의 실행 과정에서 생성됐다. Git 에는 `docs/qa` 원문만 있다.

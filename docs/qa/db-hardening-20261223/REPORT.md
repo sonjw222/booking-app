@@ -32,7 +32,7 @@
 
 ## 적용 순서·의존성 (2026-12-23 보완)
 - **F1 이 `manager_dashboard_summary` 의 search_path 고정과 PUBLIC·anon 실행 회수까지 소유**한다. 따라서 B1(14개)·B2(12개)는 이 함수를 대상에서 **제외**했다. 결과: F1→B1→B2 와 B1→B2→F1 **어느 순서로 실행해도 충돌하지 않고**(F1 의 md5 가드도 깨지지 않음), B1·B2 롤백이 F1 의 설정을 되돌리지 않는다. 각 precheck/verify 는 dashboard 상태(`pre_F1` 감사 정의 / `post_F1` 고정+anon 회수)만 확인하고 그 외(`UNKNOWN`)면 false.
-- 권장 순서: F1 → B1 → F3 → B2 → B3 → F2. 롤백은 역순(B3 → B2 → B1 → F1). 각 단계: precheck → apply → verify → (문제 시) rollback. 앱 배포와 무관.
+- 권장 순서: F1 → B1 → F3 → B2 → B3 → F2. 롤백은 정확한 역순(F2 → B3 → B2 → F3 → B1 → F1; 개별 장애는 의존성 분석 후 필요한 SQL 만). 각 단계: precheck → apply → verify → (문제 시) rollback. 앱 배포와 무관.
 - B2 대상 12개(관리자·매니저 RPC), B1 대상 14개(위 12개 + `ensure_center_member`, `guard_center_status_change`).
 - **B3 변경 범위(2개 역할):** anon 의 INSERT·UPDATE·DELETE·TRUNCATE·REFERENCES·TRIGGER 회수 **및 authenticated 의 TRUNCATE·REFERENCES·TRIGGER 회수**(authenticated 의 SELECT·INSERT·UPDATE·DELETE 불변). 컬럼 단위 권한(운영 29개: `centers` anon·authenticated SELECT 컬럼, `center_reviews`·`reservations.member_memo`·`messages` 상태 컬럼 등)은 건드리지 않는다.
 - **유효 권한 검증:** `has_table_privilege`/`has_function_privilege`(PUBLIC·역할 상속 반영)로 apply 안의 사후 검증(실패 시 트랜잭션 취소)과 verify 모두 수행. 운영 실측: PUBLIC 쓰기 grant 0건, anon/authenticated 의 다른 역할 멤버십 없음.
