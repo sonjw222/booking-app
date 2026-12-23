@@ -15,7 +15,7 @@ async function quiet(page: Page, counter: { n: number }, ms = 500, max = 8000) {
   while (q * 100 < ms && Date.now() - t < max) { await page.waitForTimeout(100); if (counter.n === last) q++; else { q = 0; last = counter.n; } }
 }
 
-async function step(page: Page, counter: { n: number; api: number; docs: number; errs: number }, journey: string, name: string, run: number, action: () => Promise<void>, ready: () => Promise<void>): Promise<Step> {
+async function step(page: Page, counter: { n: number; api: number; docs: number; errs: number }, journey: string, name: string, run: number, action: () => Promise<void>, ready: () => Promise<unknown>): Promise<Step> {
   await page.evaluate(() => { (window as unknown as { __marker: number }).__marker = 1; });
   const a0 = counter.api, d0 = counter.docs, e0 = counter.errs;
   const t0 = Date.now();
