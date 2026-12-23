@@ -1,0 +1,30 @@
+diff --git a/lib/authAccount.ts b/lib/authAccount.ts
+index 63df5ea2..df7bc068 100644
+--- a/lib/authAccount.ts
++++ b/lib/authAccount.ts
+@@ -77,6 +77,7 @@ type AccountIdEntry = { uid: string; promise: Promise<string | null>; doneAt: nu
+ let accountIdEntry: AccountIdEntry | null = null;
+ let accountIdGeneration = 0;
+ let accountIdListenerRegistered = false;
++let guestInflight: Promise<string | null> | null = null;
+ 
+ export function invalidateMyAccountIdCache(): void {
+   accountIdGeneration += 1;
+@@ -87,7 +88,7 @@ function registerAccountIdInvalidation(): void {
+   if (accountIdListenerRegistered || typeof window === "undefined") return;
+   if (typeof supabase.auth?.onAuthStateChange !== "function") return;
+   accountIdListenerRegistered = true;
+-  supabase.auth.onAuthStateChange(() => { invalidateMyAccountIdCache(); });
++  supabase.auth.onAuthStateChange((ev) => { console.log("[AUTHEVT]", ev, Math.round(performance.now())); if (ev === "INITIAL_SESSION") return; invalidateMyAccountIdCache(); });
+ }
+ 
+ async function fetchMyAccountIdOnce(): Promise<string | null> {
+@@ -108,7 +109,7 @@ async function currentSessionUserId(): Promise<string | null> {
+ 
+ export async function getMyAccountId(): Promise<string | null> {
+   const uid = await currentSessionUserId();
+-  if (!uid) return fetchMyAccountIdOnce(); // 세션 확인 불가/없음 — 기존과 동일하게 매번 서버에 물어본다(캐시 없음)
++  if (!uid) { if (!guestInflight) guestInflight = fetchMyAccountIdOnce().finally(() => { guestInflight = null; }); return guestInflight; } // 세션 확인 불가/없음 — 기존과 동일하게 매번 서버에 물어본다(캐시 없음)
+   registerAccountIdInvalidation();
+   const now = Date.now();
+   const entry = accountIdEntry;
