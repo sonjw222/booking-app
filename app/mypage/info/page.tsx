@@ -10,9 +10,10 @@
 
 import { errMsg } from "../../components/errorMessage";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../../lib/supabaseClient";
-import { deactivateCurrentAccount } from "../../../lib/accountDeletion";
+import { deactivateCurrentAccount, clearLocalSessionAfterDeletion, AccountDeletionError, WITHDRAW_LOCAL_CLEAR_FAILED_MESSAGE } from "../../../lib/accountDeletion";
+import { isStorageError, LOGIN_STORAGE_ERROR_MESSAGE } from "../../../lib/authStorageError";
 import { fetchMyAccountInfo, logout, setMyMarketingConsent } from "../../../lib/mypage";
 import { createAccountLinkCode, linkAccountsByCode } from "../../../lib/accountLinking";
 
@@ -56,6 +57,8 @@ export default function MyInfoPage() {
   const [withdrawPassword, setWithdrawPassword] = useState("");
   const [withdrawConfirmText, setWithdrawConfirmText] = useState("");
   const [withdrawing, setWithdrawing] = useState(false);
+  const withdrawInflightRef = useRef(false);   // 동기 중복 요청 방지(state 는 렌더 후 반영)
+  const [withdrawnLocalPending, setWithdrawnLocalPending] = useState(false);   // 탈퇴는 완료, 이 기기 세션 정리만 남음
   const [withdrawMessage, setWithdrawMessage] = useState<{ type: "error" | "ok"; text: string } | null>(null);
 
   // 계정 연동(Account Linking) — 코드를 만든 계정이 남고, 입력한 계정이 합쳐진다.
@@ -115,10 +118,25 @@ export default function MyInfoPage() {
     setMessage({ type: "ok", text: "비밀번호가 변경됐어요." });
   }
 
-  async function withdraw() {
-    if (withdrawing) return;
-    setWithdrawMessage(null);
+  async function retryLocalClear() {
+    if (withdrawInflightRef.current) return;
+    withdrawInflightRef.current = true;
+    setWithdrawing(true);
+    try {
+      if (await clearLocalSessionAfterDeletion()) {
+        window.location.href = "/login?withdrawn=1";
+        return;
+      }
+      setWithdrawMessage({ type: "error", text: WITHDRAW_LOCAL_CLEAR_FAILED_MESSAGE });
+    } finally {
+      withdrawInflightRef.current = false;
+      setWithdrawing(false);
+    }
+  }
 
+  async function withdraw() {
+    if (withdrawInflightRef.current || withdrawnLocalPending) return;
+    setWithdrawMessage(null);
     if (isEmailProvider) {
       if (!withdrawPassword) {
         setWithdrawMessage({ type: "error", text: "본인 확인을 위해 현재 비밀번호를 입력해주세요" });
@@ -128,29 +146,45 @@ export default function MyInfoPage() {
         setWithdrawMessage({ type: "error", text: "계정 정보를 불러오지 못했어요. 새로고침 후 다시 시도해주세요" });
         return;
       }
-      setWithdrawing(true);
-      const { error: reauthErr } = await supabase.auth.signInWithPassword({ email, password: withdrawPassword });
-      if (reauthErr) {
-        setWithdrawing(false);
-        setWithdrawMessage({ type: "error", text: "비밀번호가 올바르지 않아요" });
-        return;
-      }
     } else if (withdrawConfirmText !== WITHDRAW_CONFIRM_PHRASE) {
       setWithdrawMessage({ type: "error", text: `확인을 위해 "${WITHDRAW_CONFIRM_PHRASE}"를 정확히 입력해주세요` });
       return;
-    } else {
-      setWithdrawing(true);
     }
-
+    withdrawInflightRef.current = true;
+    setWithdrawing(true);
+    let keepLoading = false;
     try {
-      await deactivateCurrentAccount();
-    } catch (e) {
-      setWithdrawing(false);
-      setWithdrawMessage({ type: "error", text: errMsg(e) || "탈퇴 처리에 실패했어요" });
-      return;
+      if (isEmailProvider) {
+        let reauthFailed = false;
+        try {
+          const { error: reauthErr } = await supabase.auth.signInWithPassword({ email: email!, password: withdrawPassword });
+          reauthFailed = !!reauthErr;
+        } catch (e) {
+          setWithdrawMessage({ type: "error", text: isStorageError(e) ? LOGIN_STORAGE_ERROR_MESSAGE : "본인 확인에 실패했어요. 잠시 후 다시 시도해주세요" });
+          return;
+        }
+        if (reauthFailed) {
+          setWithdrawMessage({ type: "error", text: "비밀번호가 올바르지 않아요" });
+          return;
+        }
+      }
+      try {
+        const outcome = await deactivateCurrentAccount();
+        if (outcome.localCleared) {
+          keepLoading = true;   // 이동 중 재클릭 방지
+          window.location.href = "/login?withdrawn=1";
+          return;
+        }
+        // 탈퇴는 완료 — 탈퇴 요청은 다시 보내지 않고 로컬 정리만 재시도하게 한다.
+        setWithdrawnLocalPending(true);
+        setWithdrawMessage({ type: "error", text: WITHDRAW_LOCAL_CLEAR_FAILED_MESSAGE });
+      } catch (e) {
+        setWithdrawMessage({ type: "error", text: e instanceof AccountDeletionError ? e.message : "탈퇴 처리에 실패했어요" });
+      }
+    } finally {
+      withdrawInflightRef.current = false;
+      if (!keepLoading) setWithdrawing(false);
     }
-
-    window.location.href = "/login?withdrawn=1";
   }
 
   async function handleCreateLinkCode() {
@@ -342,8 +376,8 @@ export default function MyInfoPage() {
             )}
 
             {withdrawMessage && <div className={`auth-msg ${withdrawMessage.type}`}>{withdrawMessage.text}</div>}
-            <button className="danger-btn" onClick={withdraw} disabled={withdrawing}>
-              {withdrawing ? "탈퇴 처리 중..." : "탈퇴하기"}
+            <button className="danger-btn" onClick={withdrawnLocalPending ? retryLocalClear : withdraw} disabled={withdrawing}>
+              {withdrawing ? "탈퇴 처리 중..." : withdrawnLocalPending ? "로그아웃 다시 시도" : "탈퇴하기"}
             </button>
           </div>
         </>
