@@ -1,0 +1,863 @@
+{
+ "meta": {
+  "at": "2026-12-23T20:13:04.811Z",
+  "port": "3440",
+  "runs": 5,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100,
+  "mode": "nav",
+  "note": "mock Supabase, fake URL. renderMs 는 프로파일링 빌드(PORT=3441)에서만 의미 있음(일반 빌드는 0)."
+ },
+ "results": [
+  {
+   "scenario": "home→검색 탭→뒤로",
+   "run": 1,
+   "requests": 12,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET centers",
+    "GET classes",
+    "HEAD manager_centers",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "home→검색 탭→뒤로",
+   "run": 2,
+   "requests": 12,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET centers",
+    "GET classes",
+    "HEAD manager_centers",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "home→검색 탭→뒤로",
+   "run": 3,
+   "requests": 12,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET centers",
+    "GET classes",
+    "HEAD manager_centers",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "home→검색 탭→뒤로",
+   "run": 4,
+   "requests": 12,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET centers",
+    "GET classes",
+    "HEAD manager_centers",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "home→검색 탭→뒤로",
+   "run": 5,
+   "requests": 12,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET centers",
+    "GET classes",
+    "HEAD manager_centers",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "홈→센터→뒤로",
+   "run": 1,
+   "requests": 13,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "POST rpc/my_account_id",
+    "GET profiles",
+    "HEAD manager_centers",
+    "GET centers",
+    "GET classes",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "홈→센터→뒤로",
+   "run": 2,
+   "requests": 13,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "POST rpc/my_account_id",
+    "GET profiles",
+    "HEAD manager_centers",
+    "GET centers",
+    "GET classes",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "홈→센터→뒤로",
+   "run": 3,
+   "requests": 13,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "POST rpc/my_account_id",
+    "GET profiles",
+    "HEAD manager_centers",
+    "GET centers",
+    "GET classes",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "홈→센터→뒤로",
+   "run": 4,
+   "requests": 13,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "POST rpc/my_account_id",
+    "GET profiles",
+    "HEAD manager_centers",
+    "GET centers",
+    "GET classes",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "홈→센터→뒤로",
+   "run": 5,
+   "requests": 13,
+   "commits": 6,
+   "detail": [
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "POST rpc/my_account_id",
+    "GET profiles",
+    "HEAD manager_centers",
+    "GET centers",
+    "GET classes",
+    "GET memberships",
+    "GET classes",
+    "GET class_reservation_counts",
+    "GET classes",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "예약→마이페이지 탭→뒤로 (이동 실패)",
+   "run": 1,
+   "requests": -1,
+   "commits": -1,
+   "detail": [
+    "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href="
+   ]
+  },
+  {
+   "scenario": "예약→마이페이지 탭→뒤로 (이동 실패)",
+   "run": 2,
+   "requests": -1,
+   "commits": -1,
+   "detail": [
+    "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href="
+   ]
+  },
+  {
+   "scenario": "예약→마이페이지 탭→뒤로 (이동 실패)",
+   "run": 3,
+   "requests": -1,
+   "commits": -1,
+   "detail": [
+    "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href="
+   ]
+  },
+  {
+   "scenario": "예약→마이페이지 탭→뒤로 (이동 실패)",
+   "run": 4,
+   "requests": -1,
+   "commits": -1,
+   "detail": [
+    "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href="
+   ]
+  },
+  {
+   "scenario": "예약→마이페이지 탭→뒤로 (이동 실패)",
+   "run": 5,
+   "requests": -1,
+   "commits": -1,
+   "detail": [
+    "TimeoutError: locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href="
+   ]
+  },
+  {
+   "scenario": "관리자 홈→회원 목록→뒤로",
+   "run": 1,
+   "requests": 6,
+   "commits": 6,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers",
+    "GET classes",
+    "POST rpc/manager_dashboard_summary",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "관리자 홈→회원 목록→뒤로",
+   "run": 2,
+   "requests": 6,
+   "commits": 6,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers",
+    "GET classes",
+    "POST rpc/manager_dashboard_summary",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "관리자 홈→회원 목록→뒤로",
+   "run": 3,
+   "requests": 6,
+   "commits": 6,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers",
+    "GET classes",
+    "POST rpc/manager_dashboard_summary",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "관리자 홈→회원 목록→뒤로",
+   "run": 4,
+   "requests": 6,
+   "commits": 6,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers",
+    "GET classes",
+    "POST rpc/manager_dashboard_summary",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "관리자 홈→회원 목록→뒤로",
+   "run": 5,
+   "requests": 6,
+   "commits": 6,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers",
+    "GET classes",
+    "POST rpc/manager_dashboard_summary",
+    "GET class_reservation_counts"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 10s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 10s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 10s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 10s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 10s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 360s 가장)",
+   "run": 1,
+   "requests": 15,
+   "commits": 6,
+   "detail": [
+    "GET /auth/v1/user",
+    "POST rpc/my_account_id",
+    "POST rpc/usable_memberships_for_classes",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET center_settings",
+    "GET classes",
+    "GET member_center_colors",
+    "GET center_settings",
+    "GET center_holidays",
+    "GET class_reservation_counts",
+    "GET reservations",
+    "POST rpc/class_trainer_names",
+    "POST rpc/usable_memberships_for_classes"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 360s 가장)",
+   "run": 2,
+   "requests": 15,
+   "commits": 6,
+   "detail": [
+    "GET /auth/v1/user",
+    "POST rpc/my_account_id",
+    "POST rpc/usable_memberships_for_classes",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET center_settings",
+    "GET classes",
+    "GET member_center_colors",
+    "GET center_settings",
+    "GET center_holidays",
+    "GET class_reservation_counts",
+    "GET reservations",
+    "POST rpc/class_trainer_names",
+    "POST rpc/usable_memberships_for_classes"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 360s 가장)",
+   "run": 3,
+   "requests": 15,
+   "commits": 6,
+   "detail": [
+    "GET /auth/v1/user",
+    "POST rpc/my_account_id",
+    "POST rpc/usable_memberships_for_classes",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET center_settings",
+    "GET classes",
+    "GET member_center_colors",
+    "GET center_settings",
+    "GET center_holidays",
+    "GET class_reservation_counts",
+    "GET reservations",
+    "POST rpc/class_trainer_names",
+    "POST rpc/usable_memberships_for_classes"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 360s 가장)",
+   "run": 4,
+   "requests": 15,
+   "commits": 6,
+   "detail": [
+    "GET /auth/v1/user",
+    "POST rpc/my_account_id",
+    "POST rpc/usable_memberships_for_classes",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET center_settings",
+    "GET classes",
+    "GET member_center_colors",
+    "GET center_settings",
+    "GET center_holidays",
+    "GET class_reservation_counts",
+    "GET reservations",
+    "POST rpc/class_trainer_names",
+    "POST rpc/usable_memberships_for_classes"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 예약 (숨김 360s 가장)",
+   "run": 5,
+   "requests": 15,
+   "commits": 6,
+   "detail": [
+    "GET /auth/v1/user",
+    "POST rpc/my_account_id",
+    "POST rpc/usable_memberships_for_classes",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET center_settings",
+    "GET classes",
+    "GET member_center_colors",
+    "GET center_settings",
+    "GET center_holidays",
+    "GET class_reservation_counts",
+    "GET reservations",
+    "POST rpc/class_trainer_names",
+    "POST rpc/usable_memberships_for_classes"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 10s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 10s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 10s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 10s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 10s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 360s 가장)",
+   "run": 1,
+   "requests": 8,
+   "commits": 1,
+   "detail": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET reservations",
+    "GET payments"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 360s 가장)",
+   "run": 2,
+   "requests": 8,
+   "commits": 1,
+   "detail": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET reservations",
+    "GET payments"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 360s 가장)",
+   "run": 3,
+   "requests": 8,
+   "commits": 1,
+   "detail": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET reservations",
+    "GET payments"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 360s 가장)",
+   "run": 4,
+   "requests": 8,
+   "commits": 1,
+   "detail": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET reservations",
+    "GET payments"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 마이페이지 (숨김 360s 가장)",
+   "run": 5,
+   "requests": 8,
+   "commits": 1,
+   "detail": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET profiles",
+    "GET memberships",
+    "GET reservations",
+    "GET payments"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 10s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 10s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 10s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 10s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 10s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 360s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 360s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 360s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 360s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 홈(회원) (숨김 360s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 10s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 10s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 10s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 10s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 10s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 360s 가장)",
+   "run": 1,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 360s 가장)",
+   "run": 2,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 360s 가장)",
+   "run": 3,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 360s 가장)",
+   "run": 4,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 홈 (숨김 360s 가장)",
+   "run": 5,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 10s 가장)",
+   "run": 1,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 10s 가장)",
+   "run": 2,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 10s 가장)",
+   "run": 3,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 10s 가장)",
+   "run": 4,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 10s 가장)",
+   "run": 5,
+   "requests": 0,
+   "commits": 0,
+   "detail": []
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 360s 가장)",
+   "run": 1,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 360s 가장)",
+   "run": 2,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 360s 가장)",
+   "run": 3,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 360s 가장)",
+   "run": 4,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  },
+  {
+   "scenario": "탭 복귀 관리자 수업 (숨김 360s 가장)",
+   "run": 5,
+   "requests": 3,
+   "commits": 0,
+   "detail": [
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET manager_centers"
+   ]
+  }
+ ]
+}

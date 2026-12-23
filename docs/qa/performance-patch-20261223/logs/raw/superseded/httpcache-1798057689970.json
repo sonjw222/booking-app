@@ -1,0 +1,64 @@
+{
+ "meta": {
+  "at": "2026-12-23T20:28:09.970Z",
+  "appPort": "3440",
+  "runs": 1,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100,
+  "note": "HTTP 캐시 켜짐(page.route 미사용). mock Supabase=로컬 HTTPS. 첫 방문은 빈 캐시."
+ },
+ "results": [
+  {
+   "screen": "mgr-classes",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 1028,
+    "load": 627,
+    "settled": 1854,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 668,
+    "load": 250,
+    "settled": 1478,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 9
+   }
+  }
+ ],
+ "diag": []
+}

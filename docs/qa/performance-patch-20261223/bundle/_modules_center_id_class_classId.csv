@@ -1,0 +1,13 @@
+module,rawKB,moduleGzKB(approx)
+lib/reservations.ts,10.4,3.8
+app/center/[id]/class/[classId]/page.tsx,10.2,2.9
+lib/classDetail.ts,3.6,1.7
+lib/classViewer.ts,1.8,1.0
+lib/instructorDisplay.ts,0.5,0.4
+lib/kst.ts,0.5,0.3
+app/components/Loading.tsx,1.0,0.3
+app/components/BackButton.tsx,0.4,0.3
+lib/passNameDisplay.ts,0.4,0.3
+app/components/ErrorState.tsx,0.4,0.2
+app/components/EmptyState.tsx,0.4,0.2
+lib/reservationNav.ts,0.2,0.2

@@ -1,0 +1,244 @@
+{
+ "meta": {
+  "at": "2026-12-23T20:14:32.481Z",
+  "port": "3440",
+  "runs": 3,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100,
+  "mode": "parse",
+  "note": "mock Supabase, fake URL. renderMs 는 프로파일링 빌드(PORT=3441)에서만 의미 있음(일반 빌드는 0)."
+ },
+ "results": [
+  {
+   "screen": "home",
+   "run": 1,
+   "compileMs": 1.3,
+   "evalMs": 109.4,
+   "scriptMs": 72,
+   "parseBgMs": 592.9
+  },
+  {
+   "screen": "home",
+   "run": 2,
+   "compileMs": 1.5,
+   "evalMs": 115.1,
+   "scriptMs": 78.5,
+   "parseBgMs": 581
+  },
+  {
+   "screen": "home",
+   "run": 3,
+   "compileMs": 3.2,
+   "evalMs": 119.7,
+   "scriptMs": 73,
+   "parseBgMs": 581
+  },
+  {
+   "screen": "search",
+   "run": 1,
+   "compileMs": 0.6,
+   "evalMs": 107.8,
+   "scriptMs": 59.8,
+   "parseBgMs": 593.5
+  },
+  {
+   "screen": "search",
+   "run": 2,
+   "compileMs": 2.7,
+   "evalMs": 110.6,
+   "scriptMs": 62,
+   "parseBgMs": 568.1
+  },
+  {
+   "screen": "search",
+   "run": 3,
+   "compileMs": 0.4,
+   "evalMs": 113.7,
+   "scriptMs": 60.2,
+   "parseBgMs": 573.7
+  },
+  {
+   "screen": "center",
+   "run": 1,
+   "compileMs": 0.5,
+   "evalMs": 121.9,
+   "scriptMs": 63.6,
+   "parseBgMs": 621.7
+  },
+  {
+   "screen": "center",
+   "run": 2,
+   "compileMs": 1.8,
+   "evalMs": 126.8,
+   "scriptMs": 72.8,
+   "parseBgMs": 619.3
+  },
+  {
+   "screen": "center",
+   "run": 3,
+   "compileMs": 1.8,
+   "evalMs": 121.1,
+   "scriptMs": 61.2,
+   "parseBgMs": 629.9
+  },
+  {
+   "screen": "reservation",
+   "run": 1,
+   "compileMs": 1.9,
+   "evalMs": 111.2,
+   "scriptMs": 80.2,
+   "parseBgMs": 565.7
+  },
+  {
+   "screen": "reservation",
+   "run": 2,
+   "compileMs": 1.7,
+   "evalMs": 119.1,
+   "scriptMs": 83.2,
+   "parseBgMs": 578.7
+  },
+  {
+   "screen": "reservation",
+   "run": 3,
+   "compileMs": 0.9,
+   "evalMs": 112.1,
+   "scriptMs": 81.1,
+   "parseBgMs": 569.9
+  },
+  {
+   "screen": "cart",
+   "run": 1,
+   "compileMs": 1.1,
+   "evalMs": 121.1,
+   "scriptMs": 66.8,
+   "parseBgMs": 616.2
+  },
+  {
+   "screen": "cart",
+   "run": 2,
+   "compileMs": 0.9,
+   "evalMs": 126.2,
+   "scriptMs": 67.5,
+   "parseBgMs": 627
+  },
+  {
+   "screen": "cart",
+   "run": 3,
+   "compileMs": 2.9,
+   "evalMs": 126.7,
+   "scriptMs": 69.1,
+   "parseBgMs": 616.9
+  },
+  {
+   "screen": "mypage",
+   "run": 1,
+   "compileMs": 2.8,
+   "evalMs": 115,
+   "scriptMs": 61.9,
+   "parseBgMs": 622.2
+  },
+  {
+   "screen": "mypage",
+   "run": 2,
+   "compileMs": 1.6,
+   "evalMs": 125.3,
+   "scriptMs": 59.7,
+   "parseBgMs": 639.6
+  },
+  {
+   "screen": "mypage",
+   "run": 3,
+   "compileMs": 0.4,
+   "evalMs": 114.8,
+   "scriptMs": 58.8,
+   "parseBgMs": 638.5
+  },
+  {
+   "screen": "mgr-home",
+   "run": 1,
+   "compileMs": 1.1,
+   "evalMs": 114.2,
+   "scriptMs": 85.6,
+   "parseBgMs": 563
+  },
+  {
+   "screen": "mgr-home",
+   "run": 2,
+   "compileMs": 2,
+   "evalMs": 106,
+   "scriptMs": 85.7,
+   "parseBgMs": 546.3
+  },
+  {
+   "screen": "mgr-home",
+   "run": 3,
+   "compileMs": 0.5,
+   "evalMs": 107.1,
+   "scriptMs": 87,
+   "parseBgMs": 555.6
+  },
+  {
+   "screen": "mgr-members",
+   "run": 1,
+   "compileMs": 1.8,
+   "evalMs": 73.5,
+   "scriptMs": 111.3,
+   "parseBgMs": 580.2
+  },
+  {
+   "screen": "mgr-members",
+   "run": 2,
+   "compileMs": 1,
+   "evalMs": 114.9,
+   "scriptMs": 77.1,
+   "parseBgMs": 578.3
+  },
+  {
+   "screen": "mgr-members",
+   "run": 3,
+   "compileMs": 1.2,
+   "evalMs": 93.3,
+   "scriptMs": 97.8,
+   "parseBgMs": 571.1
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 1,
+   "compileMs": 0.6,
+   "evalMs": 88.3,
+   "scriptMs": 106.4,
+   "parseBgMs": 603.9
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 2,
+   "compileMs": 1.4,
+   "evalMs": 91.8,
+   "scriptMs": 106.4,
+   "parseBgMs": 568.7
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 3,
+   "compileMs": 1.9,
+   "evalMs": 113.5,
+   "scriptMs": 80.9,
+   "parseBgMs": 582.8
+  }
+ ]
+}

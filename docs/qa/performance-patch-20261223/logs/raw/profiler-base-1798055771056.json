@@ -1,0 +1,3898 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:56:11.056Z",
+  "port": "3440",
+  "runs": 5,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100,
+  "mode": "base",
+  "note": "mock Supabase, fake URL. renderMs 는 프로파일링 빌드(PORT=3441)에서만 의미 있음(일반 빌드는 0)."
+ },
+ "results": [
+  {
+   "screen": "home",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 21,
+    "wallMs": 1177,
+    "script": 70,
+    "task": 364,
+    "layout": 45,
+    "recalc": 8,
+    "heapMB": 5.4,
+    "domNodes": 322,
+    "bytesJs": 705
+   },
+   "steps": [
+    {
+     "name": "카테고리 칩 클릭(이동 전 hover/press)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "home",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 1,
+    "requests": 21,
+    "wallMs": 1197,
+    "script": 81,
+    "task": 372,
+    "layout": 47,
+    "recalc": 12,
+    "heapMB": 5.3,
+    "domNodes": 322,
+    "bytesJs": 749
+   },
+   "steps": [
+    {
+     "name": "카테고리 칩 클릭(이동 전 hover/press)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "home",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 1,
+    "requests": 21,
+    "wallMs": 1180,
+    "script": 69,
+    "task": 355,
+    "layout": 46,
+    "recalc": 9,
+    "heapMB": 5.4,
+    "domNodes": 322,
+    "bytesJs": 705
+   },
+   "steps": [
+    {
+     "name": "카테고리 칩 클릭(이동 전 hover/press)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "home",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 2,
+    "requests": 21,
+    "wallMs": 1190,
+    "script": 82,
+    "task": 378,
+    "layout": 46,
+    "recalc": 10,
+    "heapMB": 5.4,
+    "domNodes": 322,
+    "bytesJs": 749
+   },
+   "steps": [
+    {
+     "name": "카테고리 칩 클릭(이동 전 hover/press)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "home",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 21,
+    "wallMs": 1181,
+    "script": 69,
+    "task": 358,
+    "layout": 44,
+    "recalc": 9,
+    "heapMB": 5.4,
+    "domNodes": 322,
+    "bytesJs": 749
+   },
+   "steps": [
+    {
+     "name": "카테고리 칩 클릭(이동 전 hover/press)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "HEAD notifications",
+    "GET home_banners",
+    "GET service_categories",
+    "GET profiles",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "search",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 9,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 6,
+    "wallMs": 1145,
+    "script": 57,
+    "task": 296,
+    "layout": 18,
+    "recalc": 16,
+    "heapMB": 4.4,
+    "domNodes": 120,
+    "bytesJs": 727
+   },
+   "steps": [
+    {
+     "name": "키워드 입력 '요가'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 993
+    },
+    {
+     "name": "결과 종류(scope) 전환",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "키워드 지움",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 11
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET service_categories",
+    "GET centers",
+    "GET center_reviews"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "search",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 9,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 6,
+    "wallMs": 1158,
+    "script": 59,
+    "task": 297,
+    "layout": 17,
+    "recalc": 15,
+    "heapMB": 4.4,
+    "domNodes": 120,
+    "bytesJs": 727
+   },
+   "steps": [
+    {
+     "name": "키워드 입력 '요가'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 989
+    },
+    {
+     "name": "결과 종류(scope) 전환",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "키워드 지움",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 7
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET service_categories",
+    "GET centers",
+    "GET center_reviews"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "search",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 9,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 6,
+    "wallMs": 1148,
+    "script": 56,
+    "task": 298,
+    "layout": 19,
+    "recalc": 17,
+    "heapMB": 4.4,
+    "domNodes": 120,
+    "bytesJs": 727
+   },
+   "steps": [
+    {
+     "name": "키워드 입력 '요가'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 991
+    },
+    {
+     "name": "결과 종류(scope) 전환",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "키워드 지움",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 10
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET service_categories",
+    "GET centers",
+    "GET center_reviews"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "search",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 9,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 6,
+    "wallMs": 1161,
+    "script": 53,
+    "task": 295,
+    "layout": 18,
+    "recalc": 16,
+    "heapMB": 4.4,
+    "domNodes": 120,
+    "bytesJs": 727
+   },
+   "steps": [
+    {
+     "name": "키워드 입력 '요가'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 985
+    },
+    {
+     "name": "결과 종류(scope) 전환",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    },
+    {
+     "name": "키워드 지움",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 9
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET service_categories",
+    "GET centers",
+    "GET center_reviews"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "search",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 9,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 6,
+    "wallMs": 1140,
+    "script": 56,
+    "task": 282,
+    "layout": 17,
+    "recalc": 19,
+    "heapMB": 4.4,
+    "domNodes": 120,
+    "bytesJs": 727
+   },
+   "steps": [
+    {
+     "name": "키워드 입력 '요가'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 984
+    },
+    {
+     "name": "결과 종류(scope) 전환",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "키워드 지움",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 10
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET service_categories",
+    "GET centers",
+    "GET center_reviews"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "center",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1105,
+    "script": 57,
+    "task": 347,
+    "layout": 40,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 748
+   },
+   "steps": [
+    {
+     "name": "지도 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 33
+    },
+    {
+     "name": "지도 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 15
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "center",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1075,
+    "script": 59,
+    "task": 342,
+    "layout": 39,
+    "recalc": 10,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 705
+   },
+   "steps": [
+    {
+     "name": "지도 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 36
+    },
+    {
+     "name": "지도 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "center",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1107,
+    "script": 76,
+    "task": 359,
+    "layout": 36,
+    "recalc": 10,
+    "heapMB": 4.9,
+    "domNodes": 139,
+    "bytesJs": 779
+   },
+   "steps": [
+    {
+     "name": "지도 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 40
+    },
+    {
+     "name": "지도 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "center",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1104,
+    "script": 63,
+    "task": 348,
+    "layout": 38,
+    "recalc": 8,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 749
+   },
+   "steps": [
+    {
+     "name": "지도 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 39
+    },
+    {
+     "name": "지도 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 18
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "center",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1077,
+    "script": 55,
+    "task": 339,
+    "layout": 40,
+    "recalc": 10,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 707
+   },
+   "steps": [
+    {
+     "name": "지도 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 37
+    },
+    {
+     "name": "지도 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "pass",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1070,
+    "script": 60,
+    "task": 334,
+    "layout": 38,
+    "recalc": 10,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 749
+   },
+   "steps": [
+    {
+     "name": "구매 시트 열기(상품 12개)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 168
+    },
+    {
+     "name": "상품 검색 입력 '하타 3'",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 424
+    },
+    {
+     "name": "상품 설명(ⓘ) 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "상품 설명 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 27
+    },
+    {
+     "name": "구매 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "pass",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1093,
+    "script": 61,
+    "task": 348,
+    "layout": 38,
+    "recalc": 11,
+    "heapMB": 4.9,
+    "domNodes": 139,
+    "bytesJs": 809
+   },
+   "steps": [
+    {
+     "name": "구매 시트 열기(상품 12개)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 164
+    },
+    {
+     "name": "상품 검색 입력 '하타 3'",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 424
+    },
+    {
+     "name": "상품 설명(ⓘ) 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 16
+    },
+    {
+     "name": "상품 설명 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "구매 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "pass",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1078,
+    "script": 63,
+    "task": 337,
+    "layout": 37,
+    "recalc": 10,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 736
+   },
+   "steps": [
+    {
+     "name": "구매 시트 열기(상품 12개)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 167
+    },
+    {
+     "name": "상품 검색 입력 '하타 3'",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 411
+    },
+    {
+     "name": "상품 설명(ⓘ) 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "상품 설명 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "구매 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 15
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "pass",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1083,
+    "script": 60,
+    "task": 341,
+    "layout": 38,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 779
+   },
+   "steps": [
+    {
+     "name": "구매 시트 열기(상품 12개)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 170
+    },
+    {
+     "name": "상품 검색 입력 '하타 3'",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 406
+    },
+    {
+     "name": "상품 설명(ⓘ) 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "상품 설명 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "구매 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "pass",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 18,
+    "wallMs": 1075,
+    "script": 59,
+    "task": 342,
+    "layout": 42,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 139,
+    "bytesJs": 772
+   },
+   "steps": [
+    {
+     "name": "구매 시트 열기(상품 12개)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 174
+    },
+    {
+     "name": "상품 검색 입력 '하타 3'",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 418
+    },
+    {
+     "name": "상품 설명(ⓘ) 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "상품 설명 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 29
+    },
+    {
+     "name": "구매 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET centers",
+    "GET center_reviews",
+    "GET class_allowed_products",
+    "GET membership_schedule_rules",
+    "GET profiles",
+    "GET accounts"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "reservation",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1294,
+    "script": 75,
+    "task": 391,
+    "layout": 71,
+    "recalc": 13,
+    "heapMB": 5.4,
+    "domNodes": 397,
+    "bytesJs": 702
+   },
+   "steps": [
+    {
+     "name": "필터 '오후'",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 41
+    },
+    {
+     "name": "필터 '잔여석만' 토글",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 23
+    },
+    {
+     "name": "필터 해제('전체')",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "날짜 변경(다음 날 선택)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 9,
+     "wallMs": 557
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 12,
+     "wallMs": 553
+    },
+    {
+     "name": "센터 선택 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "센터 선택 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 16
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET center_settings",
+    "GET member_center_colors",
+    "GET center_holidays",
+    "GET reservations",
+    "POST rpc/usable_memberships_for_classes"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "reservation",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1291,
+    "script": 78,
+    "task": 390,
+    "layout": 65,
+    "recalc": 14,
+    "heapMB": 5.4,
+    "domNodes": 397,
+    "bytesJs": 710
+   },
+   "steps": [
+    {
+     "name": "필터 '오후'",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 44
+    },
+    {
+     "name": "필터 '잔여석만' 토글",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "필터 해제('전체')",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 26
+    },
+    {
+     "name": "날짜 변경(다음 날 선택)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 9,
+     "wallMs": 558
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 12,
+     "wallMs": 555
+    },
+    {
+     "name": "센터 선택 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 23
+    },
+    {
+     "name": "센터 선택 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 18
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET center_settings",
+    "GET member_center_colors",
+    "GET center_holidays",
+    "GET reservations",
+    "POST rpc/usable_memberships_for_classes"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "reservation",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1298,
+    "script": 76,
+    "task": 376,
+    "layout": 63,
+    "recalc": 14,
+    "heapMB": 5.4,
+    "domNodes": 397,
+    "bytesJs": 747
+   },
+   "steps": [
+    {
+     "name": "필터 '오후'",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 41
+    },
+    {
+     "name": "필터 '잔여석만' 토글",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 27
+    },
+    {
+     "name": "필터 해제('전체')",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 27
+    },
+    {
+     "name": "날짜 변경(다음 날 선택)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 29
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 9,
+     "wallMs": 557
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 12,
+     "wallMs": 555
+    },
+    {
+     "name": "센터 선택 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 23
+    },
+    {
+     "name": "센터 선택 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 15
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET center_settings",
+    "GET member_center_colors",
+    "GET center_holidays",
+    "GET reservations",
+    "POST rpc/usable_memberships_for_classes"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "reservation",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1327,
+    "script": 79,
+    "task": 416,
+    "layout": 65,
+    "recalc": 13,
+    "heapMB": 5.4,
+    "domNodes": 397,
+    "bytesJs": 747
+   },
+   "steps": [
+    {
+     "name": "필터 '오후'",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 46
+    },
+    {
+     "name": "필터 '잔여석만' 토글",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    },
+    {
+     "name": "필터 해제('전체')",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    },
+    {
+     "name": "날짜 변경(다음 날 선택)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 23
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 9,
+     "wallMs": 555
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 12,
+     "wallMs": 550
+    },
+    {
+     "name": "센터 선택 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "센터 선택 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 17
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET center_settings",
+    "GET member_center_colors",
+    "GET center_holidays",
+    "GET reservations",
+    "POST rpc/usable_memberships_for_classes"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "reservation",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1294,
+    "script": 82,
+    "task": 396,
+    "layout": 65,
+    "recalc": 13,
+    "heapMB": 5.5,
+    "domNodes": 397,
+    "bytesJs": 703
+   },
+   "steps": [
+    {
+     "name": "필터 '오후'",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 45
+    },
+    {
+     "name": "필터 '잔여석만' 토글",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "필터 해제('전체')",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "날짜 변경(다음 날 선택)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 30
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 9,
+     "wallMs": 560
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 4,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 12,
+     "wallMs": 552
+    },
+    {
+     "name": "센터 선택 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    },
+    {
+     "name": "센터 선택 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 20
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET center_settings",
+    "GET member_center_colors",
+    "GET center_holidays",
+    "GET reservations",
+    "POST rpc/usable_memberships_for_classes"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "cart",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 10,
+    "wallMs": 1160,
+    "script": 58,
+    "task": 335,
+    "layout": 41,
+    "recalc": 11,
+    "heapMB": 4.8,
+    "domNodes": 164,
+    "bytesJs": 705
+   },
+   "steps": [
+    {
+     "name": "항목 수량 +",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 665
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "cart",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 10,
+    "wallMs": 1165,
+    "script": 62,
+    "task": 349,
+    "layout": 43,
+    "recalc": 8,
+    "heapMB": 4.8,
+    "domNodes": 164,
+    "bytesJs": 759
+   },
+   "steps": [
+    {
+     "name": "항목 수량 +",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 677
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "cart",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 11,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 2,
+    "longBlockingMs": 2,
+    "requests": 10,
+    "wallMs": 1188,
+    "script": 69,
+    "task": 388,
+    "layout": 55,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 164,
+    "bytesJs": 713
+   },
+   "steps": [
+    {
+     "name": "항목 수량 +",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 667
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "cart",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 10,
+    "wallMs": 1166,
+    "script": 65,
+    "task": 350,
+    "layout": 44,
+    "recalc": 10,
+    "heapMB": 4.7,
+    "domNodes": 164,
+    "bytesJs": 803
+   },
+   "steps": [
+    {
+     "name": "항목 수량 +",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 679
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "cart",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 10,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 10,
+    "wallMs": 1167,
+    "script": 64,
+    "task": 349,
+    "layout": 44,
+    "recalc": 10,
+    "heapMB": 4.8,
+    "domNodes": 164,
+    "bytesJs": 778
+   },
+   "steps": [
+    {
+     "name": "항목 수량 +",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 6,
+     "wallMs": 669
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "GET profiles",
+    "GET centers"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mypage",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 13,
+    "wallMs": 1159,
+    "script": 55,
+    "task": 314,
+    "layout": 36,
+    "recalc": 9,
+    "heapMB": 4.9,
+    "domNodes": 214,
+    "bytesJs": 722
+   },
+   "steps": [
+    {
+     "name": "(단계 없음 — 진입 비용만)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET reservations",
+    "GET payments"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mypage",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 13,
+    "wallMs": 1166,
+    "script": 51,
+    "task": 322,
+    "layout": 38,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 214,
+    "bytesJs": 701
+   },
+   "steps": [
+    {
+     "name": "(단계 없음 — 진입 비용만)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET reservations",
+    "GET payments"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mypage",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 2,
+    "longBlockingMs": 3,
+    "requests": 13,
+    "wallMs": 1191,
+    "script": 61,
+    "task": 355,
+    "layout": 40,
+    "recalc": 11,
+    "heapMB": 4.9,
+    "domNodes": 214,
+    "bytesJs": 736
+   },
+   "steps": [
+    {
+     "name": "(단계 없음 — 진입 비용만)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET reservations",
+    "GET payments"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mypage",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 13,
+    "wallMs": 1158,
+    "script": 50,
+    "task": 310,
+    "layout": 37,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 214,
+    "bytesJs": 737
+   },
+   "steps": [
+    {
+     "name": "(단계 없음 — 진입 비용만)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET reservations",
+    "GET payments"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mypage",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 8,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 13,
+    "wallMs": 1156,
+    "script": 53,
+    "task": 318,
+    "layout": 39,
+    "recalc": 9,
+    "heapMB": 4.8,
+    "domNodes": 214,
+    "bytesJs": 692
+   },
+   "steps": [
+    {
+     "name": "(단계 없음 — 진입 비용만)",
+     "ok": true,
+     "commits": 0,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 0
+    }
+   ],
+   "unhandled": [
+    "POST rpc/my_account_id",
+    "GET accounts",
+    "HEAD manager_centers",
+    "GET profiles",
+    "GET reservations",
+    "GET payments"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-home",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 14,
+    "wallMs": 1181,
+    "script": 81,
+    "task": 378,
+    "layout": 51,
+    "recalc": 18,
+    "heapMB": 5,
+    "domNodes": 478,
+    "bytesJs": 646
+   },
+   "steps": [
+    {
+     "name": "기간 7일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 151
+    },
+    {
+     "name": "기간 30일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 135
+    },
+    {
+     "name": "오늘 수업 예약인원 클릭(출석부 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 211
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-home",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 14,
+    "wallMs": 1226,
+    "script": 81,
+    "task": 372,
+    "layout": 51,
+    "recalc": 14,
+    "heapMB": 4.9,
+    "domNodes": 478,
+    "bytesJs": 602
+   },
+   "steps": [
+    {
+     "name": "기간 7일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 159
+    },
+    {
+     "name": "기간 30일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 130
+    },
+    {
+     "name": "오늘 수업 예약인원 클릭(출석부 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 187
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-home",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 14,
+    "wallMs": 1184,
+    "script": 78,
+    "task": 368,
+    "layout": 51,
+    "recalc": 12,
+    "heapMB": 4.9,
+    "domNodes": 478,
+    "bytesJs": 579
+   },
+   "steps": [
+    {
+     "name": "기간 7일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 161
+    },
+    {
+     "name": "기간 30일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 138
+    },
+    {
+     "name": "오늘 수업 예약인원 클릭(출석부 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 193
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-home",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 14,
+    "wallMs": 1192,
+    "script": 84,
+    "task": 378,
+    "layout": 52,
+    "recalc": 13,
+    "heapMB": 4.9,
+    "domNodes": 478,
+    "bytesJs": 646
+   },
+   "steps": [
+    {
+     "name": "기간 7일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 154
+    },
+    {
+     "name": "기간 30일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 138
+    },
+    {
+     "name": "오늘 수업 예약인원 클릭(출석부 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 204
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-home",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 12,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 14,
+    "wallMs": 1173,
+    "script": 82,
+    "task": 373,
+    "layout": 53,
+    "recalc": 14,
+    "heapMB": 4.9,
+    "domNodes": 478,
+    "bytesJs": 602
+   },
+   "steps": [
+    {
+     "name": "기간 7일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 168
+    },
+    {
+     "name": "기간 30일",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 129
+    },
+    {
+     "name": "오늘 수업 예약인원 클릭(출석부 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 192
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-members",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 15,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 16,
+    "wallMs": 1206,
+    "script": 92,
+    "task": 362,
+    "layout": 40,
+    "recalc": 16,
+    "heapMB": 5.4,
+    "domNodes": 295,
+    "bytesJs": 664
+   },
+   "steps": [
+    {
+     "name": "이름 검색 '회원00'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 615
+    },
+    {
+     "name": "검색 지움",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 190
+    },
+    {
+     "name": "상태 필터 '이용중'",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 30
+    },
+    {
+     "name": "회원 상세 시트 열기(첫 행)",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 7,
+     "wallMs": 761
+    },
+    {
+     "name": "회원 상세 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 11
+    },
+    {
+     "name": "+회원 추가 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_subscriptions",
+    "GET reservations",
+    "GET progress_records",
+    "GET payments",
+    "GET member_memos"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-members",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 14,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 16,
+    "wallMs": 1208,
+    "script": 96,
+    "task": 360,
+    "layout": 41,
+    "recalc": 11,
+    "heapMB": 5.4,
+    "domNodes": 295,
+    "bytesJs": 707
+   },
+   "steps": [
+    {
+     "name": "이름 검색 '회원00'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 607
+    },
+    {
+     "name": "검색 지움",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 188
+    },
+    {
+     "name": "상태 필터 '이용중'",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "회원 상세 시트 열기(첫 행)",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 7,
+     "wallMs": 758
+    },
+    {
+     "name": "회원 상세 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 18
+    },
+    {
+     "name": "+회원 추가 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_subscriptions",
+    "GET reservations",
+    "GET progress_records",
+    "GET payments",
+    "GET member_memos"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-members",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 15,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 16,
+    "wallMs": 1195,
+    "script": 95,
+    "task": 360,
+    "layout": 43,
+    "recalc": 13,
+    "heapMB": 5.4,
+    "domNodes": 295,
+    "bytesJs": 707
+   },
+   "steps": [
+    {
+     "name": "이름 검색 '회원00'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 602
+    },
+    {
+     "name": "검색 지움",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 188
+    },
+    {
+     "name": "상태 필터 '이용중'",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 27
+    },
+    {
+     "name": "회원 상세 시트 열기(첫 행)",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 7,
+     "wallMs": 762
+    },
+    {
+     "name": "회원 상세 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 9
+    },
+    {
+     "name": "+회원 추가 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 20
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_subscriptions",
+    "GET reservations",
+    "GET progress_records",
+    "GET payments",
+    "GET member_memos"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-members",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 15,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 16,
+    "wallMs": 1209,
+    "script": 99,
+    "task": 373,
+    "layout": 39,
+    "recalc": 16,
+    "heapMB": 5.5,
+    "domNodes": 295,
+    "bytesJs": 724
+   },
+   "steps": [
+    {
+     "name": "이름 검색 '회원00'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 602
+    },
+    {
+     "name": "검색 지움",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 190
+    },
+    {
+     "name": "상태 필터 '이용중'",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "회원 상세 시트 열기(첫 행)",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 7,
+     "wallMs": 761
+    },
+    {
+     "name": "회원 상세 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 9
+    },
+    {
+     "name": "+회원 추가 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_subscriptions",
+    "GET reservations",
+    "GET progress_records",
+    "GET payments",
+    "GET member_memos"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-members",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 15,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 16,
+    "wallMs": 1187,
+    "script": 109,
+    "task": 344,
+    "layout": 38,
+    "recalc": 12,
+    "heapMB": 5.5,
+    "domNodes": 295,
+    "bytesJs": 707
+   },
+   "steps": [
+    {
+     "name": "이름 검색 '회원00'(글자당 120ms)",
+     "ok": true,
+     "commits": 5,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 607
+    },
+    {
+     "name": "검색 지움",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 189
+    },
+    {
+     "name": "상태 필터 '이용중'",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 25
+    },
+    {
+     "name": "회원 상세 시트 열기(첫 행)",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 7,
+     "wallMs": 761
+    },
+    {
+     "name": "회원 상세 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 10
+    },
+    {
+     "name": "+회원 추가 시트 열기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 15
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_subscriptions",
+    "GET reservations",
+    "GET progress_records",
+    "GET payments",
+    "GET member_memos"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-classes",
+   "scale": 10,
+   "run": 1,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 14,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1230,
+    "script": 78,
+    "task": 356,
+    "layout": 45,
+    "recalc": 15,
+    "heapMB": 5.6,
+    "domNodes": 439,
+    "bytesJs": 774
+   },
+   "steps": [
+    {
+     "name": "예약 인원 클릭(명단 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 217
+    },
+    {
+     "name": "명단 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 16
+    },
+    {
+     "name": "날짜 변경(다른 날 선택)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "날짜 복귀(오늘)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 26
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 132
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 3,
+     "wallMs": 228
+    },
+    {
+     "name": "수업 등록 시트 열기",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 360
+    },
+    {
+     "name": "수업 등록 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 18
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_holidays",
+    "GET rooms",
+    "POST rpc/unplaced_weekday_passes",
+    "GET products",
+    "GET center_settings",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-classes",
+   "scale": 10,
+   "run": 2,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 14,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1212,
+    "script": 99,
+    "task": 367,
+    "layout": 48,
+    "recalc": 14,
+    "heapMB": 5.6,
+    "domNodes": 439,
+    "bytesJs": 691
+   },
+   "steps": [
+    {
+     "name": "예약 인원 클릭(명단 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 211
+    },
+    {
+     "name": "명단 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 17
+    },
+    {
+     "name": "날짜 변경(다른 날 선택)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    },
+    {
+     "name": "날짜 복귀(오늘)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 20
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 124
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 3,
+     "wallMs": 232
+    },
+    {
+     "name": "수업 등록 시트 열기",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 350
+    },
+    {
+     "name": "수업 등록 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_holidays",
+    "GET rooms",
+    "POST rpc/unplaced_weekday_passes",
+    "GET products",
+    "GET center_settings",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-classes",
+   "scale": 10,
+   "run": 3,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 15,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1202,
+    "script": 95,
+    "task": 367,
+    "layout": 50,
+    "recalc": 15,
+    "heapMB": 6,
+    "domNodes": 439,
+    "bytesJs": 691
+   },
+   "steps": [
+    {
+     "name": "예약 인원 클릭(명단 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 221
+    },
+    {
+     "name": "명단 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 18
+    },
+    {
+     "name": "날짜 변경(다른 날 선택)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    },
+    {
+     "name": "날짜 복귀(오늘)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 26
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 129
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 3,
+     "wallMs": 232
+    },
+    {
+     "name": "수업 등록 시트 열기",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 352
+    },
+    {
+     "name": "수업 등록 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 24
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_holidays",
+    "GET rooms",
+    "POST rpc/unplaced_weekday_passes",
+    "GET products",
+    "GET center_settings",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-classes",
+   "scale": 10,
+   "run": 4,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 14,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 0,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1226,
+    "script": 93,
+    "task": 364,
+    "layout": 50,
+    "recalc": 13,
+    "heapMB": 5.6,
+    "domNodes": 439,
+    "bytesJs": 691
+   },
+   "steps": [
+    {
+     "name": "예약 인원 클릭(명단 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 217
+    },
+    {
+     "name": "명단 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    },
+    {
+     "name": "날짜 변경(다른 날 선택)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 23
+    },
+    {
+     "name": "날짜 복귀(오늘)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 22
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 133
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 3,
+     "wallMs": 229
+    },
+    {
+     "name": "수업 등록 시트 열기",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 349
+    },
+    {
+     "name": "수업 등록 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 21
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_holidays",
+    "GET rooms",
+    "POST rpc/unplaced_weekday_passes",
+    "GET products",
+    "GET center_settings",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  },
+  {
+   "screen": "mgr-classes",
+   "scale": 10,
+   "run": 5,
+   "load": {
+    "name": "load",
+    "ok": true,
+    "commits": 14,
+    "renderMs": 0,
+    "maxCommitMs": 0,
+    "longTasks": 1,
+    "longBlockingMs": 0,
+    "requests": 19,
+    "wallMs": 1210,
+    "script": 79,
+    "task": 377,
+    "layout": 47,
+    "recalc": 16,
+    "heapMB": 5.6,
+    "domNodes": 439,
+    "bytesJs": 647
+   },
+   "steps": [
+    {
+     "name": "예약 인원 클릭(명단 시트)",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 215
+    },
+    {
+     "name": "명단 시트 닫기(오버레이)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 17
+    },
+    {
+     "name": "날짜 변경(다른 날 선택)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 20
+    },
+    {
+     "name": "날짜 복귀(오늘)",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 17
+    },
+    {
+     "name": "다음 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 1,
+     "wallMs": 131
+    },
+    {
+     "name": "이전 달 이동",
+     "ok": true,
+     "commits": 3,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 3,
+     "wallMs": 228
+    },
+    {
+     "name": "수업 등록 시트 열기",
+     "ok": true,
+     "commits": 2,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 356
+    },
+    {
+     "name": "수업 등록 시트 닫기",
+     "ok": true,
+     "commits": 1,
+     "renderMs": 0,
+     "maxCommitMs": 0,
+     "longTasks": 0,
+     "longBlockingMs": 0,
+     "requests": 0,
+     "wallMs": 19
+    }
+   ],
+   "unhandled": [
+    "HEAD notifications",
+    "POST rpc/my_account_id",
+    "HEAD manager_centers",
+    "GET accounts",
+    "GET manager_centers",
+    "GET profiles",
+    "GET center_holidays",
+    "GET rooms",
+    "POST rpc/unplaced_weekday_passes",
+    "GET products",
+    "GET center_settings",
+    "GET reservations"
+   ],
+   "consoleErrors": []
+  }
+ ]
+}

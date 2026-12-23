@@ -1,0 +1,11 @@
+module,rawKB,moduleGzKB(approx)
+app/page.tsx,11.3,3.8
+lib/home.ts,7.0,2.3
+lib/operator.ts,3.4,1.2
+app/components/categoryIcons.tsx,2.2,1.1
+lib/manager.ts,2.1,1.0
+lib/postLoginReturn.ts,1.4,0.7
+lib/nicepayReviewScope.ts,1.0,0.5
+lib/businessInfo.ts,0.2,0.2
+app/components/BusinessAddressLine.tsx,0.2,0.1
+lib/categoryGrid.ts,0.1,0.1
