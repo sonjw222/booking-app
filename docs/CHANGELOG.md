@@ -7203,3 +7203,10 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 
 ## 2026-12-23 (회원가입 profiles 생성 실패 복구)
 - 가입 중 profiles insert 결과를 확인하고(존재 확인 후 1회 재시도) 실패 시 완료로 표시하지 않음, accounts 실패 시 임시 세션 정리 + 이어서 완료 안내. SQL·정책 변경 없음. `docs/qa/signup-profile-recovery-20261223/REPORT.md`.
+## 2026-12-23 (#292 예약·취소 RPC KST 경계 결정론적 테스트)
+- `tests/sql/kst-rpc-boundaries.test.mjs`(17건) + 운영 함수 스냅샷 fixture. 운영 RPC 는 모든 경계에서 KST 기준 정상, #292 간헐 실패 원인은 미확정(OPEN 유지). `docs/qa/kst-rpc-boundaries-20261223/REPORT.md`.
+## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
+- 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
+
+## 2026-12-24 (#318 2차 보완)
+- 가입 accounts 실패 분기의 임시 세션 정리 결과 확인·구분 안내, 예외 경로 정리, 동시 복구 테스트. 운영 대표 프로필 유니크 인덱스 읽기 전용 확인. `docs/qa/signup-profile-recovery-20261223/REPORT.md`.

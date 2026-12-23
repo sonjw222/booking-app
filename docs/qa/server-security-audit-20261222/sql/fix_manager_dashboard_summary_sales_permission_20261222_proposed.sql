@@ -1,3 +1,4 @@
+-- ✅ 운영 적용 완료(2026-12-23, 사용자 승인 후 ChatGPT 실행) — **재실행 금지**. 순서 1/6, Precheck 4/4·Verify 9/9 통과, Supabase migration 이력 생성(20261223071529). 롤백: 같은 폴더의 `.rollback.sql`(조건은 이 폴더 REPORT.md·docs/qa/applied-sql-20261223/APPLIED.md 참고). 아래는 적용 당시 원문(감사 이력 보존).
 -- ============================================================
 -- [초안·미적용·승인 필요] manager_dashboard_summary — 매출 통계 RPC 에 pass.sales.view 권한 검사 추가 + search_path 고정 (서버 보안 감사 2026-12-22, P2)
 --

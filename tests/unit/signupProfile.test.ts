@@ -53,3 +53,42 @@ describe("화면 계약(소스)", () => {
     expect(readFileSync("lib/authAccount.ts", "utf8")).toMatch(/ensureProfileRow\(existing\.id/);
   });
 });
+
+describe("동시 복구 · 중복 응답 (운영 부분 유니크 인덱스 profiles_one_active_primary_per_account 모델)", () => {
+  // 인메모리 DB: 계정당 활성 대표 프로필 1개 — 두 번째 insert 는 23505 로 거절된다(운영 인덱스와 동일).
+  function sharedDb() {
+    const rows = new Set<string>(); let attempts = 0;
+    from.mockReset().mockImplementation(() => ({
+      insert: async (r: { account_id: string }) => {
+        attempts++; await Promise.resolve();   // 경합 지점
+        if (rows.has(r.account_id)) return { error: { code: "23505", message: "duplicate key" } };
+        rows.add(r.account_id); return { error: null };
+      },
+      select: () => ({ eq: (_c: string, id: string) => ({ eq: () => ({ is: () => ({ limit: async () => ({ data: rows.has(id) ? [{ id: "p" }] : [], error: null }) }) }) }) }),
+    }));
+    return { rows, attempts: () => attempts };
+  }
+  it("같은 계정에 대해 동시에 복구해도 대표 프로필은 1개이고 둘 다 ok", async () => {
+    const db = sharedDb();
+    const [a, b] = await Promise.all([createPrimaryProfileWithRecovery("acc", "n"), createPrimaryProfileWithRecovery("acc", "n")]);
+    expect(a).toEqual({ ok: true }); expect(b).toEqual({ ok: true });
+    expect(db.rows.size).toBe(1);
+  });
+  it("중복 응답(이미 존재하는 계정에 재가입 복구) → 추가 insert 재시도 없이 ok", async () => {
+    const db = sharedDb(); await createPrimaryProfileWithRecovery("acc", "n");
+    expect(await createPrimaryProfileWithRecovery("acc", "n")).toEqual({ ok: true }); expect(db.rows.size).toBe(1); expect(db.attempts()).toBe(2);
+  });
+});
+
+describe("accounts 실패 분기 계약(소스)", () => {
+  const login = readFileSync("app/login/page.tsx", "utf8");
+  const accBranch = login.slice(login.indexOf("if (accErr || !account)"), login.indexOf("// 2) 본인 대표 프로필 생성"));
+  it("임시 세션 정리 결과를 확인하고, 실패를 숨기지 않으며, 성공 시 로그인 모드로 안내한다", () => {
+    expect(accBranch).toMatch(/if \(!\(await signOutVerified\(\)\)\)/); expect(accBranch).toMatch(/SIGNUP_SIGNOUT_FAILED_MESSAGE/);
+    expect(accBranch).toMatch(/setMode\("login"\)/); expect(accBranch).not.toMatch(/SIGNUP_SUCCESS_MESSAGE/);
+  });
+  it("계정 생성 단계 예외(응답 유실 포함)에서도 임시 세션을 정리하고 결과를 구분해 안내한다", () => {
+    const c = login.slice(login.indexOf("if (tempSession) {"), login.indexOf("setBootstrapSuppressed(false);", login.indexOf("if (tempSession) {")));
+    expect(c).toMatch(/signOutVerified\(\)/); expect(c).toMatch(/SIGNUP_SIGNOUT_FAILED_MESSAGE/);
+  });
+});

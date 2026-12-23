@@ -17,3 +17,15 @@
 - 브라우저 E2E: 가입은 전화 OTP 의존이라 격리 브라우저 QA BLOCKED — 단위·소스 계약 테스트와 CI 로 대체.
 - `app/login/page.tsx` 는 PR #311(Draft)도 수정한다 — 병합 시 import·가입 블록 충돌 가능(수동 해결 필요, 기록).
 - 결과 로그: tsc 0, 신규 단위 8건 통과, 전체 Vitest 3537 통과, `app/login/page.tsx` ESLint 에러 3건은 main 과 동일(기존).
+
+## 2차 보완 (2026-12-24 후속 지시)
+| 발견 | 조치 |
+|---|---|
+| accounts 실패 분기가 `signOutVerified()` 반환값을 확인하지 않음(임시 세션이 남아도 "정상 안내") | 반환값 확인 — 실패 시 `SIGNUP_ACCOUNT_PENDING_MESSAGE` + `SIGNUP_SIGNOUT_FAILED_MESSAGE` 를 함께 안내(숨기지 않음). 성공 시 `setMode("login")` 로 로그인 화면 안내(가입 폼에 남아 재가입 시도 → "이미 가입" 방지) |
+| 계정 생성 단계 예외(응답 유실 포함)에서 임시 세션 정리 없음 | `tempSession` 구간 표식 — catch 에서 확인 정리, 실패 시 구분 안내 |
+| profiles 존재 확인~insert 동시성 틈 | **운영 읽기 전용 확인**: 부분 유니크 인덱스 `profiles_one_active_primary_per_account`(account_id where is_primary and deleted_at is null) 존재 → 동시 복구 시 두 번째 insert 는 23505 → 존재 확인으로 ok. 활성 대표 프로필 중복 계정 0건. 단위 테스트(인메모리 유니크 모델)로 동시 2회 복구 → 프로필 1개 확인 |
+| `lib/authAccount.ts` 주석 "unique index 없음" | stale — 2026-12-24 확인 내용으로 갱신 |
+| 대표 프로필이 없는 계정 | 읽기 전용 집계로 **1건**(개수만, 레코드 미조회). 다음 로그인 때 `ensureProfileRow` 자가 복구 대상이거나 탈퇴 계정일 수 있어 원인은 미조사 → TODO |
+
+- 전화 인증 우회 없음(accounts INSERT RLS `_is_phone_recently_verified` 유지). 구조적 SQL 변경 불필요(유니크 인덱스 이미 존재) → SQL 해당 없음.
+- 확인된 한계/NOT TESTED: 실제 이메일 인증·브라우저 가입 플로우 E2E(외부 인증 의존), CI 격리 baseline 에 같은 인덱스가 있는지(스키마 재현성 점검 F 에서 확인).

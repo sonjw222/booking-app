@@ -1,5 +1,7 @@
 # F2 — 알림톡 규칙·템플릿 쓰기 권한 강화 (2026-12-22)
 
+> ✅ **F2 알림톡 쓰기 권한 강화는 2026-12-23 운영 적용 완료(순서 6/6).** 사용자 승인 후 ChatGPT 가 실행, 재실행 금지. 적용 순서·Verify 결과·migration 이력·롤백 조건: `docs/qa/applied-sql-20261223/APPLIED.md`. 아래 본문은 적용 전 감사·초안 원문(이력 보존).
+
 **운영 SQL 미실행.** 초안: `sql/fix_alimtalk_rules_templates_write_permission_20261222_proposed.{sql,precheck,verify,rollback}.sql`. 운영 읽기 전용 Precheck 는 7개 모두 true(적용 전 상태가 감사 시점과 같음).
 
 ## 1. 권한 체계 전수 조사
