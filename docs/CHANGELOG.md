@@ -7200,3 +7200,6 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 ## 2026-12-22
 - [docs] 센터 오너 구독 RPC(center_change_own_subscription_plan/center_cancel_own_subscription) 1차 출시 서버 게이트 초안·롤백·검증·P6 Precheck, helper(_is_owner_of_center) search_path 고정 초안·설계 추가(운영 미적용, docs/qa/launch-server-hardening-20261222).
 - 2026-12-22 운영 SQL↔Git 동기화: 구독 RPC 출시 게이트 SQL 을 main 에 기록(운영 적용 완료·동일성 확인), 계좌이체 SQL 1~4 적용 상태 문서 정정.
+
+## 2026-12-23 (회원가입 profiles 생성 실패 복구)
+- 가입 중 profiles insert 결과를 확인하고(존재 확인 후 1회 재시도) 실패 시 완료로 표시하지 않음, accounts 실패 시 임시 세션 정리 + 이어서 완료 안내. SQL·정책 변경 없음. `docs/qa/signup-profile-recovery-20261223/REPORT.md`.
