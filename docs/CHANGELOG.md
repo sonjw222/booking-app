@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-23 — 성능·UX 감사 Phase 1 (`audit/performance-ux-20261223`, 기준 `c88ad932`, 문서·측정 스크립트만 — 앱 코드·SQL 변경 없음, 운영 미반영)
+- `docs/qa/performance-ux-audit-20261223/` 에 감사 보고(REPORT/FINDINGS/METHODOLOGY)·기준선 CSV·번들/메모리/이동 경로 측정·스크린샷·재현 스크립트(`experiments/`) 추가. 목(mock) Supabase·production 빌드 기준, 실기기·실DB 지연·INP 는 NOT MEASURED/BLOCKED. 로드맵: `docs/PERF_UX_ROADMAP_20261223.md`.
+
 ## 2026-12-11 — 로그인·로그아웃 저장소 예외 처리 PR-2a (Issue #296, `fix/auth-storage-login-logout-errors-20261211`, 기준 `88e696aa`, 운영 미반영 — PR 단계)
 - 결함(기존): 저장소 쓰기가 막힌 환경에서 서버 인증이 성공해도 `signInWithPassword` 가 예외를 던져 로그인 버튼이 영구 고착, `logout()` 은 `removeItem` 실패 예외가 화면으로 새고 안내 없음·중복 클릭 시 서버 요청 2회. 수정: `handleLogin` try/catch + 저장 실패 안내 + 성공 응답 후 세션 확인(서버 인증 성공 ≠ 앱 로그인 성공), `logout()` 은 푸시 토큰 해제 → signOut 순서 유지·로컬 세션이 실제로 남으면 이동하지 않고 실패 안내/재시도(서버 오류로 로컬 세션이 지워졌으면 이동)·중복 호출 합류, `mypage/info` 로그아웃 경로 통일. 어댑터·세션 저장 위치·remember-me·OAuth·복귀 경로 불변, 메모리 폴백 없음.
 - 검증: `tests/qa/managerFetch/authLoginLogout296b.mjs` 수정 전후 23개 관찰(성공 응답+쓰기 차단 4조합 고착→안내, 로그아웃 removeItem 실패 uncaught→토스트·재시도 성공, 중복 클릭 2→1), 단위 8+2건, Vitest 3,392, Integration 328, tsc 0, ESLint 104E/27W(Hook 29). PR-2b 사전 위험·다른 인증 진입점 후보는 `docs/qa/auth-login-logout-errors-20261211/REPORT.md`. SQL·RLS·결제 변경 없음.
