@@ -15,6 +15,11 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const C1 = id(1), C2 = id(2);
 const U = { owner: 'u-owner', salesStaff: 'u-sales', plainStaff: 'u-plain', denyStaff: 'u-deny', c2Owner: 'u-c2', admin: 'u-admin', outsider: 'u-out' };
 
+const PROD_MD5 = '89c3e0fc4736a0be8b3c17c961f38318';
+async function withLocalMd5(db, sql) {
+  const r = await db.query(`select md5(pg_get_functiondef(to_regprocedure('public.manager_dashboard_summary(uuid, date, date)'))) as m`);
+  return sql.replace(PROD_MD5, r.rows[0].m);
+}
 async function world(def) {
   const db = new PGlite();
   await db.exec(`
@@ -48,7 +53,7 @@ async function world(def) {
   `);
   await db.exec(rollbackSql);                                   // 운영 현재 정의(감사 시점)
   await db.exec(`grant execute on all functions in schema public to authenticated, anon;`);   // 운영 기본 GRANT 재현(anon 포함)
-  if (def === fixSql) await db.exec(def);                      // 수정안 적용(precheck 의 존재 확인 포함)
+  if (def === fixSql) await db.exec(await withLocalMd5(db, def));   // 수정안 적용(안전장치 포함). 운영 md5 리터럴은 PGlite 서식과 달라 로컬 값으로 치환
   return db;
 }
 async function call(db, who, center = C1) {
@@ -123,4 +128,32 @@ test('Precheck SQL: 감사 시점 정의(md5 비교는 PGlite 서식 차이로 �
   assert.equal(by.function_present, true);
   assert.equal(by.has_permission_present, true);
   assert.equal(by.currently_uses_my_managed_center_ids_only, true);
+});
+
+test('안전장치: 운영 md5 리터럴이 SQL 본문에 있고, 정의가 감사 시점과 다르면 아무것도 바꾸지 않고 중단한다', async () => {
+  assert.ok(fixSql.includes(PROD_MD5));
+  const db = await world(rollbackSql);
+  await db.exec(`create or replace function manager_dashboard_summary(p_center_id uuid, p_from date, p_to date) returns json language sql stable security definer as $$ select '{"changed":true}'::json $$`);
+  const before = (await db.query(`select pg_get_functiondef(to_regprocedure('public.manager_dashboard_summary(uuid, date, date)')) d`)).rows[0].d;
+  await assert.rejects(() => db.exec(fixSql), /감사 시점과 다름/);   // md5 치환 없이(= 불일치 상태) 적용 시도
+  const after = (await db.query(`select pg_get_functiondef(to_regprocedure('public.manager_dashboard_summary(uuid, date, date)')) d`)).rows[0].d;
+  assert.equal(after, before);
+});
+test('비활성 스태프(권한 보유였더라도)·NULL 권한 결과는 거부된다', async () => {
+  const db = await world(fixSql);
+  assert.equal((await call(db, U.salesStaff)).ok, true);
+  await db.exec(`update manager_centers set status = 'inactive' where id = '${id(32)}'`);
+  assert.equal((await call(db, U.salesStaff)).ok, false);
+  // has_permission / is_platform_admin 이 NULL 을 돌려주도록 바꿔도(방어 확인) 통과하지 않는다
+  await db.exec(`create or replace function has_permission(p_center_id uuid, p_permission text) returns boolean language sql stable as $$ select null::boolean $$;
+                 create or replace function is_platform_admin() returns boolean language sql stable as $$ select null::boolean $$;`);
+  for (const who of [U.owner, U.plainStaff, U.admin]) {
+    const r = await call(db, who);
+    assert.equal(r.ok, false, `${who}: NULL 이면 거부`);
+    assert.match(r.msg, /권한이 없어요/);
+  }
+});
+test('반환 스키마·시그니처 유지: 수정 전후 키 집합이 같다', async () => {
+  const keys = async (def) => Object.keys((await call(await world(def), U.owner)).j).sort();
+  assert.deepEqual(await keys(fixSql), await keys(rollbackSql));
 });
