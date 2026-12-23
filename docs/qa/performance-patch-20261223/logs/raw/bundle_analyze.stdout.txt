@@ -1,0 +1,96 @@
+routes=81 commonChunks(all routes)=13 raw=825.3KB gz=234.3KB ; >=90% routes: 13 chunks gz=234.3KB
+analyze data for 81 routes
+real common chunk -> analyze chunk match: [('1ua5armwfph8o.js', '2eijcegbh0jo3.js', 0.0011), ('2pztep7y5u7_2.js', '416s3f583xg1-.js', 0.0036), ('0vc5ll91764mx.js', '1sa0eibrhtxgv.js', 0.0003), ('233fjiur5ldux.js', '0vmkromonb483.js', 0.0008), ('1_0v6exngdege.js', '2wef1y30jw_16.js', 0.003), ('38yp2macc_9m1.js', '3tpsapqgx0ml_.js', 0.0012), ('169a2x8ny-bqk.js', '2c9br6wh-ca6j.js', 0.0012), ('0sdh970j0a0j2.js', '36smcr30s_wc5.js', 0.0016), ('2hzhtz7pkndcf.js', '2e1g90uz7sm08.js', 0.0017), ('turbopack-3tub8nbbpd3zr.js', 'turbopack-2c8vu-lbn8qjf.js', 0.0041), ('288brw0rwhnw6.js', '2mooswgpm1-67.js', 0.0188), ('0en8j74o5oc_y.js', '0q6k-la_yqgd9.js', 0.0208), ('2xg4tmc-ziygv.js', None, None)]
+== common_attributed_by_package (scaled gz total 234.3KB)
+  next(compiled/react-dom)                                               raw   198.6KB scaled-gz   48.3KB
+  next(client/components)                                                raw   134.4KB scaled-gz   38.0KB
+  @supabase/auth-js                                                      raw    94.8KB scaled-gz   25.5KB
+  APP:lib                                                                raw    43.0KB scaled-gz   16.2KB
+  @supabase/realtime-js                                                  raw    29.7KB scaled-gz   11.5KB
+  APP:app/components                                                     raw    36.8KB scaled-gz   10.5KB
+  next(shared/lib)                                                       raw    21.7KB scaled-gz    8.3KB
+  @supabase/phoenix                                                      raw    24.7KB scaled-gz    7.9KB
+  next(compiled/buffer)                                                  raw    22.2KB scaled-gz    7.4KB
+  next(server/app-render)                                                raw    40.5KB scaled-gz    7.3KB
+  @supabase/storage-js                                                   raw    21.4KB scaled-gz    5.8KB
+  next(compiled/react-server-dom-turbopack)                              raw    23.7KB scaled-gz    5.3KB
+  @supabase/postgrest-js                                                 raw    15.3KB scaled-gz    5.0KB
+  @supabase/supabase-js                                                  raw    10.0KB scaled-gz    4.2KB
+  APP:[turbopack]                                                        raw    10.4KB scaled-gz    4.1KB
+  next(server/request)                                                   raw    16.6KB scaled-gz    2.8KB
+  @capacitor/core                                                        raw     8.0KB scaled-gz    2.5KB
+  next(compiled/react)                                                   raw     8.0KB scaled-gz    2.0KB
+  iceberg-js                                                             raw     5.2KB scaled-gz    1.6KB
+  next(lib/constants.js)                                                 raw     6.4KB scaled-gz    1.5KB
+  next(server/web)                                                       raw     5.2KB scaled-gz    1.4KB
+  next(client/app-dir)                                                   raw     3.3KB scaled-gz    1.3KB
+== common_attributed_by_module (scaled gz total 233.9KB)
+  node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js raw   194.8KB scaled-gz   47.3KB
+  node_modules/@supabase/auth-js/dist/module/GoTrueClient.js             raw    59.8KB scaled-gz   13.5KB
+  node_modules/@supabase/phoenix/priv/static/phoenix.mjs                 raw    24.7KB scaled-gz    7.9KB
+  node_modules/next/dist/compiled/buffer/index.js                        raw    22.2KB scaled-gz    7.4KB
+  node_modules/@supabase/storage-js/dist/index.mjs                       raw    21.4KB scaled-gz    5.8KB
+  node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js raw    23.6KB scaled-gz    5.2KB
+  node_modules/@supabase/postgrest-js/dist/index.mjs                     raw    15.3KB scaled-gz    5.0KB
+  node_modules/@supabase/supabase-js/dist/index.mjs                      raw    10.0KB scaled-gz    4.2KB
+  node_modules/next/dist/client/components/segment-cache/cache.js        raw    18.6KB scaled-gz    4.0KB
+  lib/mypage.ts                                                          raw    12.5KB scaled-gz    3.5KB
+  node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js      raw     8.4KB scaled-gz    3.3KB
+  node_modules/next/dist/server/app-render/dynamic-rendering.js          raw    20.8KB scaled-gz    2.8KB
+  node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js       raw     8.4KB scaled-gz    2.8KB
+  node_modules/@capacitor/core/dist/index.js                             raw     8.0KB scaled-gz    2.5KB
+  node_modules/next/dist/client/components/router-reducer/ppr-navigations.js raw     9.1KB scaled-gz    2.5KB
+  node_modules/@supabase/auth-js/dist/module/lib/helpers.js              raw     5.2KB scaled-gz    2.3KB
+  node_modules/@supabase/auth-js/dist/module/lib/webauthn.js             raw     7.9KB scaled-gz    2.3KB
+  app/components/SessionWatcher.tsx                                      raw     8.2KB scaled-gz    2.2KB
+  app/components/UiIcon.tsx                                              raw     9.4KB scaled-gz    2.2KB
+  node_modules/next/dist/client/components/segment-cache/scheduler.js    raw     9.8KB scaled-gz    2.1KB
+  [turbopack]/shared/runtime/runtime-utils.ts                            raw     5.1KB scaled-gz    1.9KB
+  node_modules/next/dist/compiled/react/cjs/react.production.js          raw     7.6KB scaled-gz    1.8KB
+common client chunks in analyze build: 20
+== common_chunks_by_package (raw 938.3KB, module-gz sum 330.8KB)
+  next(compiled/react-dom)                     raw   198.6KB  gz~  62.7KB  19.0%  mods=4
+  next(client/components)                      raw   134.4KB  gz~  56.4KB  17.0%  mods=72
+  next(build/polyfills)                        raw   111.5KB  gz~  39.2KB  11.9%  mods=3
+  @supabase/auth-js                            raw    94.8KB  gz~  23.9KB   7.2%  mods=16
+  APP:lib                                      raw    43.0KB  gz~  19.1KB   5.8%  mods=23
+  APP:app/components                           raw    37.9KB  gz~  14.0KB   4.2%  mods=17
+  next(shared/lib)                             raw    21.7KB  gz~  12.0KB   3.6%  mods=37
+  next(server/app-render)                      raw    40.5KB  gz~  11.8KB   3.6%  mods=17
+  @supabase/realtime-js                        raw    29.7KB  gz~  10.7KB   3.2%  mods=12
+  next(compiled/react-server-dom-turbopack)    raw    23.7KB  gz~   7.7KB   2.3%  mods=3
+  @supabase/phoenix                            raw    24.7KB  gz~   7.4KB   2.2%  mods=1
+  next(compiled/buffer)                        raw    22.2KB  gz~   6.9KB   2.1%  mods=1
+  @supabase/storage-js                         raw    21.4KB  gz~   5.4KB   1.6%  mods=1
+  @supabase/postgrest-js                       raw    15.3KB  gz~   4.7KB   1.4%  mods=1
+  next(server/request)                         raw    16.6KB  gz~   4.5KB   1.4%  mods=3
+  APP:[turbopack]                              raw    10.4KB  gz~   4.5KB   1.4%  mods=4
+== common_chunks_by_module (raw 812.8KB, module-gz sum 266.1KB)
+  node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js raw   194.8KB  gz~  61.2KB  23.0%  mods=1
+  node_modules/next/dist/build/polyfills/polyfill-nomodule.js raw   110.0KB  gz~  38.5KB  14.5%  mods=1
+  node_modules/@supabase/auth-js/dist/module/GoTrueClient.js raw    59.8KB  gz~  12.6KB   4.7%  mods=1
+  node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js raw    23.6KB  gz~   7.6KB   2.9%  mods=1
+  node_modules/@supabase/phoenix/priv/static/phoenix.mjs raw    24.7KB  gz~   7.4KB   2.8%  mods=1
+  node_modules/next/dist/compiled/buffer/index.js raw    22.2KB  gz~   6.9KB   2.6%  mods=1
+  node_modules/next/dist/client/components/segment-cache/cache.js raw    18.6KB  gz~   5.8KB   2.2%  mods=1
+  node_modules/@supabase/storage-js/dist/index.mjs raw    21.4KB  gz~   5.4KB   2.0%  mods=1
+  node_modules/@supabase/postgrest-js/dist/index.mjs raw    15.3KB  gz~   4.7KB   1.8%  mods=1
+  node_modules/next/dist/server/app-render/dynamic-rendering.js raw    20.8KB  gz~   4.7KB   1.8%  mods=1
+  lib/mypage.ts                                raw    12.5KB  gz~   3.9KB   1.5%  mods=1
+  node_modules/@supabase/supabase-js/dist/index.mjs raw    10.0KB  gz~   3.9KB   1.5%  mods=1
+  node_modules/next/dist/client/components/router-reducer/ppr-navigations.js raw     9.1KB  gz~   3.7KB   1.4%  mods=1
+  node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js raw     8.4KB  gz~   3.1KB   1.2%  mods=1
+  node_modules/@capacitor/core/dist/index.js   raw     8.0KB  gz~   3.1KB   1.2%  mods=1
+  node_modules/next/dist/client/components/segment-cache/scheduler.js raw     9.8KB  gz~   3.0KB   1.1%  mods=1
+modules duplicated across client chunks within a route: 2
+route-only top groups for target routes:
+  /: rawKB=29 gz~11 ['APP:lib:6.0', 'APP:app/page.tsx:3.8', 'APP:app/components:1.2']
+  /search: rawKB=78 gz~30 ['APP:lib:15.4', 'dompurify:10.0', 'APP:app/search:3.7', 'APP:app/components:0.4']
+  /center/[id]: rawKB=118 gz~44 ['APP:lib:20.5', 'dompurify:10.0', 'APP:app/center/[id]:8.0', 'APP:app/components:5.4', '@capacitor/share:0.4']
+  /products: rawKB=66 gz~26 ['APP:lib:12.8', 'dompurify:10.0', 'APP:app/products:1.8', 'APP:app/components:1.0']
+  /reservation: rawKB=63 gz~24 ['APP:lib:12.5', 'APP:app/reservation:7.8', 'APP:app/components:3.2', '@capacitor/haptics:0.8']
+  /cart: rawKB=113 gz~45 ['APP:lib:29.0', 'dompurify:10.0', 'APP:app/cart:3.9', 'APP:app/components:2.6']
+  /mypage: rawKB=12 gz~4 ['APP:app/mypage:2.9', 'APP:app/components:0.5', 'APP:lib:0.3']
+  /manager: rawKB=117 gz~40 ['APP:lib:28.1', 'APP:app/components:7.2', 'APP:app/manager:4.8']
+  /manager/members: rawKB=180 gz~64 ['APP:lib:34.4', 'APP:app/manager/members:10.6', 'dompurify:10.0', 'APP:app/components:9.4']
+  /manager/classes: rawKB=201 gz~65 ['APP:lib:35.2', 'APP:app/manager/classes:18.5', 'APP:app/components:11.7']

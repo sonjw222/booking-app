@@ -1,0 +1,16 @@
+
+Running 2 tests using 1 worker
+
+## reservation commits=12 btns=60
+  text: 예약 수업 예약 내 예약 ‹ 2026.12 › 전체 센터 ⌄ 12.24 수업 일 월 화 수 목 금 토 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 전체 오전 오후 저녁 잔여석만 오전 06:00 06:50 스케일 수업 0000 프라이빗 하늘 요가 스튜디오 · 김하늘 내 수강권에 맞는 수업 예약 06:30 07:20 스케일 수업 0001 하늘 요가 스튜디오 · 
+  unhandled: POST rpc/my_account_id, GET accounts, GET profiles, GET center_settings, GET member_center_colors, GET center_holidays, GET reservations
+  errs: 
+  ✓  1 docs/qa/performance-patch-20261223/experiments/probe_profiler.perf.ts:13:5 › probe (4.2s)
+done reservation 10 load commits 12 render 46.3 dom 397
+done reservation 100 load commits 12 render 75.9 dom 1505
+done reservation 500 load commits 12 render 193 dom 6419
+done reservation 1000 load commits 12 render 345.5 dom 12561
+saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-scale-1798057130759.json
+  ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:151:27 › scale: reservation / members / classes × N (2.9m)
+
+  2 passed (3.0m)

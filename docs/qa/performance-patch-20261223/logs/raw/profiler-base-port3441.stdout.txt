@@ -1,0 +1,54 @@
+
+Running 2 tests using 1 worker
+
+## home commits=10 btns=30
+  text: 모하빗 클래스, 센터를 검색해보세요 종목 둘러보기 피겨스케이팅 필라테스 발레 리듬체조 요가 복싱 수영 골프 이번 주 추천 내 주변에서 시작하는 새로운 움직임 원하는 종목과 시간을 찾아보세요 내 수강권에 맞는 수업 전체보기 › 12. 24. (목) 06:00 스케일 수업 0000 하늘 요가 스튜디오 예약 0/10 12. 24. (목) 06:30 스케일 수업 0001 하늘 요가 스튜디오 예약 1/10 12. 24. (목) 07:00 스케일 수업 0002 하늘 요가 
+  unhandled: POST rpc/my_account_id, HEAD notifications, GET home_banners, GET service_categories, GET profiles, GET accounts, HEAD manager_centers, GET centers
+  errs: 
+## search commits=9 btns=14
+  text: 찾기 내게 맞는 수업과 센터를 찾아보세요. 수업, 센터 또는 종목 검색 검색 인기 종목 필라테스 피겨 수영 요가 두 글자 이상 입력하면 결과가 자동으로 나타나요. 홈 찾기 예약 마이
+  unhandled: POST rpc/my_account_id, GET accounts, GET profiles
+  errs: 
+## center commits=8 btns=17
+  text: ‹ 센터 하 하늘 요가 스튜디오 공유 서울 중구 세종대로 110 센터 정보 수업 후기 위치 서울 중구 세종대로 110 지도 · 길찾기 › 센터 소개 도심 속 조용한 요가 공간 수강권 구매하기 예약하기 홈 찾기 예약 마이
+  unhandled: POST rpc/my_account_id, GET centers, GET center_reviews, GET class_allowed_products, GET membership_schedule_rules, GET profiles, GET accounts
+  errs: 
+## reservation commits=12 btns=60
+  text: 예약 수업 예약 내 예약 ‹ 2026.12 › 전체 센터 ⌄ 12.24 수업 일 월 화 수 목 금 토 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 전체 오전 오후 저녁 잔여석만 오전 06:00 06:50 스케일 수업 0000 프라이빗 하늘 요가 스튜디오 · 김하늘 내 수강권에 맞는 수업 예약 06:30 07:20 스케일 수업 0001 하늘 요가 스튜디오 · 
+  unhandled: POST rpc/my_account_id, GET accounts, GET profiles, GET center_settings, GET member_center_colors, GET center_holidays, GET reservations, POST rpc/usable_memberships_for_classes
+  errs: 
+## cart commits=11 btns=21
+  text: ‹ 장바구니 담은 상품 3개 P 하타 5회권 50,000원 삭제 − 1개 + P 하타 10회권 100,000원 삭제 − 1개 + P 하타 15회권 150,000원 삭제 − 1개 + 결제 수단 결제 연동 전이라 실제 결제는 진행되지 않아요 — 아래 선택은 센터에 전달할 희망 결제수단 참고용이에요. 직접결제 (센터에서 결제) ● 총 3개 · 결제 금액 300,000원 300,000원 주문 접수하기 결제 연동 전이라 주문서만 접수돼요. 센터에서 확인 후 처리해요. 홈
+  unhandled: POST rpc/my_account_id, GET accounts, GET profiles, GET centers
+  errs: 
+## mypage commits=8 btns=25
+  text: 회 회원A 님 프로필 수정 › 수강권 하늘 요가 스튜디오 · 하타 5회권 5회 / 5회 남음 2099-01-01까지 · 26307일 남음 이 수강권으로 예약하기 › 환불하기 (24시간 이내·미사용) 내 활동 알림함 › 예약 내역 › 구매 내역 › 포인트 내역 › 내 쿠폰 › 계정 프로필 관리 › 내 정보 관리 › 고객지원 1:1 문의 › 약관 및 정책 › 설정 테마 설정 › 알림 설정 › 비즈니스 내 센터 등록하기 › 로그아웃 홈 찾기 예약 마이
+  unhandled: POST rpc/my_account_id, HEAD manager_centers, GET accounts, GET profiles, GET reservations, GET payments
+  errs: 
+## mgr-home commits=12 btns=65
+  text: 관리 홈 회원 화면 하늘 요가 스튜디오 오너 오늘 할 일 12월 24일 (목) 수업 관리 › 오늘 수업 10 예약 인원 45 마감 수업 0 문의 확인 주문 확인 회원 배치 오늘 7일 30일 오늘 매출 1,250,000원 이번 달 매출 18,700,000원 기간 매출 · 142건 18,700,000원 미수금 90,000원 수강권 매출 15,200,000원 상품 매출 3,500,000원 오늘 수업 (10개) 스케일 수업 0000 06:00~06:50 예약 0/10 
+  unhandled: HEAD notifications, POST rpc/my_account_id, HEAD manager_centers, GET accounts, GET manager_centers, GET profiles
+  errs: 
+## mgr-members commits=15 btns=45
+  text: 회원 관리 홈 +회원 등급 전체 이름 휴대폰 주소 등급 전체 상태 전체 이용중 만료 휴면 수강권을 구매한 사람만 회원으로 표시돼요. 횟수 소진·기간 만료는 '만료', 휴면 처리 시 기간권 시간이 정지돼요. 전체 10명 예약자 동기화 엑셀 내보내기 회원0000 휴면 010-0000-0000 · 하타 10회권 (0회) › 회원0001 앱 계정 미연결 010-0000-0000 · 하타 10회권 (7회) › 회원0002 010-0000-0000 · 하타 10회권 (7회
+  unhandled: HEAD notifications, POST rpc/my_account_id, HEAD manager_centers, GET accounts, GET manager_centers, GET profiles, GET center_subscriptions
+  errs: 
+## mgr-classes commits=15 btns=85
+  text: 수업 관리 홈 일정 복사 내 일정 휴무일 + 회원 직접배치 시작 › ‹ 2026.12 › 하늘 요가 스튜디오 내 캘린더에 추가 일 월 화 수 목 금 토 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 12월 24일 (목) 수업 (10) 스케일 수업 0000 06:00~06:50 · 김하늘 예약 0/10 › 삭제 스케일 수업 0001 06:30~07:20 · 김하
+  unhandled: HEAD notifications, POST rpc/my_account_id, HEAD manager_centers, GET accounts, GET manager_centers, GET profiles, GET center_holidays, GET rooms, POST rpc/unplaced_weekday_passes, GET products, GET center_settings
+  errs: 
+  ✓  1 docs/qa/performance-patch-20261223/experiments/probe_profiler.perf.ts:13:5 › probe (37.5s)
+done home load commits 10 render 38.3 steps ok 1/1 
+done search load commits 9 render 34.2 steps ok 3/3 
+done center load commits 8 render 35.8 steps ok 2/2 
+done pass load commits 8 render 30.4 steps ok 5/5 
+done reservation load commits 12 render 50.1 steps ok 8/8 
+done cart load commits 11 render 34.6 steps ok 1/1 
+done mypage load commits 8 render 27.7 steps ok 1/1 
+done mgr-home load commits 12 render 47.5 steps ok 3/3 
+done mgr-members load commits 15 render 39.3 steps ok 6/6 
+done mgr-classes load commits 15 render 45.6 steps ok 8/8 
+saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-base-1798055496197.json
+  ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:145:26 › base: 10 target screens + interactions (N=10) (4.0m)
+
+  2 passed (4.7m)

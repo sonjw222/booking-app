@@ -1,0 +1,62 @@
+
+Running 1 test using 1 worker
+
+done home 1 [[284,"0/19",299.9],[156,"19/19",0]]
+done home 2 [[268,"0/19",299.9],[160,"19/19",0]]
+done home 3 [[288,"0/19",299.9],[160,"19/19",0]]
+done home 4 [[276,"0/19",299.9],[156,"19/19",0]]
+done home 5 [[276,"0/19",299.9],[152,"19/19",0]]
+done search 1 [[256,"0/19",299.9],[140,"19/19",0]]
+done search 2 [[256,"0/19",299.9],[136,"19/19",0]]
+done search 3 [[260,"0/19",299.9],[136,"19/19",0]]
+done search 4 [[260,"0/19",299.9],[140,"19/19",0]]
+done search 5 [[260,"0/19",299.9],[140,"19/19",0]]
+done center 1 [[256,"0/21",328.1],[132,"21/21",0]]
+done center 2 [[256,"0/21",328.1],[136,"21/21",0]]
+done center 3 [[248,"0/21",328.1],[144,"21/21",0]]
+done center 4 [[260,"0/21",328.1],[132,"21/21",0]]
+done center 5 [[252,"0/21",328.1],[140,"21/21",0]]
+done reservation 1 [[252,"0/19",299.9],[144,"19/19",0]]
+done reservation 2 [[240,"0/19",299.9],[136,"19/19",0]]
+done reservation 3 [[252,"0/19",299.9],[132,"19/19",0]]
+done reservation 4 [[248,"0/19",299.9],[128,"19/19",0]]
+done reservation 5 [[244,"0/19",299.9],[136,"19/19",0]]
+done mypage 1 [[252,"0/19",299.9],[136,"19/19",0]]
+done mypage 2 [[252,"0/19",299.9],[136,"19/19",0]]
+done mypage 3 [[248,"0/19",299.9],[132,"19/19",0]]
+done mypage 4 [[248,"0/19",299.9],[136,"19/19",0]]
+done mypage 5 [[256,"0/19",299.9],[136,"19/19",0]]
+done mgr-home 1 [[252,"0/16",274.8],[136,"16/16",0]]
+done mgr-home 2 [[248,"0/16",274.8],[144,"16/16",0]]
+done mgr-home 3 [[240,"0/16",274.8],[144,"16/16",0]]
+done mgr-home 4 [[256,"0/16",274.8],[140,"16/16",0]]
+done mgr-home 5 [[256,"0/16",274.8],[132,"16/16",0]]
+done mgr-members 1 [[260,"0/17",296],[156,"17/17",0]]
+done mgr-members 2 [[256,"0/17",296],[152,"17/17",0]]
+done mgr-members 3 [[272,"0/17",296],[156,"17/17",0]]
+done mgr-members 4 [[264,"0/17",296],[148,"17/17",0]]
+done mgr-members 5 [[256,"0/17",296],[152,"17/17",0]]
+done mgr-classes 1 [[244,"0/17",297.8],[144,"17/17",0]]
+done mgr-classes 2 [[252,"0/17",297.8],[144,"17/17",0]]
+done mgr-classes 3 [[248,"0/17",297.8],[140,"17/17",0]]
+done mgr-classes 4 [[260,"0/17",297.8],[140,"17/17",0]]
+done mgr-classes 5 [[256,"0/17",297.8],[136,"17/17",0]]
+home         cold(empty cache)        FCP 276 LCP 276 jsXfer 299.9 jsCache 0/19
+home         revisit(HTTP cache on)   FCP 156 LCP 156 jsXfer 0 jsCache 19/19
+search       cold(empty cache)        FCP 260 LCP 260 jsXfer 299.9 jsCache 0/19
+search       revisit(HTTP cache on)   FCP 140 LCP 140 jsXfer 0 jsCache 19/19
+center       cold(empty cache)        FCP 256 LCP 1000 jsXfer 328.1 jsCache 0/21
+center       revisit(HTTP cache on)   FCP 136 LCP 736 jsXfer 0 jsCache 21/21
+reservation  cold(empty cache)        FCP 248 LCP 1320 jsXfer 299.9 jsCache 0/19
+reservation  revisit(HTTP cache on)   FCP 136 LCP 964 jsXfer 0 jsCache 19/19
+mypage       cold(empty cache)        FCP 252 LCP 1188 jsXfer 299.9 jsCache 0/19
+mypage       revisit(HTTP cache on)   FCP 136 LCP 848 jsXfer 0 jsCache 19/19
+mgr-home     cold(empty cache)        FCP 252 LCP 1092 jsXfer 274.8 jsCache 0/16
+mgr-home     revisit(HTTP cache on)   FCP 140 LCP 756 jsXfer 0 jsCache 16/16
+mgr-members  cold(empty cache)        FCP 260 LCP 260 jsXfer 296 jsCache 0/17
+mgr-members  revisit(HTTP cache on)   FCP 152 LCP 152 jsXfer 0 jsCache 17/17
+mgr-classes  cold(empty cache)        FCP 252 LCP 1020 jsXfer 297.8 jsCache 0/17
+mgr-classes  revisit(HTTP cache on)   FCP 140 LCP 664 jsXfer 0 jsCache 17/17
+  ✓  1 docs/qa/performance-patch-20261223/experiments/httpcache.perf.ts:93:5 › http cache revisit (isolated local HTTPS mock, no page.route) (2.3m)
+
+  1 passed (2.3m)
