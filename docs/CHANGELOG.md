@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-24 — 홈 종목 헤더 CLS 완화 (PERF-010, `perf/cls-home-category-head-20261224`, 앱 코드(홈 page.tsx + CSS 1줄)만 — SQL·데이터 변경 없음, Draft·운영 미반영)
+- 원인(측정): 종목 데이터 도착 전 정적 8개 목록엔 "전체 종목" 토글이 없다가, 실제 종목(9개 이상)이 도착하면 44px 터치 영역 버튼이 생겨 `.home-category-head` 가 58→76px(+18px)로 커지며 종목 그리드·프로모션·수업 목록이 밀림. 데이터 도착 전(모바일)에만 같은 크기의 보이지 않는 자리(`aria-hidden`)를 잡도록 수정. mock·Playwright 5회: member `cats10` CLS 0.3092→0.0187, guest `cats10` 0.0161→0. 실기기·Lighthouse 실측은 NOT MEASURED. 증거: `docs/qa/performance-patch-20261223/`.
+
 ## 2026-12-23 — 출시 전 안정화 Sprint (인증·DB 보안·재조사, 기준 `c88ad932`, 운영 SQL 미적용)
 - 병합: #307(F1 매니저 홈 매출 RPC 게이트, 앱 변경만 반영), #308(운영 SQL↔Git 동기화 문서), #309(F2 알림톡 쓰기 정책 SQL 초안), #310(F3 청구키 컬럼 접근 SQL 초안). **F1·F2·F3 SQL 은 운영 미적용**(2026-12-23 읽기 전용 확인).
 - 병합: #312(B1 14개 search_path 고정·B2 12개 anon 실행 회수·B3 anon/authenticated 권한 회수 SQL 초안 — F1 소유 함수 제외로 순서 무관, 운영 미적용), #313(가입·비밀번호 재설정·온보딩 취소 로그아웃 결과 확인 + 비밀번호 재설정 확정 화면 보완, Production 배포 `d60a403f`), #314(이 PR — #274·#292 재조사, 정책 후속 설계 5건, KST 시계 고정 PoC 테스트 추가).
