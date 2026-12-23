@@ -1,6 +1,6 @@
 # MWHABIT 성능·UX 감사 — Phase 1 종합 보고
 
-- 기준 main: `c88ad932f2d66ee63de1aa9634d4ffae37f9cf01` (2026-12-23). 브랜치 `audit/performance-ux-audit...` → 실제 브랜치명 `audit/performance-ux-20261223`, 독립 worktree `/Users/sonjw/Documents/booking-app-performance-audit`.
+- 기준 main: `c88ad932f2d66ee63de1aa9634d4ffae37f9cf01` (2026-12-23). 브랜치 `audit/performance-ux-audit...` → 실제 브랜치명 `audit/performance-ux-20261223`, 독립 worktree.
 - 범위: 문서·측정 스크립트만. **제품 앱 코드·SQL·의존성·lockfile 변경 없음.** 운영 접속·배포·SQL 실행 없음.
 - 측정 방법·한계: [METHODOLOGY.md](METHODOLOGY.md) / 발견 사항: [FINDINGS.md](FINDINGS.md) / 원자료: BASELINE.csv, journeys.csv, memory.csv, bundle.csv, logs/.
 
