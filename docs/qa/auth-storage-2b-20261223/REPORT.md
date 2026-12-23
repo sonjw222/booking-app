@@ -31,3 +31,23 @@
 - 영향: 모든 supabase 세션 읽기/쓰기(전 앱). 변경 크기는 작지만 **인증 전 경로**이므로 실기기 QA 후 병합.
 - 검증: 신규 17 테스트, Vitest 전체 308 files / 3524 pass, tsc 0, ESLint 대상 3파일 신규 진단 0(login 기존 3 errors 동일).
 - 실기기 체크리스트: `docs/qa/pre-launch-device-qa-20261223/DEVICE_QA_CHECKLIST.md`. 실기기 미수행 → **BLOCKED(PASS 아님)**.
+
+## 5. 2차 보완 (2026-12-23) — 추가 검증·설계 결과
+**분류: 기존 ON/OFF 정책 변경 vs 단순 오류 처리**
+| 변경 | 분류 |
+|---|---|
+| 쓰기 전 반대편 저장소 세션 삭제(두 곳 동시 존재 방지) | **정책 변경(승인 필요)** |
+| 로그아웃 시 양쪽 삭제 | **정책 변경(승인 필요)** |
+| OFF 선택 저장 실패 시 로그인 시작 차단(영속 저장소 대체 금지) | **정책 변경(승인 필요)** |
+| remember 플래그 **읽기 실패(unknown)** → 읽기 null·쓰기 예외(영속 저장소 임의 선택 금지) | 정책 변경(기존: 읽기 실패 시 localStorage 사용) — 승인 필요 |
+| 쓰기 후 같은 값 읽혔는지 확인(조용한 쓰기 무시·손상 값 → 예외+정리) | 단순 오류 처리 |
+| 조용한 삭제 무시 → 재읽기로 감지 | 단순 오류 처리 |
+| 로그아웃 완료 판정에 양쪽 저장소 세션 키 스캔(`hasPersistedAuthSessionKey`) 추가 — `mypage.logout`·`signOutVerified` | 단순 오류 처리(완료를 더 보수적으로 판정) |
+- 플래그 값이 **없음**(기존 사용자·Playwright `storageState`)·"1" → 영속 저장소: 기존 정책 유지. Node 환경(window 없음) 메모리 저장소 유지(통합 테스트 호환), 브라우저 메모리 폴백 없음.
+
+**추가 검증(자동화)**
+- 단위 29건(`authSessionStorage`): unknown 플래그, 조용한 쓰기·삭제 무시, 손상 값, 양쪽 존재 시 실패·복구, SDK 보조 키(code-verifier) 동일 정책, 어댑터가 건드리는 키 범위(OAuth state·복귀 경로·remember 플래그·다른 sb- 키 불변), 키 스캔. `mypageLogout`·`signOutVerified` 에 반대편 저장소 잔존 케이스 추가.
+- 다중 탭·저장소 실패 브라우저 QA(`tests/qa/authPaths/multiTabRemember.mjs`, 더미 Supabase·외부 호스트 차단): **수정 전 main 4 FAIL / 수정 후 0 FAIL(7/7)** — 탭 A ON 로그인 후 탭 B OFF 로그인(다른 계정) 시 영속 저장소의 이전 세션 잔존(전) → 제거(후), 탭 A 새로고침 시 이전 계정 재등장(전) → 없음(후), 과거 ON 세션+OFF 로그인, OFF 저장 실패 시 로그인 요청 1건 전송(전) → 0건(후), 세션 쓰기 실패 시 영속 대체 저장 없음, storageState 호환.
+- 이전 계정 세션 재사용·다중 탭 remember 충돌은 위 시나리오로 재현·해소 확인. **토큰 갱신 vs 로그아웃 경합**은 SDK 내부 락·타이밍에 의존해 자동화로 안정적으로 재현하지 못함 → BLOCKED(실기기/장시간 세션 확인 항목으로 체크리스트에 있음).
+- 다른 storage key 영향: 어댑터는 전달된 키만 다룬다. OAuth state(`oauthState`)·복귀 경로(`post_login_next`)·소셜 이름 stash·remember 플래그는 어댑터를 거치지 않는 직접 저장이라 영향 없음(테스트로 확인). SDK 보조 키(`...-auth-token-code-verifier`)는 같은 정책을 따른다(반대편 정리·양쪽 삭제).
+- 실기기 인증 QA·설계 승인 전까지 **Draft 유지, 병합·배포 금지**. #296 OPEN.

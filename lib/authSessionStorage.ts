@@ -12,6 +12,7 @@
 */
 
 export type AuthStorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+type ScannableStorage = (AuthStorageLike & { length?: number; key?: (i: number) => string | null }) | undefined;
 
 export const REMEMBER_ME_KEY = "sb-remember-me";
 
@@ -68,10 +69,16 @@ export function createAuthStorage(deps: {
 
 // 어느 저장소에든 Supabase 세션 키(sb-*-auth-token)가 남아 있는지 — 로그아웃 완료 판정용.
 // getSession() 은 "선택된" 저장소만 보므로, 반대편에 남은 세션이나 삭제 불완전 상태를 놓치지 않으려고 양쪽 키를 직접 확인한다. 값은 읽지 않는다.
-export function hasPersistedAuthSessionKey(stores?: { local: AuthStorageLike & { length?: number; key?: (i: number) => string | null }; session: AuthStorageLike & { length?: number; key?: (i: number) => string | null } }): boolean {
-  const pair = stores ?? (typeof window === "undefined" ? null : { local: window.localStorage, session: window.sessionStorage });
+export function hasPersistedAuthSessionKey(stores?: { local: ScannableStorage; session: ScannableStorage }): boolean {
+  let pair: { local: ScannableStorage; session: ScannableStorage } | null;
+  try {
+    pair = stores ?? (typeof window === "undefined" ? null : { local: window.localStorage, session: window.sessionStorage });
+  } catch {
+    return true;   // 저장소 객체 접근 자체가 막힘(SecurityError) → "남아 있지 않다"고 단정하지 않는다
+  }
   if (!pair) return false;
   for (const s of [pair.local, pair.session]) {
+    if (!s) continue;   // 저장소가 없는 환경(Node 테스트 등)
     try {
       const n = s.length ?? 0;
       for (let i = 0; i < n; i++) {
