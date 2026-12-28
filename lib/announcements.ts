@@ -6,7 +6,7 @@
 */
 
 import { supabase } from "./supabaseClient";
-import { sanitizeRichText } from "./security";
+import { sanitizeRichTextAsync } from "./security";
 import { one } from "./embed";
 
 const KST = new Intl.DateTimeFormat("ko-KR", {
@@ -78,10 +78,11 @@ export async function fetchCenterAnnouncements(centerId: string): Promise<Announ
 export async function createAnnouncement(
   centerId: string, title: string, body: string, photos?: string[], pinned = false
 ): Promise<void> {
+  const cleanBody = await sanitizeRichTextAsync(body);
   const { error } = await supabase.rpc("create_announcement", {
     p_center_id: centerId,
     p_title: title,
-    p_body: sanitizeRichText(body),
+    p_body: cleanBody,
     p_photos: photos && photos.length > 0 ? photos : null,
     p_pinned: pinned,
   });
@@ -92,10 +93,11 @@ export async function createAnnouncement(
 export async function updateAnnouncement(
   id: string, title: string, body: string, photos?: string[], pinned = false
 ): Promise<void> {
+  const cleanBody = await sanitizeRichTextAsync(body);
   const { error } = await supabase
     .from("center_announcements")
     .update({
-      title, body: sanitizeRichText(body),
+      title, body: cleanBody,
       photos: photos && photos.length > 0 ? photos : null,
       pinned, updated_at: new Date().toISOString(),
     })

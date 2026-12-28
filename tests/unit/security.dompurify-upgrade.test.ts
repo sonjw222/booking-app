@@ -11,7 +11,7 @@
 import { describe, it, expect } from "vitest";
 import golden from "./fixtures/sanitizeGolden.dompurify-3.4.12.json";
 import { SANITIZE_CORPUS } from "./fixtures/sanitizeCorpus";
-import { sanitizeRichText } from "../../lib/security";
+import { sanitizeRichText } from "../../lib/richTextSanitizer";
 
 const goldenMap = golden as Record<string, string>;
 const ALLOWED_TAGS = new Set(["B", "I", "U", "BR", "DIV", "SPAN", "P"]);
