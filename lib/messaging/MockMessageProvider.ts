@@ -9,6 +9,7 @@
     기준으로만 흉내낸다.
 */
 
+import { maskPhoneForLog, sanitizeText } from "../errorReporting";
 import type { MessageProvider, SendMessageInput, SendMessageResult } from "./types";
 
 const SMS_MAX_BYTES = 90;
@@ -27,10 +28,10 @@ export class MockMessageProvider implements MessageProvider {
   async send(input: SendMessageInput): Promise<SendMessageResult> {
     const cost = estimateCost(input.content, input.channel);
     console.log("(Mock) 메시지 발송", {
-      to: input.to,
+      to: maskPhoneForLog(input.to),
       channel: input.channel,
       templateCode: input.templateCode,
-      contentPreview: input.content.slice(0, 30),
+      contentPreview: sanitizeText(input.content.slice(0, 30), 30),
       estimatedCost: cost,
     });
     return {

@@ -87,3 +87,44 @@ describe("오류 화면 — 기록 + 복구", () => {
     });
   });
 });
+
+// ---- 2026-12-28 F-3 보강 회귀 ----
+import { redactErrorForLog, maskPhoneForLog } from "../../lib/errorReporting";
+import { toUserMessage } from "../../lib/userError";
+import { MockMessageProvider } from "../../lib/messaging/MockMessageProvider";
+
+describe("F-3 보강: 마스킹 확장(기존 규칙 불변)", () => {
+  it("PostgREST 중복키 상세, 제약/객체 이름, 국제표기 번호, URL hash를 가린다", () => {
+    const out = sanitizeText(
+      'duplicate key value violates unique constraint "accounts_email_key" Key (email)=(a@example.com) already exists; relation "public.accounts" +82 10-1234-5678 https://x.com/cb#access_token=AAA111&refresh_token=BBB222 https://x.com/p#section',
+      1000,
+    );
+    expect(out).not.toMatch(/accounts_email_key|a@example\.com|public\.accounts|1234-5678|AAA111|BBB222|#section/);
+    expect(out).toContain("[constraint]"); expect(out).toContain("[phone]"); expect(out).toContain("#[hash]");
+  });
+  it("기존 규칙 결과는 그대로(token query는 키를 남기고 값만 가림)", () => {
+    expect(sanitizeText("https://x.com/p?token=SECRET123&ok=1", 200)).toContain("token=[redacted]");
+  });
+  it("redactErrorForLog는 원본 객체(details/hint의 입력값)를 노출하지 않는다", () => {
+    const err = { message: "duplicate key", code: "23505", details: "Key (phone)=(010-1234-5678) already exists.", hint: "mail a@example.com", extra: { secret: "x" } };
+    const out = redactErrorForLog(err);
+    expect(out).toContain("23505"); // 코드는 유지(진단용)
+    expect(out).not.toMatch(/1234-5678|a@example\.com|secret/);
+  });
+  it("toUserMessage: 판정 결과(반환 문구)는 불변이고 콘솔에는 마스킹된 값만 남긴다", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const err = { message: "duplicate key value violates unique constraint", details: "Key (email)=(a@example.com) already exists." };
+    const msg = toUserMessage(err, "FALLBACK");
+    expect(msg).toBe("FALLBACK"); // 영문 raw → fallback (기존 계약)
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("a@example.com");
+    expect(toUserMessage("이미 처리된 요청이에요")).toBe("이미 처리된 요청이에요"); // 한글 메시지 통과(기존 계약)
+  });
+  it("MockMessageProvider 로그는 수신번호를 마스킹하고 반환 계약은 같다", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const r = await new MockMessageProvider().send({ to: "010-9876-5432", channel: "sms", content: "hi a@example.com", templateCode: "t" } as never);
+    expect(r.status).toBe("sent");
+    const logged = JSON.stringify(spy.mock.calls);
+    expect(logged).not.toMatch(/9876|a@example\.com/); expect(logged).toContain("5432");
+    expect(maskPhoneForLog("01098765432")).toBe("010-****-5432");
+  });
+});
