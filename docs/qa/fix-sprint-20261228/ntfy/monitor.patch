@@ -1,0 +1,24 @@
+--- a/notify/monitor.py	2026-12-28 22:26:29
++++ b/notify/monitor.py	2026-12-28 22:26:29
+@@ -6,2 +6,3 @@
+ import re
++import sys
+ import tempfile
+@@ -10,2 +11,5 @@
+ 
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from ntfy_alert_guard import AlertGuard, GuardedSkip  # noqa: E402
++
+ BASE = Path.home() / "Documents/mwhabit-automation"
+@@ -14,2 +18,3 @@
+ CURSOR_FILE = NOTIFY_DIR / "notification_state.json"
++GUARD = AlertGuard(NOTIFY_DIR / "dev_alert_guard_state.json")
+ 
+@@ -127,3 +132,6 @@
+                 try:
+-                    send_notification(number, status, job)
++                    GUARD.guarded_send(send_notification, number, status, job)
++                except GuardedSkip:      # 백오프 중: 커서 유지, 다음 주기에 재시도
++                    save_cursors(cursors)
++                    return
+                 except Exception as error:
