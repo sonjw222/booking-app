@@ -55,7 +55,7 @@
 2. **매니저/관리자(후순위)**: `.period-chip`(32px), `.center-chip`(40px) 는 `overflow-x:auto` 컨테이너 안이라 `::after` 가 세로로 잘리거나 스크롤 영역을 늘린다 → 칩 자체 `min-height`/padding 변경(시각 변경)이 필요해 보류. `.manager-home-link`/`.manager-member-link`/`.mgr-mode-switch`(40x40, 98x40)는 `::after -3px` 를 시도했으나 측정상 hit 가 변하지 않아(원인 미확인, 다른 규칙이 덮는 것으로 추정) 변경에서 제외. `class-count.clickable`(26px), `.app-back-btn`(40x44) 등도 목록으로만 남긴다.
 3. 로그인 체크박스 16px, `<select>` 18px 높이(매니저 수업 화면) — 후속.
 4. 비교 불가: `/manager/classes`, `/manager/class-revenue` 는 "전" 측정이 없다(스크립트에 후에 추가).
-5. 제외 파일: `lib/authAccount.ts`, 인증 PR(#311 등)·NICEPAY(#254/#260/#263) 관련 파일은 건드리지 않았다. 변경 파일은 `app/globals.css`, 신규 테스트/문서/측정 스크립트뿐이며 `gh pr diff` 대조 시 해당 PR 이 `app/globals.css` 를 수정하는지는 PR 생성 시점에 확인한다(충돌 시 rebase).
+5. 제외 파일: `lib/authAccount.ts`, 인증 PR(#311/#317/#318/#323)·NICEPAY(#254/#260/#263)의 변경 파일과 겹치지 않음을 `gh pr diff --name-only` 로 확인(`app/globals.css` 는 해당 PR 어디에도 없음). 변경 파일은 `app/globals.css`, 신규 테스트/문서/측정 스크립트뿐.
 
 ## 검증
 - `tsc --noEmit` 통과, `npm run lint` 신규 오류 0(기존 101 baseline), 전체 vitest 3646 통과/10 skip, production build 성공.
