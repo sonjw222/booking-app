@@ -1,0 +1,22 @@
+scenario,runs,supabaseRequests,commits,requests(most common run)
+"홈 → 검색(링크, push) → 뒤로 [이동 시]",5,0 (0-0),5 (5-5),
+"홈 → 검색(링크, push) → 뒤로 [뒤로 시]",5,12 (12-12),6 (6-6),GET centers | GET class_reservation_counts | GET class_reservation_counts | GET classes | GET classes | GET classes | GET home_banners | GET memberships | GET profiles | GET service_categories | HEAD manager_centers | HEAD notifications
+홈 → 센터 카드 → 뒤로 [이동 시],5,12 (12-12),6 (6-6),GET center_reviews | GET center_reviews | GET centers | GET class_allowed_products | GET class_reservation_counts | GET classes | GET classes | GET membership_schedule_rules | GET memberships | GET profiles | GET profiles | POST rpc/fetch_purchasable_products
+홈 → 센터 카드 → 뒤로 [뒤로 시],5,13 (13-13),6 (6-6),GET centers | GET class_reservation_counts | GET class_reservation_counts | GET classes | GET classes | GET classes | GET home_banners | GET memberships | GET profiles | GET service_categories | HEAD manager_centers | HEAD notifications | POST rpc/my_account_id
+센터 상세 → 구매 시트 → 장바구니 → 뒤로 [이동 시],5,5 (5-5),9 (9-9),GET accounts | GET cart_items | GET centers | GET profiles | HEAD cart_items
+센터 상세 → 구매 시트 → 장바구니 → 뒤로 [뒤로 시],5,13 (13-13),4 (4-4),GET center_reviews | GET center_reviews | GET centers | GET class_allowed_products | GET class_reservation_counts | GET classes | GET classes | GET membership_schedule_rules | GET memberships | GET profiles | GET profiles | POST rpc/fetch_purchasable_products | POST rpc/my_account_id
+마이페이지 → 예약 내역 → 뒤로 [이동 시],5,8 (8-8),0 (0-0),GET /auth/v1/user | GET accounts | GET profiles | GET profiles | GET profiles | GET reservations | POST rpc/my_account_id | POST rpc/my_account_id
+마이페이지 → 예약 내역 → 뒤로 [뒤로 시],5,0 (0-0),0 (0-0),
+"예약 → 마이 탭(replace) → (뒤로 없음, 이동 자체의 요청 수) [이동 시]",5,7 (7-7),5 (5-5),GET accounts | GET memberships | GET payments | GET profiles | GET profiles | GET reservations | HEAD manager_centers
+관리자 홈 → 회원 목록 → 뒤로 [이동 시],5,7 (7-7),8 (8-8),GET center_members | GET center_subscriptions | GET manager_centers | GET member_grades | GET memberships | HEAD manager_centers | POST rpc/fetch_member_phones_safe
+관리자 홈 → 회원 목록 → 뒤로 [뒤로 시],5,6 (6-6),6 (6-6),GET class_reservation_counts | GET classes | GET manager_centers | HEAD manager_centers | POST rpc/manager_dashboard_summary | POST rpc/my_account_id
+탭 복귀 예약 (숨김 10s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 예약 (숨김 360s 가장),5,15 (15-15),6 (6-6),GET /auth/v1/user | GET center_holidays | GET center_settings | GET center_settings | GET class_reservation_counts | GET classes | GET member_center_colors | GET memberships | GET profiles | GET profiles | GET reservations | POST rpc/class_trainer_names | POST rpc/my_account_id | POST rpc/usable_memberships_for_classes | POST rpc/usable_memberships_for_classes
+탭 복귀 마이페이지 (숨김 10s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 마이페이지 (숨김 360s 가장),5,8 (8-8),1 (1-1),GET accounts | GET memberships | GET payments | GET profiles | GET profiles | GET reservations | HEAD manager_centers | POST rpc/my_account_id
+탭 복귀 홈(회원) (숨김 10s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 홈(회원) (숨김 360s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 관리자 홈 (숨김 10s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 관리자 홈 (숨김 360s 가장),5,3 (3-3),0 (0-0),GET manager_centers | HEAD manager_centers | POST rpc/my_account_id
+탭 복귀 관리자 수업 (숨김 10s 가장),5,0 (0-0),0 (0-0),
+탭 복귀 관리자 수업 (숨김 360s 가장),5,3 (3-3),0 (0-0),GET manager_centers | HEAD manager_centers | POST rpc/my_account_id
