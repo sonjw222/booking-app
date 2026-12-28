@@ -10,7 +10,7 @@ done reservation 10 load commits 12 render 46.3 dom 397
 done reservation 100 load commits 12 render 75.9 dom 1505
 done reservation 500 load commits 12 render 193 dom 6419
 done reservation 1000 load commits 12 render 345.5 dom 12561
-saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-scale-1798057130759.json
+saved <repo>/docs/qa/performance-patch-20261223/logs/raw/profiler-scale-1798057130759.json
   ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:151:27 › scale: reservation / members / classes × N (2.9m)
 
   2 passed (3.0m)

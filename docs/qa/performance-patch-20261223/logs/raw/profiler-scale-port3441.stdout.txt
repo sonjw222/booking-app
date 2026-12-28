@@ -50,7 +50,7 @@ done mgr-classes 10 load commits 14 render 40.8 dom 439
 done mgr-classes 100 load commits 14 render 45.4 dom 1159
 done mgr-classes 500 load commits 14 render 63.3 dom 4359
 done mgr-classes 1000 load commits 15 render 84.9 dom 8359
-saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-scale-1798056530128.json
+saved <repo>/docs/qa/performance-patch-20261223/logs/raw/profiler-scale-1798056530128.json
   ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:151:27 › scale: reservation / members / classes × N (12.0m)
 
   Slow test file: docs/qa/performance-patch-20261223/experiments/profiler.perf.ts (12.0m)

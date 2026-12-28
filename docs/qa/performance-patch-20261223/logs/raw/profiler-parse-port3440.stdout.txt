@@ -254,7 +254,7 @@ parse mgr-classes 3 {
   scriptMs: 80.9,
   parseBgMs: 582.8
 }
-saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-parse-1798056872481.json
+saved <repo>/docs/qa/performance-patch-20261223/logs/raw/profiler-parse-1798056872481.json
   ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:201:27 › parse: JS compile/evaluate cost via trace (49.6s)
 
   2 passed (1.5m)

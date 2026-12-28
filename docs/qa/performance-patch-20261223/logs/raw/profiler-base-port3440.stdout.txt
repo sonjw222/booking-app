@@ -48,7 +48,7 @@ done mypage load commits 8 render 0 steps ok 1/1
 done mgr-home load commits 12 render 0 steps ok 3/3 
 done mgr-members load commits 15 render 0 steps ok 6/6 
 done mgr-classes load commits 14 render 0 steps ok 8/8 
-saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-base-1798055771056.json
+saved <repo>/docs/qa/performance-patch-20261223/logs/raw/profiler-base-1798055771056.json
   ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:145:26 › base: 10 target screens + interactions (N=10) (3.9m)
 
   2 passed (4.6m)

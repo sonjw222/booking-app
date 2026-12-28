@@ -38,7 +38,7 @@ Running 2 tests using 1 worker
   unhandled: HEAD notifications, POST rpc/my_account_id, HEAD manager_centers, GET accounts, GET manager_centers, GET profiles, GET center_holidays, GET rooms, POST rpc/unplaced_weekday_passes, GET products, GET center_settings
   errs: 
   ✓  1 docs/qa/performance-patch-20261223/experiments/probe_profiler.perf.ts:13:5 › probe (37.3s)
-saved /Users/sonjw/Documents/booking-app-perf-c/docs/qa/performance-patch-20261223/logs/raw/profiler-nav-1798057409827.json
+saved <repo>/docs/qa/performance-patch-20261223/logs/raw/profiler-nav-1798057409827.json
   ✓  2 docs/qa/performance-patch-20261223/experiments/profiler.perf.ts:158:25 › nav: back-navigation & tab-return refetch counts (4.0m)
 
   2 passed (4.6m)
