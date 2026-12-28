@@ -1,0 +1,32 @@
+name: Push claim real-PG concurrency
+# send-web-push 원자 점유 — 실제 PostgreSQL 컨테이너 + 독립 커넥션 동시성 테스트. 고유 컨테이너 이름 + 동적 loopback 포트라 다른 job/포트와 충돌하지 않는다.
+on:
+  pull_request:
+    paths:
+      - 'fix_push_notification_claim_20261228.sql'
+      - 'rollback_fix_push_notification_claim_20261228.sql'
+      - 'supabase/functions/_shared/pushClaim.ts'
+      - 'supabase/functions/_shared/pushOutcome.ts'
+      - 'supabase/functions/send-web-push/**'
+      - 'tests/sql/real-pg/**'
+      - 'vitest.realpg.config.ts'
+      - '.github/workflows/push-claim-real-pg.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: push-claim-real-pg-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  push-claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm i --no-save --ignore-scripts pg@8
+      - run: npx vitest run --config vitest.realpg.config.ts
