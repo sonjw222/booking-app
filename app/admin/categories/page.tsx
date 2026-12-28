@@ -103,7 +103,7 @@ export default function CategoriesPage() {
           margin-bottom만 이 컨텍스트에서 0으로 상쇄(app/globals.css). */}
       <div className="hol-add" style={{ padding: "8px 20px 4px" }}>
         <div className="cat-add-row">
-          <input className="input-field" placeholder="종목 이름 (예: 클라이밍)" value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleAdd()} />
+          <input className="input-field" placeholder="종목 이름 (예: 클라이밍)" aria-label="종목 이름" value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleAdd()} />
           <button className="primary-btn small" disabled={busy} onClick={() => handleAdd()}>추가</button>
         </div>
       </div>

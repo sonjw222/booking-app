@@ -186,7 +186,7 @@ export default function SearchPage() {
   const noResults = view.empty !== "none";
 
   return (
-    <div className="app-shell discovery-page-v2">
+    <main className="app-shell discovery-page-v2">
       <div className="discovery-heading"><h1>찾기</h1><p>내게 맞는 수업과 센터를 찾아보세요.</p></div>
       <form className="search-header" role="search" onSubmit={(e) => { e.preventDefault(); void runSearch(kw, true); }}>
         <label className="sr-only" htmlFor="discovery-search">수업, 센터 또는 종목 검색</label>
@@ -260,6 +260,6 @@ export default function SearchPage() {
           </section>}
         </>}
       </>}
-    </div>
+    </main>
   );
 }
