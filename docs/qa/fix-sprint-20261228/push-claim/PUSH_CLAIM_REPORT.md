@@ -65,10 +65,10 @@ Edge를 SQL보다 먼저 배포해도 폴백으로 동작하지만 점유 보호
 - lease 만료는 `push_claim_expires_at`을 과거로 당겨 모사했다(실시간 대기 아님). 실제 FCM/Edge Runtime/pg_cron/pg_net 경로, 운영 규모 부하는 NOT_TESTED/NOT_MEASURED.
 - 스키마는 운영 재현본이 아닌 **합성 스키마**(accounts/notifications/토큰 테이블 필수 컬럼만). 운영과 다를 수 있는 점: RLS/정책/트리거, 실제 인덱스 상태, service_role 권한 — 스키마 재현성 PR #324가 병합되면 그 스키마로 재검증 필요.
 - 로컬 확인: `npx tsc --noEmit` 통과, `npm run lint` 신규 오류 0(기존 101 유지), `npx vitest run tests/unit` 3562 통과. 앱 코드(app/lib) 변경 없음 → `npm run build` 영향 없음(미실행).
-- 로컬 Colima 디스크 포화(다른 볼륨)로 첫 실행이 "No space left"로 실패 → 테스트가 만든 본인의 anonymous 볼륨 7개만 삭제하고 tmpfs로 전환. 기존 볼륨/컨테이너는 건드리지 않음.
+- 로컬 Colima 디스크 포화(다른 볼륨)로 첫 실행이 "No space left"로 실패 → 테스트가 남긴 본인 anonymous 볼륨을 정리했고(이후 방침: docker 볼륨은 어떤 것도 삭제하지 않고 tmpfs만 사용), 헬퍼는 tmpfs를 쓴다.
 
 ## 7. 알려진 한계 / 주의
-- PR #326의 `sendWebPush.mockSend.test.ts`는 mock admin에 `rpc`가 없어 이 변경과 병합 후 깨질 수 있다(mock에 `rpc` 추가 또는 RPC 부재 → 폴백 경로로 테스트 필요). #326 병합 순서에 맞춰 조정. [KNOWN_GAP] 케이스는 해결된 동작으로 갱신 필요.
+- #326은 main에 병합됨. `sendWebPush.mockSend.test.ts`의 mock admin에 `rpc`를 추가해 정합했다(기본은 PGRST202 → 폴백 경로로 기존 케이스 불변, `claimMode`에서 claim/complete/release 메모리 구현으로 R1/R4 점유 경로 케이스 3건 추가). 기존 [KNOWN_GAP] 테스트는 폴백(구 스키마) 동작 고정으로 유지.
 - 새 workflow 추가로 `tests/unit/liveTestEntrypoints.audit.test.ts`의 분류 목록에 한 줄을 추가했다(다른 PR이 workflow를 추가하면 같은 줄에서 충돌 가능).
 - `pg`는 package.json 의존성이 아니다(의존성 담당 범위 밖). CI는 `npm i --no-save pg@8`, 타입은 `tests/sql/real-pg/helpers/pg.d.ts` 최소 선언.
 - 사용자(authenticated)는 RLS상 본인 알림 UPDATE가 가능하다면 점유 컬럼을 조작해 자기 푸시만 재발송/지연시킬 수 있다(영향 자기 자신, 기존에도 `pushed_at` 조작 가능). 컬럼 단위 권한 정비는 운영 grant 확인이 필요해 이번에 하지 않음.

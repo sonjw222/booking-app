@@ -20,7 +20,36 @@ const ALLOWED_HOSTS = new Set(["oauth2.googleapis.com", "fcm.googleapis.com"]);
 
 // ---------- 메모리 DB ----------
 const db = { notifications: [] as Row[], push_subscriptions: [] as Row[], native_push_tokens: [] as Row[], accounts: [] as Row[] };
-const dbCtl = { failMarkPushed: false, failSelect: null as string | null, mutationLog: [] as string[] };
+const dbCtl = { failMarkPushed: false, failSelect: null as string | null, mutationLog: [] as string[], claimMode: false, failComplete: false };
+
+// ---------- 점유 RPC 메모리 구현 (fix_push_notification_claim_20261228.sql 의미) ----------
+// claimMode=false(기본): RPC 가 없는 구 스키마처럼 PGRST202 를 돌려줘 send-web-push 가 기존 방식으로 폴백한다(기존 테스트가 그대로 폴백 경로를 고정).
+// claimMode=true: claim/complete/release 를 메모리에서 원자적으로(동기) 수행한다. 실제 DB 동시성은 tests/sql/real-pg/push-claim.realpg.test.ts 가 검증한다.
+let tokenSeq = 0;
+function rpcMock(fn: string, args: Record<string, unknown>) {
+  if (!dbCtl.claimMode) return { data: null, error: { code: "PGRST202", message: "Could not find the function public." + fn } };
+  const now = Date.now();
+  if (fn === "claim_push_batch") {
+    const max = args.p_max_attempts as number, lim = args.p_limit as number, lease = args.p_lease_seconds as number;
+    const free = (r: Row) => r.pushed_at == null && (r.push_claim_expires_at == null || Date.parse(r.push_claim_expires_at as string) < now);
+    for (const r of db.notifications) if (free(r) && ((r.push_attempts as number) ?? 0) >= max) { r.pushed_at = new Date().toISOString(); r.push_last_error = "attempts_exhausted"; }
+    const token = `claim-${++tokenSeq}`;
+    const rows = db.notifications.filter((r) => free(r) && ((r.push_attempts as number) ?? 0) < max)
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).slice(0, lim);
+    for (const r of rows) { r.push_claim_token = token; r.push_claim_expires_at = new Date(now + lease * 1000).toISOString(); r.push_attempts = ((r.push_attempts as number) ?? 0) + 1; }
+    return { data: rows.map((r) => ({ ...r, claim_token: token })), error: null };
+  }
+  const mine = (id: unknown) => db.notifications.find((r) => r.id === id && r.push_claim_token === args.p_claim_token && r.pushed_at == null);
+  if (fn === "complete_push_batch") {
+    if (dbCtl.failComplete) return { data: null, error: { code: "XX001", message: "write failed" } };
+    const done: unknown[] = [];
+    for (const id of args.p_ids as unknown[]) { const r = mine(id); if (r) { r.pushed_at = new Date().toISOString(); r.push_claim_token = null; r.push_claim_expires_at = null; done.push(id); } }
+    return { data: done, error: null };
+  }
+  const rel: unknown[] = [];
+  for (const id of args.p_ids as unknown[]) { const r = mine(id); if (r) { r.push_claim_token = null; r.push_claim_expires_at = null; rel.push(id); } }
+  return { data: rel, error: null };
+}
 
 function builder(table: keyof typeof db) {
   let op: "select" | "delete" | "update" = "select";
@@ -100,7 +129,7 @@ async function load(env: Record<string, string>) {
     env: { get: (k: string) => env[k] },
     serve: (h: Handler) => { handler = h; },
   });
-  vi.doMock("jsr:@supabase/supabase-js@2", () => ({ createClient: () => ({ from: (t: keyof typeof db) => builder(t) }) }));
+  vi.doMock("jsr:@supabase/supabase-js@2", () => ({ createClient: () => ({ from: (t: keyof typeof db) => builder(t), rpc: async (fn: string, args: Record<string, unknown>) => rpcMock(fn, args) }) }));
   vi.doMock("npm:web-push@3.6.7", () => ({
     default: {
       setVapidDetails: () => {},
@@ -136,7 +165,7 @@ const pushedAt = (id: string) => db.notifications.find((n) => n.id === id)?.push
 
 beforeEach(async () => {
   db.notifications = []; db.push_subscriptions = []; db.native_push_tokens = []; db.accounts = [{ id: "a1", deactivated_at: null }, { id: "a2", deactivated_at: null }];
-  dbCtl.failMarkPushed = false; dbCtl.failSelect = null; dbCtl.mutationLog = [];
+  dbCtl.failMarkPushed = false; dbCtl.failSelect = null; dbCtl.mutationLog = []; dbCtl.claimMode = false; dbCtl.failComplete = false;
   ext.fcmDeliveries = []; ext.fcmCalls = []; ext.webDeliveries = []; ext.fetchedUrls = [];
   ext.fcmScript = () => ({ kind: "ok" }); ext.oauth = "ok"; ext.webScript = () => ({ ok: true });
   mockFetch.mockClear(); consoleErrors.length = 0;
@@ -298,6 +327,29 @@ describe("부분 성공 / 응답 유실 / 중복 실행 — 모호한 결과", (
     expect((await post()).status).toBe(500); expect(pushedAt("n1")).toBeNull();
     dbCtl.failMarkPushed = false; await post();
     expect(ext.fcmDeliveries).toEqual(["tok-1", "tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드 NOTIF-R1] 같은 pending 행을 두 실행이 동시에 실행해도 같은 기기에 1회만 전달된다(claim RPC)", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    await Promise.all([post(), post()]);
+    expect(ext.fcmDeliveries).toEqual(["tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드 NOTIF-R4] 발송 성공 후 완료 기록 실패 → 500, lease 동안은 재발송하지 않고 만료 후에만 재발송(at-least-once)", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    dbCtl.failComplete = true;
+    expect((await post()).status).toBe(500); expect(pushedAt("n1")).toBeNull();
+    dbCtl.failComplete = false; await post();
+    expect(ext.fcmDeliveries).toEqual(["tok-1"]);                                 // lease 중: 재발송 없음
+    db.notifications[0].push_claim_expires_at = iso(1_000); await post();         // lease 만료(시간 경과 모사)
+    expect(ext.fcmDeliveries).toEqual(["tok-1", "tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드] 일시 실패는 release 되어 다음 실행에서 바로 재시도, 성공하면 1회만 전달", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    let calls = 0; ext.fcmScript = () => (++calls === 1 ? { kind: "http", status: 500, fcmStatus: "INTERNAL" } : { kind: "ok" });
+    await post(); expect(pushedAt("n1")).toBeNull();
+    await post(); expect(ext.fcmDeliveries).toEqual(["tok-1"]); expect(pushedAt("n1")).not.toBeNull();
   });
   it("[계약] 이미 pushed_at 이 있는 알림은 다시 집지 않는다(순차 재실행 멱등)", async () => {
     db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
