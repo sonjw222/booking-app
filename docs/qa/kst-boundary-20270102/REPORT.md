@@ -27,3 +27,9 @@ S2(#349)로 CI baseline 을 운영 카탈로그와 일치시킨 뒤, 옛 baselin
 - 확정 가능한 사실: (a) RPC 자체는 KST 날짜 판정이 모든 경계에서 결정론적, (b) 운영·옛 baseline 시간 판정 동일, (c) `hoursFromNow(+3h)` 류 픽스처는 KST 21:00 이후 실행에서 수업 날짜가 바뀌어 결과가 달라진다.
 - **근본 원인은 확정하지 않는다**: 실제 자정 전후 CI 실행(동기화된 baseline 위)에서 실패가 사라지는지·어떤 파일이 남는지는 **NOT TESTED**(밤 21:00~00:10 KST 실행 필요, 오늘 실행은 15시대). 기존 관찰된 20건이 모두 (c) 로 설명되는지도 파일별 로그(수업 KST 날짜·DB now)가 없어 미확인.
 - 제안(승인 후): ① 취약 파일(`class-cancel-deadline-override`, `daily-book-limit-wiring`, `operational-settings-wiring`, `reservation-cancel-grace-period`, `date-boundaries`, `auto-book-membership-security`)의 수업 생성을 `kstMidMonthFuture` 류 KST 고정 날짜 헬퍼로 전환, ② 실패 시 수업 KST 날짜·DB now 를 로그, ③ 동기화 baseline 위에서 KST 21:00~00:10 반복 실행으로 실측. 이슈 #292 는 닫지 않는다.
+
+## 4. 후속(2027-01-02, 승인된 Sprint) — Integration 시간 의존 제거
+- 6개 파일 재분류: `class-cancel-deadline-override`·`daily-book-limit-wiring`·`operational-settings-wiring`·`reservation-cancel-grace-period`·`scenarios/date-boundaries` 는 이미 KST 고정 헬퍼(`kstSafeSameDayFutureTime`, `createKstSameDayFutureClass`, `kstMidMonthFuture`)를 쓰고, 남은 `hoursFromNow` 는 96~720시간(자정 둔감) 또는 약 8초(시작 후 취소 불가)다.
+- **새로 확인한 호스트 시간대 의존**: `auto-book-membership-security` 가 "오늘의 요일"을 `new Date().getDay()`(러너=UTC)로 구해 14곳에서 쓴다 → KST 00:00~09:00 에는 UTC 요일이 KST 요일과 하루 어긋난다. 낮 시간 CI(UTC·KST 날짜 동일)에서는 결과가 같아 숨어 있다. 13곳을 `kstTodayDow()`(KST 요일)로 교체했다. 정적 가드(`tests/unit/integrationKstHostTz.guard.test.ts`)가 `tests/integration` 의 호스트 시간대 요일/날짜 API 를 막는다.
+- 운영·baseline 차이 왜곡 없음: S2 이후 CI baseline 은 운영 카탈로그와 같고 예약·취소 함수의 시간 판정 줄은 원래부터 동일했다(§1).
+- **여전히 확정하지 않음**: 이 변경이 기존 관찰 실패(12-06~08 자정 전후)를 모두 설명하는지는 자정 전후 실제 CI 실행(KST 21:00~00:10) 없이는 알 수 없다 → **NOT TESTED, #292 OPEN 유지**. 이 환경에서 Integration 은 CI 로만 실행된다(Docker/Colima 미사용).

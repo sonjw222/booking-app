@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — #292 후속: Integration 호스트 시간대 의존 제거 (`test/kst-calendar-20270102`, 테스트만)
+- `auto-book-membership-security` 의 `new Date().getDay()` 13곳을 KST 요일(`kstTodayDow`)로 교체, 정적 가드 테스트 추가. 낮 시간 동작 동일. #292 OPEN.
+
 ## 2027-01-02 — #292 날짜 경계 재조사 (`test/kst-calendar-20270102`, SQL 회귀 테스트·문서 — 앱·DB 변경 없음, Draft)
 - 운영·옛 baseline 의 시간 판정 줄 동일 확인(드리프트 원인 가설 반증). KST 경계 RPC 테스트 17→34(취소 마감·수강권 만료·일일 한도의 월말/연말/윤년 경계, fixture +3h 메커니즘, 시각 인자 없음). 원인 미확정 — #292 OPEN. `docs/qa/kst-boundary-20270102/REPORT.md`.
 ## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
