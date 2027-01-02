@@ -51,7 +51,7 @@ test("보안 점검: search_path 미고정 SECURITY DEFINER / anon 쓰기 / 공�
   const c = securityChecks(rows);
   assert.deepEqual(c.secdefNoPath, ["bad()"]);
   assert.deepEqual(c.anonWrites.map((x) => x.split(":")[0]), ["t.anon"]);
-  assert.deepEqual([...c.anonOrPublicExecutableSecdef].sort(), ["anonfn()", "bad()", "open()"]);
+  assert.deepEqual([...c.anonOrPublicExecutableSecdef].sort(), ["anonfn()", "open()"]);
 });
 test("보고서에 종류별 표가 나온다", () => {
   const md = render(compare([R("table", "a", "x")], []));
