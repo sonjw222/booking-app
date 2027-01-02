@@ -72,3 +72,7 @@ supabase/.temp/
 /docs/qa/nicepay-main-integration-20261031/qa/control.json
 /docs/qa/nicepay-main-integration-20261031/qa/artifacts/
 /test-results-expiredqa/
+
+# Python 바이트코드
+__pycache__/
+*.pyc
