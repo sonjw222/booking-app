@@ -178,6 +178,8 @@ jobs:
           cache: npm
       - name: Isolated Supabase (ephemeral local stack — no shared DEV, no secrets)
         uses: ./.github/actions/isolated-supabase
+      - name: "#323 탈퇴 권한 SQL 을 일회용 스택에만 적용(운영 미적용 — delete-account 가 fail-closed 라 필요)"
+        run: bash scripts/isolated/withdrawnAccount/applyWithdrawalSql.sh
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Playwright e2e-4-settings-readiness
@@ -282,6 +284,8 @@ jobs:
           cache: npm
       - name: Isolated Supabase (ephemeral local stack — no shared DEV, no secrets)
         uses: ./.github/actions/isolated-supabase
+      - name: "#323 탈퇴 권한 SQL 을 일회용 스택에만 적용(운영 미적용 — delete-account 가 fail-closed 라 필요)"
+        run: bash scripts/isolated/withdrawnAccount/applyWithdrawalSql.sh
       - run: npm ci
       - run: npm run test:integration
       - name: Stop the isolated stack (always; nothing persists)
