@@ -58,6 +58,11 @@ Claude Code가 이 저장소(`booking-app`)에서 작업할 때 항상 따라야
 
 13. **사용자 승인 없이 대규모 리팩터링을 하지 않는다.**
     요청받은 범위를 벗어나는 파일 재구성, 대량 이름 변경, 아키텍처 변경은 먼저 계획을 제시하고 승인을 받은 뒤 진행합니다.
+14. **Docker/Colima 자원은 소유가 입증된 것만 삭제한다.**
+    `docker volume prune`, `docker system prune`(및 모든 `* prune`), `docker compose down -v`(기존·소유 불확실 스택), anonymous 볼륨 일괄 삭제,
+    Colima VM/프로필 삭제는 금지합니다. dangling 상태·생성 시각·볼륨 내용으로 소유권을 추정해 지우지 않습니다.
+    에이전트가 만든 컨테이너/볼륨은 세션 고유 이름·라벨(`mwhabit.session=<runId>`)과 manifest 로 관리하고, manifest 에 없는 자원은 삭제를 거부합니다
+    (`scripts/qa/dockerResourceGuard.mjs`, 사고 기록: `docs/qa/production-readiness-20270102/COLIMA_VOLUME_INCIDENT.md`).
 
 ## 참고 문서
 
