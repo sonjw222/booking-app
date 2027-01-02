@@ -1,0 +1,828 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:47:08.557Z",
+  "runs": 3,
+  "note": "MOCK Storage, synthetic fixtures; throttle Fast4G/CPU4x"
+ },
+ "rows": [
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "home",
+   "pass": "cold",
+   "run": 1,
+   "imgRequests": 8,
+   "imgKB": 203.4,
+   "storageKB": 0,
+   "iconKB": 203.4,
+   "status304": 0,
+   "lcpMs": 292,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/icons/categories/skate.png",
+     "bytes": 24884,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/pilates.png",
+     "bytes": 24521,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/ballet.png",
+     "bytes": 28443,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/yoga.png",
+     "bytes": 25071,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/rhythm.png",
+     "bytes": 27073,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/boxing.png",
+     "bytes": 25583,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/swim.png",
+     "bytes": 26997,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/golf.png",
+     "bytes": 25665,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": []
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "home",
+   "pass": "cold",
+   "run": 2,
+   "imgRequests": 8,
+   "imgKB": 203.4,
+   "storageKB": 0,
+   "iconKB": 203.4,
+   "status304": 0,
+   "lcpMs": 280,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/icons/categories/skate.png",
+     "bytes": 24884,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/pilates.png",
+     "bytes": 24521,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/ballet.png",
+     "bytes": 28443,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/yoga.png",
+     "bytes": 25071,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/rhythm.png",
+     "bytes": 27073,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/boxing.png",
+     "bytes": 25583,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/swim.png",
+     "bytes": 26997,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/golf.png",
+     "bytes": 25665,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": []
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "home",
+   "pass": "cold",
+   "run": 3,
+   "imgRequests": 8,
+   "imgKB": 203.4,
+   "storageKB": 0,
+   "iconKB": 203.4,
+   "status304": 0,
+   "lcpMs": 276,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/icons/categories/skate.png",
+     "bytes": 24884,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/pilates.png",
+     "bytes": 24521,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/ballet.png",
+     "bytes": 28443,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/yoga.png",
+     "bytes": 25071,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/rhythm.png",
+     "bytes": 27073,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/boxing.png",
+     "bytes": 25583,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/swim.png",
+     "bytes": 26997,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/icons/categories/golf.png",
+     "bytes": 25665,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": []
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "search",
+   "pass": "cold",
+   "run": 1,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 268,
+   "cls": 0.001,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "search",
+   "pass": "cold",
+   "run": 2,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 264,
+   "cls": 0.001,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "search",
+   "pass": "cold",
+   "run": 3,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 272,
+   "cls": 0.001,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "search-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "58x58",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "category-yoga",
+   "pass": "cold",
+   "run": 1,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 848,
+   "cls": 0.0006,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "category-yoga",
+   "pass": "cold",
+   "run": 2,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 860,
+   "cls": 0.0006,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "category-yoga",
+   "pass": "cold",
+   "run": 3,
+   "imgRequests": 4,
+   "imgKB": 17958,
+   "storageKB": 17958,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 820,
+   "cls": 0.0006,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "bytes": 4612496,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "bytes": 4605517,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-1-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-2-portrait-3024x4032.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "cat-center-photo",
+     "src": "/storage/v1/object/public/avatars/center-3-exif-rotated-6-4032x3024.jpg",
+     "nat": "3024x4032",
+     "shown": "112x100",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "center-detail",
+   "pass": "cold",
+   "run": 1,
+   "imgRequests": 3,
+   "imgKB": 13900.3,
+   "storageKB": 13900.3,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 948,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "center-hero-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "390x310",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "center-detail",
+   "pass": "cold",
+   "run": 2,
+   "imgRequests": 3,
+   "imgKB": 13900.3,
+   "storageKB": 13900.3,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 936,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "center-hero-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "390x310",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  },
+  {
+   "variant": "after",
+   "photos": "origin",
+   "route": "center-detail",
+   "pass": "cold",
+   "run": 3,
+   "imgRequests": 3,
+   "imgKB": 13900.3,
+   "storageKB": 13900.3,
+   "iconKB": 0,
+   "status304": 0,
+   "lcpMs": 948,
+   "cls": 0,
+   "reqs": [
+    {
+     "url": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "bytes": 5062975,
+     "status": 200,
+     "fromCache": false
+    },
+    {
+     "url": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "bytes": 4107969,
+     "status": 200,
+     "fromCache": false
+    }
+   ],
+   "imgs": [
+    {
+     "cls": "center-hero-photo",
+     "src": "/storage/v1/object/public/avatars/center-0-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "390x310",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-1-phone-landscape-4032x3024.jpg",
+     "nat": "4032x3024",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    },
+    {
+     "cls": "center-intro-img",
+     "src": "/storage/v1/object/public/avatars/intro-2-hires-landscape-4000x3000.jpg",
+     "nat": "4000x3000",
+     "shown": "350x263",
+     "loading": "lazy",
+     "prio": null
+    }
+   ]
+  }
+ ]
+}

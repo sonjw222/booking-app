@@ -35,7 +35,7 @@ const JSON_LD = {
 
 export default function AboutPage() {
   return (
-    <div className="app-shell settings-page-v2">
+    <main className="app-shell settings-page-v2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
 
       <div className="back-header">
@@ -98,6 +98,6 @@ export default function AboutPage() {
           <li><Link href="/legal/business" prefetch={false}>사업자 정보</Link></li>
         </ul>
       </div>
-    </div>
+    </main>
   );
 }

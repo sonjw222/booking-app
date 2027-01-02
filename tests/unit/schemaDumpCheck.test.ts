@@ -17,7 +17,7 @@ describe("schemaDumpCheck", () => {
     expect(JSON.stringify(checkSchemaDump(`x := '${jwt}';`))).not.toContain(jwt);
   });
   it("PII: 실제 이메일/휴대폰은 실패, example.com/noreply는 허용", () => {
-    expect(checkSchemaDump("-- 'real.person@naver.com'\nselect 'real.person@naver.com';").ok).toBe(false);
+    expect(checkSchemaDump("-- 'qa-dummy@naver.com'\nselect 'qa-dummy@naver.com';").ok).toBe(false);
     expect(checkSchemaDump("select '01012345678';").ok).toBe(false);
     expect(checkSchemaDump("select 'a@example.com', 'noreply@x.io';").ok).toBe(true);
   });

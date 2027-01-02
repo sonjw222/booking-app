@@ -95,14 +95,14 @@ function InquiriesPageContent() {
   // 채팅방 열림
   if (active) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <InquiryChat threadId={active.id} title={active.title} onBack={backToList} />
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell member-inquiries">
+    <main className="app-shell member-inquiries">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">1:1 문의</div>
@@ -181,6 +181,6 @@ function InquiriesPageContent() {
       )}
 
       <div style={{ height: 20 }} />
-    </div>
+    </main>
   );
 }

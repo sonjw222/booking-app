@@ -109,7 +109,7 @@ export default function PurchasesPage() {
   });
 
   return (
-    <div className="app-shell purchase-page-v2">
+    <main className="app-shell purchase-page-v2">
       {error && <div className="error-toast">{error}<button onClick={() => setError(null)}>×</button></div>}
       {toast && <div className="toast">{toast}</div>}
       <ConfirmDialog
@@ -214,6 +214,6 @@ export default function PurchasesPage() {
       )}
 
       <div style={{ height: 20 }} />
-    </div>
+    </main>
   );
 }
