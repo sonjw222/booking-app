@@ -94,7 +94,8 @@ test("수업 상세(로그인, 실제 authenticated 권한): 허용 수강권·�
   const token = AUTHED();
   await page.addInitScript(([k, t, sub]) => { localStorage.setItem(k, JSON.stringify({ access_token: t, refresh_token: "r", expires_at: 4102444800, expires_in: 3600, token_type: "bearer", user: { id: sub, aud: "authenticated", email: "qa@example.com", app_metadata: { provider: "email" }, user_metadata: {} } })); }, [key, token, SUB]);
   await page.goto(`/center/${C1}/class/${cls(1)}`);
-  await expect(page.locator(".class-detail-chips")).toContainText("하타 10회권");
+  await expect(page.locator(".class-detail-chips")).toContainText("하타");   // 2026-11-09 표시 정책: 횟수 표기는 합쳐 표시
+  await expect(page.locator(".class-detail-chips")).not.toContainText("10회권");
   await expect(page.locator(".class-detail-chips")).toContainText("기간제 1개월");
   await expect(page.locator(".class-detail-facts")).toContainText("김하늘, 이가람");
   await expect(page.locator(".class-detail-v2")).not.toContainText("모든 수강권 가능");

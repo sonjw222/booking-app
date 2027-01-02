@@ -58,11 +58,12 @@ describe("toUserMessage", () => {
     expect(toUserMessage({ message: "User already registered" })).toContain("이미 가입된 이메일");
   });
 
-  it("개발 로그에는 원본 오류를 남긴다(사용자 화면에만 안전한 문구를 보여줌)", () => {
+  it("개발 로그에는 마스킹된 오류 요약을 남긴다(원본 객체는 출력하지 않음, F-3 정책 변경)", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const raw = new Error("duplicate key value violates unique constraint");
     toUserMessage(raw);
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining("toUserMessage"), raw);
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("toUserMessage"), expect.stringContaining("duplicate key value violates unique constraint"));
+    expect(spy).not.toHaveBeenCalledWith(expect.anything(), raw);
     spy.mockRestore();
   });
 });
