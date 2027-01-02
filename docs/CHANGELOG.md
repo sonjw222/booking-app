@@ -1,5 +1,7 @@
 # CHANGELOG
 
+## 2027-01-02 — 주문 selected_size 서버 검증 v2 SQL 세트 (`sql/selected-size-20270102`, 제안 SQL만 — 운영 미적용, Draft)
+- 옛 제안(20261109)의 NULL 원소 우회·공백 저장 결함을 고친 새 파일(적용/preflight/verify/rollback). 옛 파일은 재실행 금지. 임시 PG 시나리오 실측, 상세 `docs/qa/production-readiness-20270102/SELECTED_SIZE_VALIDATION.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
