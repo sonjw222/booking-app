@@ -243,7 +243,7 @@ export default function SalesPage() {
     try {
       const selectedProduct = saleProducts.find((p) => p.id === fProductId);
       const selectedGoods = saleProducts.find((p) => p.id === fGoodsId);
-      await registerPayment({
+      const { replayed } = await registerPayment({
         centerId, profileId: fProfile, saleType: fSaleType,
         productId: fProductId || null,
         productName: selectedProduct?.name ?? null,
@@ -257,7 +257,7 @@ export default function SalesPage() {
         trainerAccountId: fTrainer || null,
         paidAt: fPaidAt, memo: fMemo || undefined,
       });
-      showToast("결제를 등록했어요");
+      showToast(replayed ? "이전 요청이 이미 등록돼 있었어요. 한 건 더 등록하려면 다시 진행해주세요" : "결제를 등록했어요");
       setSheet(false);
       // 폼 초기화
       setFCard(""); setFCash(""); setFTransfer(""); setFPoint(""); setFUnpaid(""); setFMemo("");

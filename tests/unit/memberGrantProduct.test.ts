@@ -87,6 +87,7 @@ describe("[4][8] 지급 호출/결과 표시", () => {
   beforeEach(() => { rpcMock.mockReset(); fromMock.mockClear(); });
   const input = { centerId: "c1", profileId: "pr1", productId: "g1", productName: "피겨화 대여 4회", price: 0, payMethod: "service" as const, paidAt: "2026-10-01T00:00:00Z", selectedSize: "240" };
   it("서버 원자 RPC로 지급하고 사이즈/가격/결제방법을 그대로 넘긴다(클라이언트가 insert/delete하지 않음)", async () => {
+    rpcMock.mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.manager_grant_product_once" } });   // 멱등 SQL 적용 전
     rpcMock.mockResolvedValueOnce({ data: { membership_id: "m1" }, error: null });
     await grantProductToMember(input);
     expect(rpcMock).toHaveBeenCalledWith("manager_grant_product", expect.objectContaining({
@@ -100,6 +101,7 @@ describe("[4][8] 지급 호출/결과 표시", () => {
     expect(fromMock).not.toHaveBeenCalled();
   });
   it("RPC가 아직 없는 환경(SQL 미적용)에서만 레거시 2단계로 폴백한다", async () => {
+    rpcMock.mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.manager_grant_product_once" } });   // 멱등 SQL 적용 전
     rpcMock.mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.manager_grant_product" } });
     chainResult = { data: null, error: { message: "stop-legacy" } };
     await expect(grantProductToMember(input)).rejects.toThrow();

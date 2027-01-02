@@ -5,6 +5,7 @@
 */
 
 import { omitKeys } from "./objectUtil";
+import { pendingRequest } from "./grantRequest";
 import type { CountTier } from "./selectableCount";
 import { supabase } from "./supabaseClient";
 import { one, queryOf, rowsOf } from "./embed";
@@ -103,7 +104,7 @@ const KST_DATETIME = new Intl.DateTimeFormat("ko-KR", {
 });
 
 // 결제 등록
-export async function registerPayment(p: PaymentInput): Promise<void> {
+export async function registerPayment(p: PaymentInput): Promise<{ replayed: boolean }> {
   const total =
     p.cardAmount + p.cashAmount + p.transferAmount + p.pointAmount;
   const isRefund = p.saleType === "refund";
@@ -120,6 +121,9 @@ export async function registerPayment(p: PaymentInput): Promise<void> {
   const signedCash = sign * Math.abs(p.cashAmount);
   const signedTransfer = sign * Math.abs(p.transferAmount);
   const signedPoint = sign * Math.abs(p.pointAmount);
+
+  const once = await registerPaymentOnce(p, { total: signedTotal, card: signedCard, cash: signedCash, transfer: signedTransfer, point: signedPoint });
+  if (once) return once;
 
   // 상품이 선택됐고 환불이 아니면 → 수강권(memberships) 새로 발급
   let membershipId = p.membershipId ?? null;
@@ -183,6 +187,34 @@ export async function registerPayment(p: PaymentInput): Promise<void> {
     status: "paid",
   });
   if (error) throw new Error("결제 등록에 실패했어요: " + error.message);
+  return { replayed: false };
+}
+
+// 발급+매출을 한 트랜잭션·한 번만(register_payment_once). 함수가 없으면 null → 기존 2단계 경로.
+async function registerPaymentOnce(p: PaymentInput, amount: { total: number; card: number; cash: number; transfer: number; point: number }): Promise<{ replayed: boolean } | null> {
+  const issue = p.saleType !== "refund";
+  const expires = new Date();
+  expires.setDate(expires.getDate() + (p.validDays && p.validDays > 0 ? p.validDays : 60));
+  const expiresAt = expires.toISOString().slice(0, 10);
+  const memberships = !issue ? [] : [
+    ...(p.productId ? [{ main: true, product_id: p.productId, product_name: p.productName ?? "수강권", total_count: p.productCount ?? null, expires_at: expiresAt }] : []),
+    ...(p.extraProducts ?? []).map((g) => ({ main: false, product_id: g.id, product_name: g.name, total_count: g.unlimited ? null : g.count, expires_at: expiresAt })),
+  ];
+  const payment = {
+    membership_id: p.membershipId ?? null, sale_type: p.saleType,
+    card_amount: amount.card, cash_amount: amount.cash, transfer_amount: amount.transfer, point_amount: amount.point,
+    total_amount: amount.total, unpaid_amount: p.unpaidAmount,
+    trainer_account_id: p.trainerAccountId ?? null, paid_at: p.paidAt, memo: p.memo ?? null,
+  };
+  const request = pendingRequest(["payment", p.centerId, p.profileId, payment, memberships.map((m) => ({ ...m, expires_at: null }))]);
+  const { data, error } = await supabase.rpc("register_payment_once", {
+    p_request_id: request.id, p_center_id: p.centerId, p_profile_id: p.profileId, p_payment: payment, p_memberships: memberships,
+  });
+  if (!error) { request.settle(); return { replayed: !!(data as { replayed?: boolean } | null)?.replayed }; }
+  if (!error.code) throw new Error(GRANT_RETRY_SAFE);
+  request.settle();
+  if (isMissingRpc(error)) return null;
+  throw new Error("결제 등록에 실패했어요: " + error.message);
 }
 
 // 회원 상세 화면(app/manager/members)에서 매니저가 주문 없이 바로 수강권/상품을
@@ -215,10 +247,16 @@ export type GrantInput = {
 // 2026-10-01 — 지급은 서버 원자 RPC(manager_grant_product, add_manager_grant_product_rpc.sql)가 담당한다:
 // 권한/같은 센터/사이즈/요일·시간/판매수량 검증 + memberships·payments를 한 트랜잭션으로 생성(goods는 revenue_category 'etc').
 // RPC가 아직 없는 환경(SQL 미적용)에서만 아래 레거시 2단계 경로로 폴백한다.
-// 지급 RPC 는 멱등 키가 없다 — 응답이 유실된 뒤 그대로 다시 누르면 수강권·매출이 두 번 생긴다.
+// 결과를 알 수 없을 때(응답 유실)의 안내. 서버에 멱등 함수가 있으면 다시 눌러도 두 번 지급되지 않는다.
 export const GRANT_RESULT_UNKNOWN = "응답을 받지 못했어요. 이미 지급됐을 수 있으니 회원의 보유 수강권과 매출을 확인한 뒤 다시 시도해주세요.";
-export async function grantProductToMember(input: GrantInput): Promise<void> {
-  const { error: rpcErr } = await supabase.rpc("manager_grant_product", {
+export const GRANT_RETRY_SAFE = "응답을 받지 못했어요. 같은 내용으로 다시 누르면 중복 없이 처리 결과를 확인해요.";
+
+const isMissingRpc = (e: { code?: string; message?: string }) =>
+  e.code === "PGRST202" || e.code === "42883" || /Could not find the function/i.test(e.message ?? "");
+
+// replayed=true: 앞선 요청이 이미 처리돼 이번에는 새로 발급하지 않았다.
+export async function grantProductToMember(input: GrantInput): Promise<{ replayed: boolean }> {
+  const params = {
     p_center_id: input.centerId,
     p_profile_id: input.profileId,
     p_product_id: input.productId,
@@ -231,17 +269,25 @@ export async function grantProductToMember(input: GrantInput): Promise<void> {
     p_bound_start_time: input.boundStartTime ?? null,
     p_selected_size: input.selectedSize ?? null,
     p_selected_count: input.selectedCount ?? null,
-  });
-  if (!rpcErr) return;
-  const missing = rpcErr.code === "PGRST202" || rpcErr.code === "42883" || /Could not find the function/i.test(rpcErr.message ?? "");
+  };
+  const request = pendingRequest(["grant", { ...params, p_paid_at: null }]);
+  const once = await supabase.rpc("manager_grant_product_once", { p_request_id: request.id, ...params });
+  if (!once.error) { request.settle(); return { replayed: !!(once.data as { replayed?: boolean } | null)?.replayed }; }
+  if (!once.error.code) throw new Error(GRANT_RETRY_SAFE);        // 같은 id 를 남겨 둔다
+  request.settle();
+  if (!isMissingRpc(once.error)) throw new Error(once.error.message.replace(/^.*?:\s*/, ""));
+
+  // SQL 적용 전: 기존 경로(멱등성 없음).
+  const { error: rpcErr } = await supabase.rpc("manager_grant_product", params);
+  if (!rpcErr) return { replayed: false };
   // PostgREST/DB 가 응답했으면 code 가 있다. code 없이 실패한 것은 네트워크 단절·타임아웃이라 결과를 알 수 없다.
-  if (!missing && !rpcErr.code) throw new Error(GRANT_RESULT_UNKNOWN);
-  if (!missing) throw new Error(rpcErr.message.replace(/^.*?:\s*/, ""));
+  if (!isMissingRpc(rpcErr) && !rpcErr.code) throw new Error(GRANT_RESULT_UNKNOWN);
+  if (!isMissingRpc(rpcErr)) throw new Error(rpcErr.message.replace(/^.*?:\s*/, ""));
   // 레거시 2단계 경로는 선택형 횟수를 알지 못한다 — 1회 가격으로 잘못 지급되지 않게 막는다.
   if (input.selectedCount != null) throw new Error("구매 횟수 선택형 상품은 DB 업데이트(add_manager_grant_product_rpc.sql) 적용 후 지급할 수 있어요");
   await grantProductToMemberLegacy(input);
+  return { replayed: false };
 }
-
 async function grantProductToMemberLegacy(input: GrantInput): Promise<void> {
   const { data: product, error: prodErr } = await supabase
     .from("products")
