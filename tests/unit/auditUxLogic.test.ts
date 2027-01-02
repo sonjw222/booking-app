@@ -78,6 +78,13 @@ describe("checkoutCopy (UX-11)", () => {
 describe("membershipOrigin (UX-16)", () => {
   it("service 결제(0원)만 있으면 무료 지급", () => expect(classifyOrigin([{ sale_type: "service", total_amount: 0 }])).toBe("free_grant"));
   it("금액이 있는 결제가 있으면 유료", () => expect(classifyOrigin([{ sale_type: "new", total_amount: 160000 }])).toBe("paid"));
+  it("결제사·PG 거래번호가 없다고 확인된 결제는 센터 결제(center_paid), mock·PG 주문은 paid", () => {
+    const direct = { sale_type: "new", total_amount: 1000, payment_provider: null, pg_transaction_id: null, orders: null };
+    expect(classifyOrigin([direct])).toBe("center_paid");
+    expect(classifyOrigin([{ ...direct, orders: { payment_provider: null } }])).toBe("center_paid");
+    expect(classifyOrigin([{ ...direct, orders: { payment_provider: "mock" } }])).toBe("paid");
+    expect(classifyOrigin([direct, { ...direct, payment_provider: "toss" }])).toBe("paid");
+  });
   it("결제 기록이 없으면 무료라고 추정하지 않는다(unknown)", () => expect(classifyOrigin([])).toBe("unknown"));
   it("0원이지만 service가 아니면 unknown", () => expect(classifyOrigin([{ sale_type: "new", total_amount: 0 }])).toBe("unknown"));
   it("환불 행은 판정에서 제외", () => expect(classifyOrigin([{ sale_type: "service", total_amount: 0 }, { sale_type: "refund", total_amount: -1000 }])).toBe("free_grant"));

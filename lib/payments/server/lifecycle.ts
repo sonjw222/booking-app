@@ -261,6 +261,12 @@ export async function handleRefund(input: { token: string | null; membershipId?:
   // 직접결제(null)와 Mock만 PG가 아니다. 그 밖의 모든 provider(toss/portone/nicepay/미래 값)는 PG로 취급해 DB 일반 환불 가드를 기본 차단 상태로 둔다.
   const isPgProvider = !!ctx.provider && ctx.provider !== "mock";
 
+  // 센터에서 돈을 받은 직접결제(결제사 없음, 금액>0)는 앱이 돈을 돌려줄 수 없다 — DB만 refunded 로 만들지 않고 센터로 안내한다.
+  // 센터가 실제 환불을 마친 뒤 관리자 화면에서 기록한다(center_refund_membership).
+  if (!ctx.provider && ctx.amount > 0) {
+    return { status: 403, body: { error: "센터에서 결제한 수강권은 앱에서 환불할 수 없어요. 센터에 환불을 문의해주세요.", code: "center_refund_required" } };
+  }
+
   // 외부 환불 경계는 provider별로 명시한다. 현재 실제 승인 취소가 구현된 PG는 토스뿐이다.
   // PortOne은 승인/취소 연동이 아직 없다(PortOnePaymentProvider는 구조만 있고 confirm 라우트도 toss만 허용) —
   // 돈이 움직인 PortOne 주문(amount>0)을 토스 취소 API로 보내거나, 외부 취소 없이 DB만 refunded로 만들면 안 되므로 FAIL CLOSED:

@@ -1,5 +1,7 @@
 # CHANGELOG
 
+- 2027-01-02: (파일럿 QA Phase 2) 센터에서 결제한 직접결제 수강권의 회원 셀프 환불 차단(서버 라우트·회원 화면, 센터 문의 안내), 관리자 '환불 기록' 화면 추가. SQL 후보 2건(미적용): `fix_center_paid_self_refund_block_20270102.sql`(RPC 직접 호출 차단), `add_center_refund_record_20270102.sql`(환불 기록 RPC·감사 테이블).
+
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 

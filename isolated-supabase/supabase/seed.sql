@@ -1,5 +1,5 @@
 -- 격리 환경 카탈로그 시드(자동 생성: scripts/isolated/extractCatalogSeed.mjs). 저장소 SQL 의 INSERT 문장만 모았다 — 운영/공유 DEV 데이터 복사 아님.
--- 문장 수: {"permissions":10,"subscription_plans":1,"service_categories":2}
+-- 문장 수: {"permissions":11,"subscription_plans":1,"service_categories":2}
 
 set session_replication_role = replica;
 
@@ -20,6 +20,10 @@ on conflict (key) do nothing;
 insert into subscription_plans (name, monthly_price, description, is_active)
 select '기본 플랜', 0, '가격 미정 — 사업 결정 후 운영자가 조정 예정', true
 where not exists (select 1 from subscription_plans) on conflict do nothing;
+
+-- add_center_refund_record_20270102.sql
+insert into public.permissions (key, category, parent_key, label, description, sort_order)
+values ('pass.refund.record', 'pass', null, '환불 기록', '센터에서 환불한 내역을 기록하고 수강권 이용을 종료할 수 있습니다.', 14) on conflict do nothing;
 
 -- add_manager_menu_permissions.sql
 insert into permissions (key, category, parent_key, label, description, sort_order) values
