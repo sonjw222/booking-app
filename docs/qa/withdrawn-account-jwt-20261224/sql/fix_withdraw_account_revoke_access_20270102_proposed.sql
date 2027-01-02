@@ -3,7 +3,7 @@
 -- 정책(2027-01-02 사용자 승인: 설계·격리 구현): ① 센터의 마지막 활성 오너는 다른 오너를 지정하기 전에는 탈퇴 불가
 --   ② 스태프 탈퇴 → 센터 접근 권한 제거 ③ 플랫폼 관리자 탈퇴 → 관리자 권한 제거 ④ 예약·수강권·매출 등 이력은 삭제하지 않는다.
 -- 구현: manager_centers 행은 삭제하지 않고 status='suspended' 로 바꾼다(강사·이력 참조 보존, 마지막 오너 보호 트리거가 UPDATE 에서도 다시 보호).
---   accounts.is_platform_admin / is_manager 는 false. 멱등(재실행 안전). 호출자는 service_role 만(ACL).
+--   accounts.is_platform_admin / is_manager 는 false(단, 마지막 활성 플랫폼 관리자면 reason=last_platform_admin 으로 거절). 멱등(재실행 안전). 호출자는 service_role 만(ACL).
 -- 이 함수는 delete-account Edge Function 이 호출해야 효과가 난다(함수 변경은 코드로만 준비, 배포는 별도 승인). 배포 순서: 이 SQL → Edge Function.
 begin;
 
@@ -55,6 +55,12 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'last_owner', 'center_ids', to_jsonb(v_blocked));
   end if;
 
+  -- 마지막 활성 플랫폼 관리자는 관리자 이전 없이 탈퇴할 수 없다(운영 관리 공백 방지). 전용 advisory lock 으로 두 관리자의 동시 탈퇴를 직렬화한다.
+  perform pg_advisory_xact_lock(hashtextextended('platform_admin_last', 0));
+  if exists (select 1 from accounts where id = p_account_id and is_platform_admin and deactivated_at is null)
+     and not exists (select 1 from accounts where id <> p_account_id and is_platform_admin and deactivated_at is null) then
+    return jsonb_build_object('ok', false, 'reason', 'last_platform_admin');
+  end if;
   update manager_centers set status = 'suspended' where account_id = p_account_id and status <> 'suspended';
   get diagnostics v_suspended = row_count;
 

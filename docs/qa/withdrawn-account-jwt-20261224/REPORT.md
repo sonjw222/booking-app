@@ -100,3 +100,63 @@
 - 센터 폐업 절차는 저장소에 없다 → 마지막 오너는 "오너 이전"만 가능(폐업 절차 완료 판정은 NOT IMPLEMENTED).
 - SQL 실행 중 실패·재시도: SQL-3 은 탈퇴 표시 전에 실행되므로, 이후 단계가 실패하면 계정은 남고 권한만 회수된 상태가 될 수 있다 → 같은 탈퇴 재시도는 멱등(권한은 이미 suspended).
 - NOT TESTED: 실제 Storage API, OAuth·가입 E2E(SQL 적용 스택), 운영 성능, Edge 런타임에서 SQL-3 RPC 호출(배포 전이라 CI 스택에 SQL-3 없음 — 함수 없음 경로만 검증).
+
+
+## 2027-01-02 Phase 3 보완
+### B-1 Edge fail-closed — 응답 분류(코드: `classifyRevokeResult`, 테스트 18개+)
+| 상황 | 분류 | 응답 | 탈퇴 진행 |
+|---|---|---|---|
+| `{ok:true,…}` | ok | — | 진행 |
+| `{ok:false,reason:last_owner}` | last_owner | 409 `code=last_owner` | 중단(아무것도 안 바뀜) |
+| `{ok:false,reason:last_platform_admin}` | last_platform_admin | 409 `code=last_platform_admin` | 중단 |
+| 오류 PGRST202/42883(함수 없음) | not_installed | **503** `revoke_unavailable` | 중단 — **SQL 보다 Edge 를 먼저 배포하면 모든 탈퇴가 막힌다(순서 필수)** |
+| 그 밖의 DB 오류 | db_error | 500 `revoke_failed` | 중단 |
+| null / undefined / 문자열 / 배열 / ok 없음 / ok:"true" / ok:false+이유 불명 | unexpected | 500 `revoke_failed` | 중단 |
+| 응답 유실(네트워크 오류) | 클라이언트 재시도 | — | RPC 멱등 → 재시도 안전 |
+성공으로 보는 경로는 `ok === true` 하나뿐(이전의 "함수 없으면 경고만 남기고 계속"을 제거).
+### B-2 탈퇴 단계별 실패 시 남는 상태 (코드 순서 분석 + 실측 표기)
+처리 순서: 0 권한 회수(RPC) → 1 푸시 토큰 삭제 → 2 아바타 Storage 삭제(best-effort) → 3 accounts 익명화+deactivated_at → 4 profiles 익명화 → 5 Auth 사용자 삭제.
+| 실패 지점 | 남는 상태 | 재시도 | 근거 |
+|---|---|---|---|
+| 0 단계 자체 실패/거절 | 변경 없음 | 오너 이전 후 재시도 | 실측 W3(409 후 재시도도 409, 계정·권한 그대로) |
+| 1 푸시 토큰 삭제 실패(권한은 이미 회수) | 센터 권한 suspended·관리자 플래그 해제, 계정은 아직 활성(로그인 가능) | 안전(RPC 멱등, 토큰 삭제 멱등). **권한은 자동 복구하지 않음** — 복구는 별도 보안 문제를 만든다 | 코드 분석 + PGlite 멱등(SQL-3). 실스택 주입 **NOT TESTED**(DDL 주입 수단 없음) |
+| 3 계정 익명화 실패 | 위와 동일 + 푸시 토큰 삭제됨 | 안전 | 코드 분석 |
+| 3 성공·4 프로필 익명화 실패 | accounts 익명화+deactivated_at 설정(옛 JWT 는 SQL-1/2 로 차단), 프로필 개인정보가 남음 | 안전(update 멱등; 같은 JWT 가 아직 유효하므로 재호출 가능) | 코드 분석. 남은 프로필 정보는 재시도 전까지 service_role 만 읽음 |
+| 5 Auth 삭제 실패 | DB 쪽은 모두 완료, Auth 사용자는 살아 있음(로그인 가능하나 my_account_id()=null 로 데이터 접근 불가) | 안전(재호출 시 익명화·권한 회수는 no-op, deleteUser 재시도) | 코드 분석 + W1(deleteUser 이후 옛 JWT 차단) |
+| 응답 유실(서버는 성공) | 완료 상태 | 두 번째 호출은 401(삭제된 사용자) | 기존 통합 테스트 `account-deletion-retry-and-stale-token`(관측: 401, getUser=403 user_not_found) |
+| 같은 오너 두 명 동시 탈퇴 | 정확히 한 명만 성공 | 나머지는 409 | **실측 W2(실제 병렬 연결, GoTrue·Edge·RPC)**: `{409 last_owner, 200}` |
+| 관리자 역할 변경 ↔ 탈퇴 동시 | 같은 advisory lock 키 `manager_centers_owner:<center_id>`(기존 트리거 `manager_centers_protect_last_owner` 와 동일)로 직렬화 | — | 키 일치 코드 확인. 역할 변경 쪽과의 실병렬 주입 **NOT TESTED** |
+모든 단계를 하나의 DB 트랜잭션으로 묶을 수 없다(Auth·Storage 는 외부). 그래서 DB 내부 원자 처리 = RPC 1개(오너 판정+정지+플래그 해제를 한 트랜잭션), 외부 작업은 멱등 재시도로 설계.
+### B-3 탈퇴 계정 접근 경로 (격리 스택 실측 = W1, PGlite 실RLS = withdrawal-access-s2)
+| 경로 | 결과 | 근거 |
+|---|---|---|
+| profiles 읽기 | 차단 | W1 |
+| accounts `deactivated_at=null` 로 부활(UPDATE) | 차단(SQL-2) | W1 + PGlite |
+| accounts UPSERT(INSERT..ON CONFLICT)로 부활·이름 덮어쓰기 | 차단(UPDATE 경로로 떨어져 트리거가 막음) | W1(추가) |
+| accounts `is_manager` 상승 | 차단 | W1 |
+| profiles INSERT | 차단(my_account_id() null) | W1 |
+| `my_account_id()` | null | W1 |
+| 센터 관리 데이터(manager_centers/center_members) — 권한 회수된 오너 | 0행 | W4 |
+| memberships/reservations/payments | `my_account_id()`/프로필 기반 RLS → SQL-1 로 차단(PGlite 정책 패턴 12개 helper 사용 함수 분류) | PGlite. **실스택 개별 테이블 주입 NOT TESTED** |
+| SECURITY DEFINER RPC | helper 경유 12개 차단, `auth.uid()` 직접 사용 22개 분류는 본 REPORT 상단 표 | PGlite |
+| **Storage `avatars` 본인 경로 업로드** | **허용됨(남은 위험)** — auth.uid() 직접 정책 | **W1 관측(로그)**. 위험: 옛 JWT 수명(최대 약 1시간) 동안 공개 버킷에 본인 폴더 업로드. 개인정보 유출이 아니라 저장소 오남용 수준. 후보 SQL-4(정책에 `my_account_id() is not null` 조건) 는 별도 설계 — 미작성 |
+| Realtime | **NOT TESTED** | 구독 채널이 위 RLS 를 따르므로 같은 결과일 것으로 추정(미검증) |
+| 계정 병합·소셜 연동 경로 | 코드 확인: `my_account_id()` 는 병합 흡수 계정 처리 유지, 탈퇴 판정은 primary 계정 기준. E2E 실측 **NOT TESTED** | 정적 분석 |
+정상 계정 회귀: 로그인·프로필 수정·가입·정상 탈퇴는 기존 Integration 333개 + E2E 전부 통과(이 SQL 을 적용한 스택에서).
+### B-4 마지막 오너·관리자 정책
+| 대상 | 동작 | 상태 |
+|---|---|---|
+| 일반 회원 | 정상 탈퇴 | 실측 W1 |
+| 일반 직원 | 권한 suspended 후 탈퇴 | PGlite |
+| 다른 활성 오너가 있는 오너 | 정상 탈퇴 | 실측 W4 |
+| 마지막 센터 오너 | 409 + 안내(오너 이전 또는 운영 종료) | 실측 W3 |
+| 마지막 활성 플랫폼 관리자 | 409 `last_platform_admin`(이번에 추가) + 안내 | PGlite(10개). 실스택 **NOT TESTED** |
+기존 구현 조사: **오너 지정**은 `app/manager/staff`(역할 변경)로 가능하고 트리거가 마지막 오너 강등을 막는다. **센터 폐업/운영 종료 절차·UI 는 없음**, **플랫폼 관리자 이전 절차·UI 는 없음(DB 플래그 직접 수정)** → 별도 설계 대상으로 TODO 기록. 이 정책은 "무기한 차단"이 아니라 "이전 후 탈퇴"이며, 이전 수단(오너=있음, 관리자=없음, 폐업=없음)이 부족한 부분은 승인 사항.
+### B-5 기존 탈퇴 계정(운영 읽기 전용 집계, 식별자 미출력)
+탈퇴 계정 1건 · 관리자 플래그 0 · 매니저 플래그 0 · 활성 센터 권한행 0 · 활성 오너 행 0 · 활성 플랫폼 관리자 1명. → 정리할 기존 데이터 없음. **활성 플랫폼 관리자가 1명뿐이라 그 한 명이 탈퇴하면 운영 관리 공백이 생기므로 last_platform_admin 규칙이 실제로 필요하다.**
+### SQL 재검토(적용 순서·롤백)
+- 순서: SQL-2(트리거) → SQL-3(RPC) → SQL-1(`my_account_id`) → 승인 후 Edge 배포. **Edge 를 SQL-3 보다 먼저 배포하면 모든 탈퇴가 503** (fail-closed 의 대가). SQL-1 단독 금지(SQL-2 없이는 자기 부활로 우회).
+- SQL-2: 가드(이미 있으면 중단)·SECURITY DEFINER·search_path=public·소유자 postgres·anon/authenticated 실행 불가·service_role/SQL Editor(auth.uid() null)는 영향 없음. 정상 사용자는 자기 accounts 수정 가능(deactivated_at 만 막힘).
+- SQL-3: service_role 전용·idempotent. SQL 적용~Edge 배포 사이: 기존 Edge 는 이 RPC 를 호출하지 않으므로 영향 없음(그 동안 기존 동작).
+- 롤백 순서(역순): **Edge 를 이전 버전으로 되돌림 → SQL-1 rollback → SQL-3 rollback → SQL-2 rollback.** SQL-2 를 먼저 롤백하면 SQL-1 이 남은 동안 우회가 열린다.
+- **롤백으로 복구되지 않는 것: SQL-3 가 이미 `suspended` 로 바꾼 manager_centers 행과 해제한 is_platform_admin/is_manager 플래그(의도된 권한 회수라 자동 복구하지 않는다), Edge 가 이미 익명화·삭제한 계정·프로필·Auth 사용자.**

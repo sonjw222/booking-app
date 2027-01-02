@@ -41,6 +41,7 @@ describe("classifyRevokeResult — 응답 분류(성공으로 보는 경로는 o
   const cases: Array<[string, { data: unknown; error: { code?: string } | null }, string]> = [
     ["정상 회수", { data: { ok: true, suspended_centers: 2, admin_removed: false }, error: null }, "ok"],
     ["마지막 오너", { data: { ok: false, reason: "last_owner", center_ids: ["x"] }, error: null }, "last_owner"],
+    ["마지막 플랫폼 관리자", { data: { ok: false, reason: "last_platform_admin" }, error: null }, "last_platform_admin"],
     ["RPC 미설치 PGRST202", { data: null, error: { code: "PGRST202" } }, "not_installed"],
     ["RPC 미설치 42883", { data: null, error: { code: "42883" } }, "not_installed"],
     ["서버 오류", { data: null, error: { code: "XX000" } }, "db_error"],

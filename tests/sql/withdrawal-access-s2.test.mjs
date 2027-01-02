@@ -102,9 +102,23 @@ test('SQL-3: 스태프 탈퇴 → 센터 권한 제거(행은 보존·suspended)
 
 test('SQL-3: 플랫폼 관리자 탈퇴 → is_platform_admin/is_manager 해제', async () => tx(async () => {
   await db.exec(inTx(sqlFile(F3)));
-  await asAdminCtx(`update accounts set is_platform_admin = true where id='${ADM}'`);
+  await asAdminCtx(`update accounts set is_platform_admin = true where id in ('${ADM}','${M}')`);   // 다른 활성 관리자(M)가 있으므로 탈퇴 가능
   const r = (await asAdminCtx(`select public.withdraw_account_revoke_access('${ADM}') r`))[0].r; assert.equal(r.ok, true); assert.equal(r.admin_removed, true);
   const a = (await asAdminCtx(`select is_platform_admin, is_manager from accounts where id='${ADM}'`))[0]; assert.deepEqual(a, { is_platform_admin: false, is_manager: false });
+}));
+
+test('SQL-3: 마지막 활성 플랫폼 관리자는 거절(last_platform_admin)·아무것도 안 바뀜, 다른 관리자가 있으면 통과, 탈퇴한 관리자는 "다른 관리자"로 세지 않음', async () => tx(async () => {
+  await db.exec(inTx(sqlFile(F3)));
+  await asAdminCtx(`update accounts set is_platform_admin = true where id='${ADM}'`);
+  const r1 = (await asAdminCtx(`select public.withdraw_account_revoke_access('${ADM}') r`))[0].r;
+  assert.deepEqual(r1, { ok: false, reason: 'last_platform_admin' });
+  assert.equal((await asAdminCtx(`select is_platform_admin f from accounts where id='${ADM}'`))[0].f, true, '거절 시 플래그 그대로');
+  // 다른 관리자가 이미 탈퇴(deactivated) 상태면 남은 관리자로 치지 않는다 → 여전히 거절
+  await asAdminCtx(`update accounts set is_platform_admin = true, deactivated_at = now() where id='${M}'`);
+  assert.equal((await asAdminCtx(`select public.withdraw_account_revoke_access('${ADM}') r`))[0].r.reason, 'last_platform_admin');
+  // 활성 관리자가 한 명 더 있으면 통과
+  await asAdminCtx(`update accounts set is_platform_admin = true where id='${O2}'`);
+  assert.equal((await asAdminCtx(`select public.withdraw_account_revoke_access('${ADM}') r`))[0].r.ok, true);
 }));
 
 test('SQL-3: 사용자 JWT(anon·authenticated)는 실행할 수 없고, 없는 계정은 P0002', async () => tx(async () => {

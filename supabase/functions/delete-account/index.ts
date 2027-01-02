@@ -149,7 +149,7 @@ async function deleteAvatarObjects(admin: AdminClient, accountId: string): Promi
   }
 }
 
-type RevokeOutcome = { kind: "ok" | "last_owner" | "not_installed" | "db_error" | "unexpected" };
+type RevokeOutcome = { kind: "ok" | "last_owner" | "last_platform_admin" | "not_installed" | "db_error" | "unexpected" };
 // withdraw_account_revoke_access 응답 분류. `ok === true` 외에는 성공으로 취급하지 않는다(fail-closed).
 function classifyRevokeResult(res: { data: unknown; error: { code?: string } | null }): RevokeOutcome {
   if (res.error) {
@@ -161,6 +161,7 @@ function classifyRevokeResult(res: { data: unknown; error: { code?: string } | n
   const o = d as { ok?: unknown; reason?: unknown };
   if (o.ok === true) return { kind: "ok" };
   if (o.ok === false && o.reason === "last_owner") return { kind: "last_owner" };
+  if (o.ok === false && o.reason === "last_platform_admin") return { kind: "last_platform_admin" };
   return { kind: "unexpected" };
 }
 
@@ -204,6 +205,9 @@ Deno.serve(async (req: Request) => {
   const revokeOutcome = classifyRevokeResult(revoke);
   if (revokeOutcome.kind === "last_owner") {
     return json({ error: "이 계정은 센터의 마지막 오너예요. 다른 오너를 지정하거나 센터 운영을 정리한 뒤 탈퇴해 주세요.", code: "last_owner" }, 409);
+  }
+  if (revokeOutcome.kind === "last_platform_admin") {
+    return json({ error: "이 계정은 마지막 플랫폼 관리자예요. 관리자 권한을 다른 계정으로 이전한 뒤 탈퇴해 주세요.", code: "last_platform_admin" }, 409);
   }
   if (revokeOutcome.kind === "not_installed") {
     console.error("[delete-account] withdraw_account_revoke_access 가 없어 탈퇴를 중단함 (SQL-3 미적용)");

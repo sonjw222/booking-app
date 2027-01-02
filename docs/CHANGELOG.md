@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 (Phase 3) — #323 delete-account fail-closed·마지막 플랫폼 관리자 보호·실스택 검증(W1~W4)
+- Edge: `ok:true` 외 모두 탈퇴 중단(미설치 503·형식불명 500·마지막오너/관리자 409). SQL-3: 마지막 활성 플랫폼 관리자 거절. 일회용 CI 스택에만 #323 SQL 적용 단계 추가(운영 미적용). 실 GoTrue+PostgREST+Edge 통합 테스트 W1~W4(동시 오너 탈퇴 포함).
+
 ## 2027-01-02 — #323 보강: 탈퇴 JWT 우회 발견 + SQL-2(deactivated_at 불변 트리거)·SQL-3(권한 회수/마지막 오너 차단)·Edge 코드 (미적용·미배포, Draft)
 - S2 baseline 실제 RLS 로 "#323 단독은 deactivated_at 되돌리기로 우회 가능" 재현. 신규 SQL 2종(각 precheck/fix/verify/rollback)과 delete-account 권한 회수 단계(배포 별도 승인). 테스트 9+4개. 운영 SQL·배포 없음.
 

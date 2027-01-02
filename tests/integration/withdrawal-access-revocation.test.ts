@@ -101,6 +101,10 @@ describe("#323 탈퇴 계정 접근 차단·권한 회수(실제 스택)", () =>
     expect(after.data?.deactivated_at).toBeTruthy();   // 계정 부활 불가
     expect(after.data?.is_manager).toBe(false);        // 권한 상승 불가
 
+    await m.client.from("accounts").upsert({ id: m.accountId, auth_id: m.authId, name: "부활시도", deactivated_at: null });   // INSERT..ON CONFLICT 경로
+    const up2 = await admin.from("accounts").select("deactivated_at, name").eq("id", m.accountId).single();
+    expect(up2.data?.deactivated_at).toBeTruthy();     // UPSERT 로도 부활 불가
+    expect(up2.data?.name).not.toBe("부활시도");       // 이름 덮어쓰기도 불가
     const ins = await m.client.from("profiles").insert({ account_id: m.accountId, name: "부활시도" });
     expect(ins.error).toBeTruthy();
     const mine = await m.client.rpc("my_account_id");
