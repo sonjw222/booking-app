@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+done guest /
+done member /
+done member /category/%EC%9A%94%EA%B0%80
+done member /search
+done member /center/c-near
+done member /center/c-near/class/cls-1
+done member /reservation
+done member /my-reservations
+done member /products
+done member /cart
+done member /checkout
+done member /purchases
+done member /mypage
+done member /notifications
+done member /settings/notifications
+done member /settings/theme
+done manager /manager
+done manager /manager/classes
+done manager /manager/members
+done manager /manager/orders
+done manager /manager/membership-rules
+done manager /manager/goods
+done manager /manager/sales
+done manager /manager/staff
+done manager /manager/settings
+done admin /admin
+done admin /admin/centers
+done admin /admin/subscriptions
+  ✓  1 pages.perf.ts:46:5 › 화면별 진입 측정 (7.8m)
+
+  Slow test file: pages.perf.ts (7.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (7.8m)

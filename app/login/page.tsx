@@ -31,6 +31,7 @@ import { stashPostLoginNext } from "../../lib/postLoginReturn";
 import { LOGIN_STORAGE_ERROR_MESSAGE, OAUTH_STATE_STORAGE_ERROR_MESSAGE, isStorageError } from "../../lib/authStorageError";
 import { sendPhoneOtp, verifyPhoneOtp } from "../../lib/phoneVerification";
 import { toUserMessage } from "../../lib/userError";
+import { createPrimaryProfileWithRecovery, SIGNUP_PROFILE_PENDING_MESSAGE, SIGNUP_ACCOUNT_PENDING_MESSAGE } from "../../lib/signupProfile";
 import { signOutVerified } from "../../lib/signOutVerified";
 import { SIGNUP_SIGNOUT_FAILED_MESSAGE } from "../../lib/authStorageError";
 import { checkEmailAvailable } from "../../lib/emailSignupCheck";
@@ -265,6 +266,7 @@ export default function LoginPage() {
     // 경합해 auth_id unique 제약 위반으로 가입이 실패할 수 있다(lib/authAccount.ts 참고) —
     // 이 함수가 계정 생성을 끝내고 로그아웃할 때까지 그 전역 부트스트랩을 꺼둔다.
     setBootstrapSuppressed(true);
+    let tempSession = false;   // 가입 중 확보한 임시 세션이 남아 있을 수 있는 구간(예외로 빠져나가도 정리·보고)
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -299,6 +301,7 @@ export default function LoginPage() {
           }
         }
 
+        tempSession = true;
         // 1) accounts 행 생성 (회원+매니저 여부 표시)
         const { data: account, error: accErr } = await supabase
           .from("accounts")
@@ -319,16 +322,21 @@ export default function LoginPage() {
           .single();
 
         if (accErr || !account) {
-          setMessage({ type: "error", text: toUserMessage(accErr, "계정 생성 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.") });
+          // auth 사용자는 이미 만들어졌다 — 같은 이메일로 다시 가입하면 "이미 가입" 이 되므로, 로그인하면 ensureAccountForCurrentUser 가 이어서 만든다고 안내한다.
+          // 임시 세션은 아래와 같이 확인해서 정리한다(실패해도 안내는 유지).
+          if (!(await signOutVerified())) {
+            // 임시 세션 정리 실패를 숨기지 않는다 — 로그인 화면으로 가도 이 기기에 임시 세션이 남아 있을 수 있다.
+            setMessage({ type: "error", text: `${SIGNUP_ACCOUNT_PENDING_MESSAGE} ${SIGNUP_SIGNOUT_FAILED_MESSAGE}` });
+            return;
+          }
+          tempSession = false;
+          setMode("login");   // 가입 폼에 남겨 두면 재가입을 시도해 "이미 가입"으로 막힌다 — 로그인으로 안내
+          setMessage({ type: "error", text: SIGNUP_ACCOUNT_PENDING_MESSAGE });
           return;
         }
 
-        // 2) 본인 대표 프로필 생성 (회원 역할)
-        await supabase.from("profiles").insert({
-          account_id: account.id,
-          name,
-          is_primary: true,
-        });
+        // 2) 본인 대표 프로필 생성 (회원 역할) — 결과를 확인하고 필요 시 중복 없이 한 번 재시도한다.
+        const profileResult = await createPrimaryProfileWithRecovery(account.id, name);
 
         // 위 단계까지 오면 session이 이미 확보돼 있다(= 이메일 인증이 꺼져 있어 확인 메일 자체가
         // 발송되지 않는 상태) — accounts/profiles/centers insert에만 필요했던 세션이므로, 로그인
@@ -338,13 +346,27 @@ export default function LoginPage() {
           setMessage({ type: "error", text: SIGNUP_SIGNOUT_FAILED_MESSAGE });
           return;
         }
+        tempSession = false;
+        if (!profileResult.ok) {
+          // 필수 데이터(대표 프로필)가 빠진 가입을 "정상 완료"로 표시하지 않는다 — 로그인 화면으로 돌려보내되 복구 방법을 안내(다음 로그인 때 자동 복구).
+          setMode("login");
+          setMessage({ type: "error", text: SIGNUP_PROFILE_PENDING_MESSAGE });
+          return;
+        }
       }
 
       setMessage({ type: "ok", text: SIGNUP_SUCCESS_MESSAGE });
       setMode("login");
     } catch (e) {
       // supabase-js 는 세션 저장(저장소 쓰기) 실패를 예외로 던진다 — 로딩 고착·무응답 대신 안내한다(로그인 핸들러와 동일 기준).
-      setMessage({ type: "error", text: isStorageError(e) ? LOGIN_STORAGE_ERROR_MESSAGE : toUserMessage(e) });
+      // 계정 생성 단계에서 예외가 났다면(응답 유실 포함) 임시 세션을 정리하고, 정리 결과를 숨기지 않는다. 로그인하면 ensureAccountForCurrentUser 가 이어서 복구한다.
+      if (tempSession) {
+        const cleaned = await signOutVerified().catch(() => false);
+        if (cleaned) setMode("login");
+        setMessage({ type: "error", text: cleaned ? SIGNUP_ACCOUNT_PENDING_MESSAGE : `${SIGNUP_ACCOUNT_PENDING_MESSAGE} ${SIGNUP_SIGNOUT_FAILED_MESSAGE}` });
+      } else {
+        setMessage({ type: "error", text: isStorageError(e) ? LOGIN_STORAGE_ERROR_MESSAGE : toUserMessage(e) });
+      }
     } finally {
       setBootstrapSuppressed(false);
       setLoading(false);

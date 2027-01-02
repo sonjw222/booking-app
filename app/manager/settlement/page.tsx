@@ -18,7 +18,7 @@
 
 import { errMsg } from "../../components/errorMessage";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
 import { fetchCenterPayoutAccount, PAYOUTS_ENABLED, STATUS_LABEL, type CenterPayoutAccount } from "../../../lib/payouts";
@@ -30,18 +30,29 @@ export default function ManagerSettlementPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 수동 정산용 계좌 (지금 바로 사용)
-  const [bankName, setBankName] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
-  const [accountHolderName, setAccountHolderName] = useState("");
-  const [manualLoading, setManualLoading] = useState(true);
-  const [manualSaving, setManualSaving] = useState(false);
-  const [manualMessage, setManualMessage] = useState<{ type: "error" | "ok"; text: string } | null>(null);
+  // 수동 정산용 계좌 — 조회 결과·편집값·메시지는 모두 "조회한 센터(centerId)"에 귀속한다. 현재 센터와 다르면 표시·편집·저장하지 않는다(센터 전환 중 이전 센터 계좌가 남거나 새 센터에 저장되는 경로 차단).
+  type ManualState = { centerId: string; status: "ok" | "error"; bankName: string; accountNumber: string; accountHolderName: string; message: { type: "error" | "ok"; text: string } | null };
+  const [manual, setManual] = useState<ManualState | null>(null);
+  const [savingFor, setSavingFor] = useState<string | null>(null);   // 저장 요청이 진행 중인 센터(시작 시점 귀속)
+  const [reloadKey, setReloadKey] = useState(0);
+  const manualReady = manual !== null && manual.centerId === centerId;
+  const manualOk = manualReady && manual.status === "ok";
+  const manualLoading = !manualReady;
+  const manualSaving = savingFor !== null && savingFor === centerId;
+  const bankName = manualOk ? manual.bankName : "";
+  const accountNumber = manualOk ? manual.accountNumber : "";
+  const accountHolderName = manualOk ? manual.accountHolderName : "";
+  const manualMessage = manualReady ? manual.message : null;
+  function editManual(field: "bankName" | "accountNumber" | "accountHolderName", v: string) {
+    setManual((prev) => (prev && prev.centerId === centerId && prev.status === "ok" ? { ...prev, [field]: v } : prev));
+  }
 
-  // Toss 지급대행(준비 중)
-  const [account, setAccount] = useState<CenterPayoutAccount | null>(null);
-  const [acctLoading, setAcctLoading] = useState(true);
-  const [acctError, setAcctError] = useState<string | null>(null);
+  // Toss 지급대행(준비 중) — 역시 조회한 센터에 귀속
+  const [acct, setAcct] = useState<{ centerId: string; account: CenterPayoutAccount | null; error: string | null } | null>(null);
+  const acctReady = acct !== null && acct.centerId === centerId;
+  const acctLoading = !acctReady;
+  const account = acctReady ? acct.account : null;
+  const acctError = acctReady ? acct.error : null;
 
   useEffect(() => {
     (async () => {
@@ -55,39 +66,48 @@ export default function ManagerSettlementPage() {
     })();
   }, []);
 
-  const loadManualAccount = useCallback(async () => {
+  // 조회 2건: effect 안에서 직접 수행(응답 후에만 setState). 센터 변경/재시도/언마운트 시 이전 응답은 버리고, 결과는 조회한 centerId 와 함께 저장한다.
+  useEffect(() => {
     if (!centerId) return;
-    setManualLoading(true); setManualMessage(null);
-    try {
-      const acc = await fetchCenterSettlementAccount(centerId);
-      setBankName(acc?.bankName ?? "");
-      setAccountNumber(acc?.accountNumber ?? "");
-      setAccountHolderName(acc?.accountHolderName ?? "");
-    } catch (e) { setManualMessage({ type: "error", text: errMsg(e) }); }
-    finally { setManualLoading(false); }
-  }, [centerId]);
-
-  const loadPayoutAccount = useCallback(async () => {
-    if (!centerId) return;
-    setAcctLoading(true); setAcctError(null);
-    try {
-      setAccount(await fetchCenterPayoutAccount(centerId));
-    } catch (e) { setAcctError(errMsg(e)); }
-    finally { setAcctLoading(false); setLoading(false); }
-  }, [centerId]);
-
-  useEffect(() => { loadManualAccount(); loadPayoutAccount(); }, [loadManualAccount, loadPayoutAccount]);
+    const cid = centerId;
+    let cancelled = false;
+    (async () => {
+      try {
+        const acc = await fetchCenterSettlementAccount(cid);
+        if (cancelled) return;
+        setManual({ centerId: cid, status: "ok", bankName: acc?.bankName ?? "", accountNumber: acc?.accountNumber ?? "", accountHolderName: acc?.accountHolderName ?? "", message: null });
+      } catch (e) {
+        if (!cancelled) setManual({ centerId: cid, status: "error", bankName: "", accountNumber: "", accountHolderName: "", message: { type: "error", text: errMsg(e) } });
+      }
+    })();
+    (async () => {
+      try {
+        const a = await fetchCenterPayoutAccount(cid);
+        if (!cancelled) setAcct({ centerId: cid, account: a, error: null });
+      } catch (e) {
+        if (!cancelled) setAcct({ centerId: cid, account: null, error: errMsg(e) });
+      }
+      finally { if (!cancelled) setLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [centerId, reloadKey]);
 
   async function handleSaveManual() {
-    if (!centerId || manualSaving) return;
-    setManualSaving(true); setManualMessage(null);
+    // 현재 센터의 조회가 성공한 뒤에만 저장 가능. 저장 요청은 시작 시점의 센터·입력값에 귀속한다.
+    if (!centerId || !manualOk || savingFor !== null) return;
+    const cid = centerId;
+    const values = { bankName, accountNumber, accountHolderName };
+    setSavingFor(cid);
+    const setMsg = (message: { type: "error" | "ok"; text: string }) =>
+      setManual((prev) => (prev && prev.centerId === cid ? { ...prev, message } : prev));   // 센터가 바뀌었으면 새 센터 화면에 반영하지 않는다
+    setManual((prev) => (prev && prev.centerId === cid ? { ...prev, message: null } : prev));
     try {
-      await saveCenterSettlementAccount(centerId, { bankName, accountNumber, accountHolderName });
-      setManualMessage({ type: "ok", text: "정산 계좌를 저장했어요." });
+      await saveCenterSettlementAccount(cid, values);
+      setMsg({ type: "ok", text: "정산 계좌를 저장했어요." });
     } catch (e) {
-      setManualMessage({ type: "error", text: errMsg(e) });
+      setMsg({ type: "error", text: errMsg(e) });
     } finally {
-      setManualSaving(false);
+      setSavingFor(null);
     }
   }
 
@@ -140,25 +160,30 @@ export default function ManagerSettlementPage() {
           <h2 className="menu-section-label">정산 계좌 (수동 정산용)</h2>
           {manualLoading ? (
             <div className="set-row"><div className="set-label">불러오는 중...</div></div>
+          ) : !manualOk ? (
+            <div className="login-wrap" style={{ padding: "10px 0 20px", alignItems: "stretch" }}>
+              {manualMessage && <div className={`auth-msg ${manualMessage.type}`}>{manualMessage.text}</div>}
+              <button className="ghost-btn" onClick={() => { setManual(null); setReloadKey((k) => k + 1); }}>다시 불러오기</button>
+            </div>
           ) : (
             <div className="login-wrap" style={{ padding: "10px 0 20px", alignItems: "stretch" }}>
               <label htmlFor="settlement-bank">은행명</label>
               <input id="settlement-bank"
                 className="input-field" placeholder="은행명 (예: 국민은행)"
-                value={bankName} onChange={(e) => setBankName(e.target.value)}
+                value={bankName} onChange={(e) => editManual("bankName", e.target.value)}
               />
               <label htmlFor="settlement-number">계좌번호</label>
               <input id="settlement-number"
                 className="input-field" placeholder="계좌번호" inputMode="numeric"
-                value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)}
+                value={accountNumber} onChange={(e) => editManual("accountNumber", e.target.value)}
               />
               <label htmlFor="settlement-holder">예금주명</label>
               <input id="settlement-holder"
                 className="input-field" placeholder="예금주명"
-                value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)}
+                value={accountHolderName} onChange={(e) => editManual("accountHolderName", e.target.value)}
               />
               {manualMessage && <div className={`auth-msg ${manualMessage.type}`}>{manualMessage.text}</div>}
-              <button className="primary-btn" onClick={handleSaveManual} disabled={manualSaving}>
+              <button className="primary-btn" onClick={handleSaveManual} disabled={manualSaving || !manualOk}>
                 {manualSaving ? "저장 중..." : "저장"}
               </button>
             </div>
@@ -167,7 +192,7 @@ export default function ManagerSettlementPage() {
           </section>
           <section className="workspace-form-panel">
           <h2 className="menu-section-label">정산 자동화 (Toss 지급대행 — 준비 중)</h2>
-          {acctError && <div className="error-toast">{acctError}<button onClick={() => setAcctError(null)}>×</button></div>}
+          {acctError && <div className="error-toast">{acctError}<button onClick={() => setAcct((p) => (p && p.centerId === centerId ? { ...p, error: null } : p))}>×</button></div>}
           {acctLoading ? (
             <div className="set-row"><div className="set-label">불러오는 중...</div></div>
           ) : !account ? (

@@ -1,0 +1,7 @@
+{
+ "rpcWhenBStarted": 1,
+ "rpcAfterAB": 1,
+ "rpcAfterC": 1,
+ "elapsedMs": 115,
+ "note": "rpcAfterAB==2 → 진행 중 공유 실패, rpcAfterC>rpcAfterAB → TTL 캐시 미적중"
+}

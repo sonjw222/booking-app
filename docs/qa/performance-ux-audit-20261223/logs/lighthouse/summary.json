@@ -1,0 +1,211 @@
+[
+ {
+  "page": "home",
+  "n": 3,
+  "ver": "13.9.1",
+  "perf": [
+   94,
+   94,
+   94
+  ],
+  "a11y": [
+   98,
+   98,
+   98
+  ],
+  "bp": [
+   96,
+   96,
+   96
+  ],
+  "first-contentful-paint": [
+   1205.32,
+   1203.175,
+   1202.688
+  ],
+  "largest-contentful-paint": [
+   1205.32,
+   1203.175,
+   1202.688
+  ],
+  "total-blocking-time": [
+   1.5,
+   0,
+   0
+  ],
+  "cumulative-layout-shift": [
+   0.153,
+   0.153,
+   0.153
+  ],
+  "speed-index": [
+   2166.304,
+   1203.175,
+   1202.688
+  ],
+  "interactive": [
+   3167.896,
+   1203.175,
+   1202.688
+  ],
+  "server-response-time": [
+   6,
+   1,
+   1
+  ],
+  "total-byte-weight": [
+   822011,
+   822011,
+   822011
+  ],
+  "low_audits": [
+   "cumulative-layout-shift",
+   "errors-in-console",
+   "layout-shifts",
+   "landmark-one-main",
+   "unused-css-rules",
+   "unused-javascript",
+   "cls-culprits-insight",
+   "legacy-javascript-insight",
+   "network-dependency-tree-insight",
+   "render-blocking-insight"
+  ]
+ },
+ {
+  "page": "homesearch",
+  "n": 3,
+  "ver": "13.9.1",
+  "perf": [
+   100,
+   100,
+   100
+  ],
+  "a11y": [
+   98,
+   98,
+   98
+  ],
+  "bp": [
+   96,
+   96,
+   96
+  ],
+  "first-contentful-paint": [
+   1202.825,
+   1052.663,
+   1203.165
+  ],
+  "largest-contentful-paint": [
+   1202.825,
+   1052.663,
+   1203.165
+  ],
+  "total-blocking-time": [
+   0,
+   0,
+   0
+  ],
+  "cumulative-layout-shift": [
+   0,
+   0,
+   0
+  ],
+  "speed-index": [
+   1202.825,
+   1052.663,
+   1203.165
+  ],
+  "interactive": [
+   1202.825,
+   1052.663,
+   1203.165
+  ],
+  "server-response-time": [
+   1,
+   1,
+   1
+  ],
+  "total-byte-weight": [
+   611808,
+   611808,
+   611808
+  ],
+  "low_audits": [
+   "errors-in-console",
+   "landmark-one-main",
+   "unused-css-rules",
+   "unused-javascript",
+   "legacy-javascript-insight",
+   "network-dependency-tree-insight",
+   "render-blocking-insight"
+  ]
+ },
+ {
+  "page": "homelegal_terms",
+  "n": 3,
+  "ver": "13.9.1",
+  "perf": [
+   100,
+   100,
+   100
+  ],
+  "a11y": [
+   98,
+   98,
+   98
+  ],
+  "bp": [
+   100,
+   100,
+   100
+  ],
+  "first-contentful-paint": [
+   1203.063,
+   1202.775,
+   1202.937
+  ],
+  "largest-contentful-paint": [
+   1203.063,
+   1202.775,
+   1202.937
+  ],
+  "total-blocking-time": [
+   0,
+   0,
+   0
+  ],
+  "cumulative-layout-shift": [
+   0,
+   0,
+   0
+  ],
+  "speed-index": [
+   1203.063,
+   1202.775,
+   1202.937
+  ],
+  "interactive": [
+   1203.063,
+   1202.775,
+   1202.937
+  ],
+  "server-response-time": [
+   11,
+   1,
+   1
+  ],
+  "total-byte-weight": [
+   526766,
+   526766,
+   526766
+  ],
+  "low_audits": [
+   "landmark-one-main",
+   "unused-css-rules",
+   "unused-javascript",
+   "legacy-javascript-insight",
+   "network-dependency-tree-insight",
+   "render-blocking-insight"
+  ]
+ }
+]

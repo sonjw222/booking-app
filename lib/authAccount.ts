@@ -154,8 +154,9 @@ async function ensureProfileRow(accountId: string, name: string): Promise<void> 
   if (findErr) return; // 조회 자체가 실패(RLS 등) — 이후 실제 화면에서 다시 드러남, 여기서 막지 않음
   if (existing && existing.length > 0) return; // 대표 프로필이 이미 있음 — 정상 경로, 아무것도 안 함(기존 추가 프로필은 승격/수정/삭제하지 않는다 — 자녀/가족 등 실제 다른 수강 주체일 수 있음)
   const { error: insertErr } = await supabase.from("profiles").insert({ account_id: accountId, name, is_primary: true });
-  // 23505(unique_violation)는 무시한다(방어적 처리). 단 2026-10-04 Production 조사 기준 profiles에는 account당 primary 1개를 강제하는 unique index가 없다 —
-  // 그래서 "다른 탭이 primary를 먼저 만들면 23505가 난다"는 보장은 없고(pkey 같은 다른 unique 위반일 때만 발생), 다른 실행 컨텍스트의 동시 insert를 DB가 막아주지도 않는다(후속 과제).
+  // 23505(unique_violation)는 무시한다 — 다른 탭/effect 가 먼저 만든 경우. 운영 DB 는 부분 유니크 인덱스 profiles_one_active_primary_per_account
+  // (account_id where is_primary and deleted_at is null)로 계정당 활성 대표 프로필 1개를 강제함을 2026-12-24 읽기 전용 조회로 확인했다(중복 그룹 0).
+  // (2026-10-04 조사 시점에는 없었음 — add_profiles_active_primary_unique_20261004.sql 적용 이후. CI 격리 baseline 에도 있는지는 스키마 재현성 점검 대상.)
   if (insertErr && insertErr.code !== "23505") {
     console.error("프로필 자동 복구 실패", insertErr);
   }

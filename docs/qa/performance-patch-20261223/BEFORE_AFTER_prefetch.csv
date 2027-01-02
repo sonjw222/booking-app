@@ -1,0 +1,13 @@
+variant,profile,runs,click_to_url_ms,click_to_content_ms,click_to_cta_ms,preclick_requests,preclick_KB,preclick_rsc_requests,preclick_js_requests,extra_requests_after_query_change,requests_after_click,KB_after_click,api_after_click
+off,fast,NOT MEASURED
+top1,fast,NOT MEASURED
+top3,fast,NOT MEASURED
+top3-click3,fast,NOT MEASURED
+top1full,fast,NOT MEASURED
+intent,fast,NOT MEASURED
+off,slow,NOT MEASURED
+top1,slow,NOT MEASURED
+top3,slow,NOT MEASURED
+top3-click3,slow,NOT MEASURED
+top1full,slow,NOT MEASURED
+intent,slow,NOT MEASURED

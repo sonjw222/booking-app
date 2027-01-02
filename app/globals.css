@@ -4160,7 +4160,7 @@ a.membership-card { text-decoration: none; display: block; }
    자체만 10px 아래로 내려갈 뿐 그 이후 요소들 사이 gap은 안 바뀜). */
 .home-heading-row { align-items: flex-start; gap: 10px; margin-top: 10px; margin-bottom: 7px; }
 .home-heading-row .location { flex: 1 1 auto; min-width: 0; font-size: 22px; line-height: 1.28; font-weight: 720; letter-spacing: -.035em; }
-.home-heading-row .header-icons { flex: 0 0 auto; min-height: 40px; align-items: flex-start; }
+.home-heading-row .header-icons { flex: 0 0 auto; min-height: 44px; align-items: flex-start; } /* PERF-010: 로그인 링크·알림 버튼(44px)이 상태 확정 후 생기며 헤더가 +4px 커지던 이동 방지 — 최종 높이와 동일하게 선확보 */
 .login-link { min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 12px; font-weight: 620; white-space: nowrap; }
 .member-home .searchbar { min-height: 50px; padding: 0 17px; justify-content: flex-start; gap: 12px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface); color: var(--ink-soft); font-size: 14px; }
 .member-home .searchbar svg { margin-left: auto; }
@@ -4192,6 +4192,7 @@ a.membership-card { text-decoration: none; display: block; }
 @keyframes heroFade { from { opacity: .45; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
 
 .home-category-head,.home-class-head { min-height: 58px; padding: 22px var(--page-gutter) 10px; display: flex; align-items: center; justify-content: space-between; }
+.home-category-toggle-reserve { min-width: 44px; min-height: 44px; display: inline-block; }
 .home-category-head h2,.home-class-head h2 { margin: 0; font-size: 18px; font-weight: 680; letter-spacing: -.025em; }
 .home-category-head a,.home-category-head button,.home-class-head a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-end; color: var(--brand-ink); font-size: 12.5px; font-weight: 600; background: none; border: none; font-family: inherit; cursor: pointer; }
 .member-home .cat-grid { padding: 8px var(--page-gutter) 4px; grid-template-columns: repeat(4,1fr); row-gap: 19px; }

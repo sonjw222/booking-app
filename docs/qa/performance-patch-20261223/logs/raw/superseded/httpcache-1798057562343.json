@@ -1,0 +1,1468 @@
+{
+ "meta": {
+  "at": "2026-12-23T20:26:02.343Z",
+  "appPort": "3440",
+  "runs": 5,
+  "profile": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true,
+   "cpuThrottle": 4,
+   "net": {
+    "offline": false,
+    "latency": 70,
+    "downloadThroughput": 1179648,
+    "uploadThroughput": 196608
+   }
+  },
+  "mockApiDelayMs": 100,
+  "note": "HTTP 캐시 켜짐(page.route 미사용). mock Supabase=로컬 HTTPS. 첫 방문은 빈 캐시."
+ },
+ "results": [
+  {
+   "screen": "home",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 272,
+    "lcp": 272,
+    "load": 687,
+    "settled": 2319,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 21,
+    "longBlock": 1
+   }
+  },
+  {
+   "screen": "home",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 160,
+    "lcp": 160,
+    "load": 268,
+    "settled": 2002,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 272,
+    "lcp": 272,
+    "load": 695,
+    "settled": 2332,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 160,
+    "lcp": 160,
+    "load": 259,
+    "settled": 1991,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 276,
+    "lcp": 276,
+    "load": 698,
+    "settled": 2332,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 156,
+    "lcp": 156,
+    "load": 268,
+    "settled": 1992,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 272,
+    "lcp": 272,
+    "load": 688,
+    "settled": 2312,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 156,
+    "lcp": 156,
+    "load": 263,
+    "settled": 1997,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 280,
+    "lcp": 280,
+    "load": 700,
+    "settled": 2332,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "home",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 164,
+    "lcp": 164,
+    "load": 269,
+    "settled": 2003,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 21,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 252,
+    "load": 571,
+    "settled": 2304,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 144,
+    "lcp": 144,
+    "load": 240,
+    "settled": 1966,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 248,
+    "load": 572,
+    "settled": 2299,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 132,
+    "load": 236,
+    "settled": 1964,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 260,
+    "load": 589,
+    "settled": 2316,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 140,
+    "lcp": 140,
+    "load": 239,
+    "settled": 1967,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 256,
+    "load": 569,
+    "settled": 2306,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 136,
+    "load": 233,
+    "settled": 1964,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 268,
+    "lcp": 268,
+    "load": 589,
+    "settled": 2319,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "search",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 136,
+    "load": 235,
+    "settled": 1968,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 6,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 1376,
+    "load": 584,
+    "settled": 2214,
+    "jsRequests": 21,
+    "jsFromCache": 0,
+    "jsTransferKB": 328.1,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 18,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 144,
+    "lcp": 1072,
+    "load": 256,
+    "settled": 1879,
+    "jsRequests": 21,
+    "jsFromCache": 21,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 0,
+    "supabaseRequests": 18,
+    "longBlock": 6
+   }
+  },
+  {
+   "screen": "center",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 1380,
+    "load": 578,
+    "settled": 2209,
+    "jsRequests": 21,
+    "jsFromCache": 0,
+    "jsTransferKB": 328.1,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 18,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 1052,
+    "load": 241,
+    "settled": 1865,
+    "jsRequests": 21,
+    "jsFromCache": 21,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 0,
+    "supabaseRequests": 18,
+    "longBlock": 7
+   }
+  },
+  {
+   "screen": "center",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 1396,
+    "load": 591,
+    "settled": 2221,
+    "jsRequests": 21,
+    "jsFromCache": 0,
+    "jsTransferKB": 328.1,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 18,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 1052,
+    "load": 243,
+    "settled": 1877,
+    "jsRequests": 21,
+    "jsFromCache": 21,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 0,
+    "supabaseRequests": 18,
+    "longBlock": 2
+   }
+  },
+  {
+   "screen": "center",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 1408,
+    "load": 604,
+    "settled": 2238,
+    "jsRequests": 21,
+    "jsFromCache": 0,
+    "jsTransferKB": 328.1,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 18,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 140,
+    "lcp": 1064,
+    "load": 248,
+    "settled": 1882,
+    "jsRequests": 21,
+    "jsFromCache": 21,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 0,
+    "supabaseRequests": 18,
+    "longBlock": 3
+   }
+  },
+  {
+   "screen": "center",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 1296,
+    "load": 583,
+    "settled": 2214,
+    "jsRequests": 21,
+    "jsFromCache": 0,
+    "jsTransferKB": 328.1,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 18,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "center",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 1060,
+    "load": 246,
+    "settled": 1873,
+    "jsRequests": 21,
+    "jsFromCache": 21,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 322,
+    "cssTransferKB": 0,
+    "supabaseRequests": 18,
+    "longBlock": 5
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 1840,
+    "load": 572,
+    "settled": 2600,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 140,
+    "lcp": 1488,
+    "load": 243,
+    "settled": 2279,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 1836,
+    "load": 578,
+    "settled": 2613,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 1484,
+    "load": 227,
+    "settled": 2256,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 244,
+    "lcp": 1820,
+    "load": 566,
+    "settled": 2596,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 1476,
+    "load": 237,
+    "settled": 2270,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 1
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 1828,
+    "load": 575,
+    "settled": 2602,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 1488,
+    "load": 233,
+    "settled": 2369,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 1820,
+    "load": 569,
+    "settled": 2706,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "reservation",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 1484,
+    "load": 224,
+    "settled": 2265,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 19,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 1692,
+    "load": 565,
+    "settled": 2302,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 148,
+    "lcp": 1380,
+    "load": 258,
+    "settled": 1994,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 1684,
+    "load": 567,
+    "settled": 2303,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 1368,
+    "load": 239,
+    "settled": 1977,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 264,
+    "lcp": 1716,
+    "load": 584,
+    "settled": 2319,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 1356,
+    "load": 233,
+    "settled": 1967,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 1708,
+    "load": 577,
+    "settled": 2312,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 1352,
+    "load": 236,
+    "settled": 1975,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 13,
+    "longBlock": 41
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 1700,
+    "load": 576,
+    "settled": 2302,
+    "jsRequests": 19,
+    "jsFromCache": 0,
+    "jsTransferKB": 299.9,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mypage",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 140,
+    "lcp": 1352,
+    "load": 240,
+    "settled": 1971,
+    "jsRequests": 19,
+    "jsFromCache": 19,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 294.4,
+    "cssTransferKB": 0,
+    "supabaseRequests": 13,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 252,
+    "lcp": 752,
+    "load": 589,
+    "settled": 1407,
+    "jsRequests": 16,
+    "jsFromCache": 0,
+    "jsTransferKB": 274.8,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 408,
+    "load": 237,
+    "settled": 1052,
+    "jsRequests": 16,
+    "jsFromCache": 16,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 240,
+    "lcp": 748,
+    "load": 577,
+    "settled": 1395,
+    "jsRequests": 16,
+    "jsFromCache": 0,
+    "jsTransferKB": 274.8,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 404,
+    "load": 243,
+    "settled": 1068,
+    "jsRequests": 16,
+    "jsFromCache": 16,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 264,
+    "lcp": 760,
+    "load": 592,
+    "settled": 1410,
+    "jsRequests": 16,
+    "jsFromCache": 0,
+    "jsTransferKB": 274.8,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 424,
+    "load": 250,
+    "settled": 1067,
+    "jsRequests": 16,
+    "jsFromCache": 16,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 5
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 756,
+    "load": 591,
+    "settled": 1410,
+    "jsRequests": 16,
+    "jsFromCache": 0,
+    "jsTransferKB": 274.8,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 144,
+    "lcp": 436,
+    "load": 257,
+    "settled": 1072,
+    "jsRequests": 16,
+    "jsFromCache": 16,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 4
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 752,
+    "load": 578,
+    "settled": 1397,
+    "jsRequests": 16,
+    "jsFromCache": 0,
+    "jsTransferKB": 274.8,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-home",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 408,
+    "load": 244,
+    "settled": 1058,
+    "jsRequests": 16,
+    "jsFromCache": 16,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 270.1,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 2
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 264,
+    "lcp": 264,
+    "load": 617,
+    "settled": 1433,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 296,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 4,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 152,
+    "lcp": 152,
+    "load": 267,
+    "settled": 1086,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 0,
+    "supabaseRequests": 4,
+    "longBlock": 6
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 280,
+    "lcp": 280,
+    "load": 625,
+    "settled": 1443,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 296,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 4,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 144,
+    "lcp": 144,
+    "load": 257,
+    "settled": 1075,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 0,
+    "supabaseRequests": 4,
+    "longBlock": 6
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 264,
+    "lcp": 264,
+    "load": 617,
+    "settled": 1335,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 296,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 4,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 152,
+    "lcp": 152,
+    "load": 266,
+    "settled": 1080,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 0,
+    "supabaseRequests": 4,
+    "longBlock": 8
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 256,
+    "load": 616,
+    "settled": 1432,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 296,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 4,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 152,
+    "lcp": 152,
+    "load": 266,
+    "settled": 1081,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 0,
+    "supabaseRequests": 4,
+    "longBlock": 7
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 260,
+    "lcp": 260,
+    "load": 615,
+    "settled": 1431,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 296,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 4,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-members",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 148,
+    "lcp": 148,
+    "load": 263,
+    "settled": 1081,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 291,
+    "cssTransferKB": 0,
+    "supabaseRequests": 4,
+    "longBlock": 7
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 1,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 248,
+    "lcp": 780,
+    "load": 607,
+    "settled": 1425,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 1,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 444,
+    "load": 248,
+    "settled": 1067,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 2,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 244,
+    "lcp": 796,
+    "load": 607,
+    "settled": 1426,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 2,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 136,
+    "lcp": 428,
+    "load": 250,
+    "settled": 1066,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 4
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 3,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 244,
+    "lcp": 792,
+    "load": 609,
+    "settled": 1429,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 3,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 128,
+    "lcp": 424,
+    "load": 241,
+    "settled": 1059,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 5
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 4,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 256,
+    "lcp": 800,
+    "load": 620,
+    "settled": 1438,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 4,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 132,
+    "lcp": 432,
+    "load": 246,
+    "settled": 1063,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 10
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 5,
+   "visit": "cold(empty cache)",
+   "v": {
+    "fcp": 264,
+    "lcp": 800,
+    "load": 628,
+    "settled": 1445,
+    "jsRequests": 17,
+    "jsFromCache": 0,
+    "jsTransferKB": 297.8,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 49.9,
+    "supabaseRequests": 3,
+    "longBlock": 0
+   }
+  },
+  {
+   "screen": "mgr-classes",
+   "run": 5,
+   "visit": "revisit(HTTP cache on)",
+   "v": {
+    "fcp": 128,
+    "lcp": 428,
+    "load": 246,
+    "settled": 1063,
+    "jsRequests": 17,
+    "jsFromCache": 17,
+    "jsTransferKB": 0,
+    "jsEncodedKB": 292.8,
+    "cssTransferKB": 0,
+    "supabaseRequests": 3,
+    "longBlock": 10
+   }
+  }
+ ],
+ "diag": []
+}

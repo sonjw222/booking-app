@@ -1,0 +1,211 @@
+[
+ {
+  "route": "/",
+  "role": "guest",
+  "requests": [
+   {
+    "target": "rpc\\/my_account_id/",
+    "t": 21982,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   }
+  ],
+  "authEvents": [
+   "[AUTHEVT] fetch my_account_id 202"
+  ]
+ },
+ {
+  "route": "/",
+  "role": "member",
+  "requests": [
+   {
+    "target": "auth\\/v1\\/user/",
+    "t": 25681,
+    "frames": [
+     "window.fetch@:6",
+     "_handleRequest@node_modules_%40supabase_auth-:1009",
+     "_request@node_modules_%40supabase_auth-:996",
+     "_useSession@node_modules_%40supabase_auth-:6226",
+     "_getUser@node_modules_%40supabase_auth-:6442",
+     "getUser@node_modules_%40supabase_auth-:6426",
+     "ensureAccountForCurrentUserOnce@_1qxims9._.js:1198"
+    ]
+   },
+   {
+    "target": "rpc\\/my_account_id/",
+    "t": 25681,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "nicepay_review_access/",
+    "t": 25785,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "nicepay_review_access/",
+    "t": 25785,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "nicepay_review_access/",
+    "t": 25785,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   }
+  ],
+  "authEvents": [
+   "[AUTHEVT] fetch user 194",
+   "[AUTHEVT] INITIAL_SESSION 194",
+   "[AUTHEVT] fetch my_account_id 195"
+  ]
+ },
+ {
+  "route": "/search",
+  "role": "member",
+  "requests": [
+   {
+    "target": "auth\\/v1\\/user/",
+    "t": 29391,
+    "frames": [
+     "window.fetch@:6",
+     "_handleRequest@node_modules_%40supabase_auth-:1009",
+     "_request@node_modules_%40supabase_auth-:996",
+     "_useSession@node_modules_%40supabase_auth-:6226",
+     "_getUser@node_modules_%40supabase_auth-:6442",
+     "getUser@node_modules_%40supabase_auth-:6426",
+     "ensureAccountForCurrentUserOnce@_1qxims9._.js:1198"
+    ]
+   },
+   {
+    "target": "rpc\\/my_account_id/",
+    "t": 29392,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   }
+  ],
+  "authEvents": [
+   "[AUTHEVT] fetch user 214",
+   "[AUTHEVT] INITIAL_SESSION 215",
+   "[AUTHEVT] fetch my_account_id 215"
+  ]
+ },
+ {
+  "route": "/reservation",
+  "role": "member",
+  "requests": [
+   {
+    "target": "auth\\/v1\\/user/",
+    "t": 33082,
+    "frames": [
+     "window.fetch@:6",
+     "_handleRequest@node_modules_%40supabase_auth-:1009",
+     "_request@node_modules_%40supabase_auth-:996",
+     "_useSession@node_modules_%40supabase_auth-:6226",
+     "_getUser@node_modules_%40supabase_auth-:6442",
+     "getUser@node_modules_%40supabase_auth-:6426",
+     "ensureAccountForCurrentUserOnce@_1qxims9._.js:1198"
+    ]
+   },
+   {
+    "target": "rpc\\/my_account_id/",
+    "t": 33083,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "auth\\/v1\\/user/",
+    "t": 33091,
+    "frames": [
+     "window.fetch@:6",
+     "_handleRequest@node_modules_%40supabase_auth-:1009",
+     "_request@node_modules_%40supabase_auth-:996",
+     "_useSession@node_modules_%40supabase_auth-:6226",
+     "_getUser@node_modules_%40supabase_auth-:6442",
+     "getUser@node_modules_%40supabase_auth-:6426",
+     "getMyAccountId@_1_tikno._.js:1351"
+    ]
+   }
+  ],
+  "authEvents": [
+   "[AUTHEVT] fetch user 186",
+   "[AUTHEVT] INITIAL_SESSION 187",
+   "[AUTHEVT] fetch my_account_id 187",
+   "[AUTHEVT] fetch user 195"
+  ]
+ },
+ {
+  "route": "/manager/members",
+  "role": "manager",
+  "requests": [
+   {
+    "target": "auth\\/v1\\/user/",
+    "t": 36745,
+    "frames": [
+     "window.fetch@:6",
+     "_handleRequest@node_modules_%40supabase_auth-:1009",
+     "_request@node_modules_%40supabase_auth-:996",
+     "_useSession@node_modules_%40supabase_auth-:6226",
+     "_getUser@node_modules_%40supabase_auth-:6442",
+     "getUser@node_modules_%40supabase_auth-:6426",
+     "ensureAccountForCurrentUserOnce@_1qxims9._.js:1198"
+    ]
+   },
+   {
+    "target": "rpc\\/my_account_id/",
+    "t": 36796,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "is_platform_admin/",
+    "t": 36902,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   },
+   {
+    "target": "is_platform_admin/",
+    "t": 36902,
+    "frames": [
+     "window.fetch@:6",
+     "executeWithRetry@node_modules_1r2c296._.js:1336",
+     "then@node_modules_1r2c296._.js:1365"
+    ]
+   }
+  ],
+  "authEvents": [
+   "[AUTHEVT] fetch user 167",
+   "[AUTHEVT] INITIAL_SESSION 219",
+   "[AUTHEVT] fetch my_account_id 219"
+  ]
+ }
+]

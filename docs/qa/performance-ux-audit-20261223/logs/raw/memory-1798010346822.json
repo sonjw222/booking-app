@@ -1,0 +1,129 @@
+{
+ "meta": {
+  "at": "2026-12-23T07:19:06.822Z",
+  "iterations": 40,
+  "note": "CPU/네트워크 스로틀 없음, 목 지연 100ms, GC 2회 후 측정"
+ },
+ "res": {
+  "홈↔검색(하단 탭)": [
+   {
+    "iter": 0,
+    "heapMB": 3.61,
+    "nodes": 417,
+    "listeners": 365,
+    "documents": 2
+   },
+   {
+    "iter": 10,
+    "heapMB": 5.29,
+    "nodes": 417,
+    "listeners": 388,
+    "documents": 2
+   },
+   {
+    "iter": 20,
+    "heapMB": 5.4,
+    "nodes": 417,
+    "listeners": 388,
+    "documents": 2
+   },
+   {
+    "iter": 30,
+    "heapMB": 5.46,
+    "nodes": 417,
+    "listeners": 388,
+    "documents": 2
+   },
+   {
+    "iter": 40,
+    "heapMB": 5.6,
+    "nodes": 417,
+    "listeners": 388,
+    "documents": 2
+   }
+  ],
+  "검색↔센터 상세(앱 내 이동/뒤로)": [
+   {
+    "iter": 0,
+    "heapMB": 3.27,
+    "nodes": 168,
+    "listeners": 332,
+    "documents": 2
+   },
+   {
+    "iter": 10,
+    "heapMB": 5.25,
+    "nodes": 157,
+    "listeners": 350,
+    "documents": 2
+   },
+   {
+    "iter": 20,
+    "heapMB": 5.49,
+    "nodes": 158,
+    "listeners": 351,
+    "documents": 2
+   },
+   {
+    "iter": 30,
+    "heapMB": 5.59,
+    "nodes": 158,
+    "listeners": 351,
+    "documents": 2
+   },
+   {
+    "iter": 40,
+    "heapMB": 5.64,
+    "nodes": 158,
+    "listeners": 351,
+    "documents": 2
+   }
+  ],
+  "하단 탭 4개 순환": [
+   {
+    "iter": 0,
+    "heapMB": 3.61,
+    "nodes": 417,
+    "listeners": 365,
+    "documents": 2
+   },
+   {
+    "iter": 10,
+    "heapMB": 5.3,
+    "nodes": 245,
+    "listeners": 357,
+    "documents": 2
+   },
+   {
+    "iter": 20,
+    "heapMB": 5.68,
+    "nodes": 424,
+    "listeners": 394,
+    "documents": 2
+   },
+   {
+    "iter": 30,
+    "heapMB": 5.61,
+    "nodes": 245,
+    "listeners": 357,
+    "documents": 2
+   },
+   {
+    "iter": 40,
+    "heapMB": 5.87,
+    "nodes": 424,
+    "listeners": 394,
+    "documents": 2
+   }
+  ],
+  "관리자 홈↔회원 목록(링크 이동)": [
+   {
+    "iter": 0,
+    "heapMB": 3.61,
+    "nodes": 75,
+    "listeners": 314,
+    "documents": 1
+   }
+  ]
+ }
+}

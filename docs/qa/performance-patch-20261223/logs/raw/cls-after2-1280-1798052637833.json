@@ -1,0 +1,437 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:03:57.833Z",
+  "runs": 1,
+  "viewport": "412x823@1.75",
+  "cpu": 4
+ },
+ "rows": [
+  {
+   "variant": "after2",
+   "vp": "1280x800",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.0927,
+   "shifts": [
+    {
+     "value": 0.0091,
+     "t": 648,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        379,
+        189
+       ],
+       "to": [
+        361,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        225,
+        138
+       ],
+       "to": [
+        207,
+        138
+       ]
+      },
+      {
+       "el": "?",
+       "from": [
+        584,
+        76
+       ],
+       "to": [
+        566,
+        76
+       ]
+      },
+      {
+       "el": "div.home-footer",
+       "from": [
+        735,
+        65
+       ],
+       "to": [
+        717,
+        83
+       ]
+      },
+      {
+       "el": "?",
+       "from": [
+        660,
+        59
+       ],
+       "to": [
+        642,
+        59
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0836,
+     "t": 655,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        717,
+        83
+       ],
+       "to": [
+        570,
+        144
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        361,
+        189
+       ],
+       "to": [
+        365,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        207,
+        138
+       ],
+       "to": [
+        211,
+        138
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        149,
+        58
+       ],
+       "to": [
+        153,
+        58
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        79,
+        50
+       ],
+       "to": [
+        83,
+        50
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "1280x800",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.0946,
+   "shifts": [
+    {
+     "value": 0.0946,
+     "t": 648,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        735,
+        65
+       ],
+       "to": [
+        570,
+        144
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        379,
+        189
+       ],
+       "to": [
+        365,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        225,
+        138
+       ],
+       "to": [
+        211,
+        138
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        149,
+        76
+       ],
+       "to": [
+        153,
+        58
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        79,
+        50
+       ],
+       "to": [
+        83,
+        50
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "1280x800",
+   "dark": false,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.0191,
+   "shifts": [
+    {
+     "value": 0.0091,
+     "t": 645,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        379,
+        189
+       ],
+       "to": [
+        361,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        225,
+        138
+       ],
+       "to": [
+        207,
+        138
+       ]
+      },
+      {
+       "el": "div.home-class-head",
+       "from": [
+        584,
+        76
+       ],
+       "to": [
+        566,
+        76
+       ]
+      },
+      {
+       "el": "div.home-footer",
+       "from": [
+        735,
+        65
+       ],
+       "to": [
+        717,
+        83
+       ]
+      },
+      {
+       "el": "div.daylist-empty",
+       "from": [
+        660,
+        59
+       ],
+       "to": [
+        642,
+        59
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0022,
+     "t": 653,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        361,
+        189
+       ],
+       "to": [
+        365,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        207,
+        138
+       ],
+       "to": [
+        211,
+        138
+       ]
+      },
+      {
+       "el": "div.home-footer",
+       "from": [
+        717,
+        83
+       ],
+       "to": [
+        721,
+        79
+       ]
+      },
+      {
+       "el": "div.home-class-head",
+       "from": [
+        566,
+        76
+       ],
+       "to": [
+        570,
+        76
+       ]
+      },
+      {
+       "el": "div.daylist-empty",
+       "from": [
+        642,
+        59
+       ],
+       "to": [
+        646,
+        59
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0078,
+     "t": 1082,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        721,
+        79
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "1280x800",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.0082,
+   "shifts": [
+    {
+     "value": 0.0082,
+     "t": 646,
+     "sources": [
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        379,
+        189
+       ],
+       "to": [
+        365,
+        189
+       ]
+      },
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        225,
+        138
+       ],
+       "to": [
+        211,
+        138
+       ]
+      },
+      {
+       "el": "div.home-class-head",
+       "from": [
+        584,
+        76
+       ],
+       "to": [
+        570,
+        76
+       ]
+      },
+      {
+       "el": "div.home-footer",
+       "from": [
+        735,
+        65
+       ],
+       "to": [
+        721,
+        79
+       ]
+      },
+      {
+       "el": "div.daylist-empty",
+       "from": [
+        660,
+        59
+       ],
+       "to": [
+        646,
+        59
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
