@@ -18,6 +18,8 @@
 */
 
 // 자주 나오는 특정 원인 → 구체적인 한국어 안내(가장 먼저 확인, 우선순위 높음).
+import { redactErrorForLog } from "./errorReporting";
+
 const KNOWN_PATTERNS: { test: RegExp; message: string }[] = [
   { test: /accounts_phone_key/i, message: "이미 가입된 휴대폰 번호예요. 기존 계정으로 로그인해 주세요." },
   { test: /accounts_auth_id_key/i, message: "이미 등록된 계정이에요. 기존 계정으로 로그인해 주세요." },
@@ -63,7 +65,7 @@ export function toUserMessage(error: unknown, fallback: string = DEFAULT_USER_ER
   if (!raw) return fallback;
 
   // 디버깅용 — 사용자 화면에는 영향 없음.
-  console.error("[toUserMessage]", error);
+  console.error("[toUserMessage]", redactErrorForLog(error));
 
   for (const { test, message } of KNOWN_PATTERNS) {
     if (test.test(raw)) return message;

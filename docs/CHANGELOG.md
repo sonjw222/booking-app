@@ -7,6 +7,21 @@
 - my_account_id 차단 초안: 운영 본문 해시 드리프트 가드, 적용+사후 검증 단일 트랜잭션(어긋나면 전체 롤백), 소유자·ACL·search_path 보존 검증, 운영 원본(CRLF) 해시 복원 롤백. 테스트 11개(드리프트·원자성·롤백 포함), 운영 동기화 baseline 위 실제 RLS 확인.
 ## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)
 - `isolated-supabase/supabase/migrations/2027010200000{1..5}_sync_*.sql`: 운영 대비 차이 669건(테이블 12·컬럼 106·함수 127·정책 38·GRANT 267 등)을 의존성 순서로 멱등 반영 → PGlite 기준 잔여 6건(확장, 환경 고유). 기존 baseline 4개 파일은 수정하지 않음. 생성기 `scripts/isolated/sync/`, 회귀 `tests/sql/isolated-baseline-sync.test.mjs`(11). 보고서 `docs/qa/schema-sync-s2-20270102/REPORT.md`.
+## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
+- 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
+
+## 2027-01-02 — Production Readiness 스프린트 상태 문서 (`docs/qa/production-readiness-20270102/STATUS_20270102.md`)
+- PR/이슈 실제 상태, #323 정렬 결과, 백업 재조회(운영 ref 명시, 읽기 전용) 해석, G 항목 상태를 기록. 코드·SQL 변경 없음.
+## 2027-01-02 — 수업 상세 칩 테스트 기대값을 2026-11-09 표시 정책에 맞춤 (테스트만)
+- mock UI 3개 스펙이 '하타 10회권'을 기대했으나 `lib/passNameDisplay.ts`(2026-11-09, 횟수 표기 합침·개월 유지)가 의도한 표시는 '하타'/'기간제 1개월'. 기대값을 정책대로 정정하고(10회권 미노출까지 단언) 정책 단위 테스트 4건 추가. 제품 코드 변경 없음.
+## 2027-01-02 — 공지·답글·센터 소개 HTML 읽기 시점 정화 (저장된 XSS 방어 심층화)
+- 저장 시점에만 sanitize 되던 공지 본문/후기 답글/센터 소개 블록을 읽기 시점에도 `sanitizeRichText` 로 정화. 테스트 5건. 상세 `docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`.
+## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
+- `dockerSafeStack.mjs` 추가, `tests/rls-real/run.sh`·`tests/ui-real/run.sh`·`tests/real-concurrency/lib.mjs` 의 고정 이름 `docker rm -f` 를 소유 입증 삭제로 교체, 가드의 network rm 무검사 통과 수정. 테스트 34건.
+
+## 2027-01-02 — Docker/Colima 자원 보호 가드 + 사고 기록 (`fix/docker-resource-guard-20270102`, 스크립트·문서만 — 앱·SQL·호스트 변경 없음, Draft)
+- 2026-12-28 anonymous 볼륨 7개가 소유 미입증 상태로 삭제된 사고를 읽기 전용으로 조사(`docs/qa/production-readiness-20270102/COLIMA_VOLUME_INCIDENT.md`). 영향 없음으로 단정하지 않음.
+- `scripts/qa/dockerResourceGuard.mjs`(+테스트 22개): prune·`compose down -v`·`colima delete` 무조건 거부, 삭제는 세션 manifest + 라벨 일치 자원만. CLAUDE.md 14번 규칙 추가. 기존 헬퍼 적용은 TODO.
 
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
