@@ -77,3 +77,20 @@ GitHub Advisory DB(`affects=next`)를 다시 조회했다. 16.x 에 대한 가�
 ### 부수 관찰
 - Next 16.4.x 의 `next dev` 는 저장소 루트에 `AGENTS.md` 를 **자동 생성**한다(이 조사에서 확인, 커밋하지 않고 삭제). `.gitignore` 에 없다면 실수로 커밋될 수 있으니 업그레이드 시 주의.
 - 배포 승인 전 상태라 Vercel Preview·OAuth 콜백·WebView 는 이번에도 NOT_TESTED.
+
+## 2027-01-02 추가 검증 (Controlled Production Integration Sprint C)
+환경: 최신 main 병합 후 Next 16.4.5 production build(mock env, 가짜 Supabase) + `next start`. 운영/DEV 접속 없음.
+| 항목 | 결과 |
+|---|---|
+| Production build | 성공 |
+| SSR + hydration | 18개 경로(홈/로그인/검색/예약/내 예약/마이페이지/장바구니/체크아웃/약관/소개/센터 상세/매니저/관리자/알림/구매/없는 경로) 전부 HTTP 200(없는 경로 404), **hydration 경고 0, pageerror 0** |
+| OAuth 콜백 계약 | `/login/kakao-callback`, `/login/naver-callback` 는 세션 없는 코드로 접근 시 `/login` 으로 복귀(오류 없음). 실제 OAuth 교환은 NOT_TESTED(제공자·실 Supabase 필요) |
+| 로그인 필요 라우트 | 무세션 접근이 렌더 오류 없이 처리됨(목 환경에서 로그인 유도/빈 상태) |
+| API 응답 | `payments/confirm|refund|cancel`: 서버 키 없음 → 500 JSON(목 환경 기대). `billing/confirm`: 400 JSON. `public/business-address`: 404 + `Cache-Control: no-store` |
+| 로그인·예약/취소·관리자 권한 | mock UI 전체 스위트 + 기존 단위/통합(3846) 기준. 실제 Supabase 권한 E2E 는 CI 격리 스택 결과(전체 성공) |
+| 캐시 동작 | `no-store` 유지 확인(1개 라우트). 페이지 캐시·ISR 동작의 Preview/운영 대조는 NOT_MEASURED |
+| 카드결제/계좌이체 OFF | 코드 변경 없음(게이트 단위 테스트가 3846 안에서 통과). Preview 화면 확인은 NOT_TESTED |
+| Vercel Preview | **NOT_TESTED**(이 세션에서 Vercel 인증 없음). 병합 전 Preview URL 확인 필요 |
+| 수업 상세 mock UI 3개 스펙 | 버전 무관·표시 정책과의 기대값 불일치로 확인 → 별도 PR #359 (기대값 정정, 제품 코드 무변경). #359 기대값을 적용하면 16.4.5 에서 3파일 56 통과/0 실패 |
+- 발견(별도 후보, 이 PR 범위 밖): 결제 API 의 500 응답 메시지에 환경변수 이름(`TOSS_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`)이 그대로 노출된다. 값은 아니지만 서버 내부 정보이므로 일반 문구로 바꾸는 것을 #339 후속 후보로 기록.
+- #341 병합 후 main 을 다시 병합해 `package.json`/lock 충돌 없이 재검증할 준비: 이전 합본 결과(dompurify ^3.5.2 + next 16.4.5, lock 차이는 dompurify 항목만)를 그대로 재현하면 된다.
