@@ -107,7 +107,8 @@ test.describe("B·UX-02/03/04 — 공개 수업 상세와 예약 진입", () => 
     await trigger.click();
     const dialog = page.getByRole("alertdialog");
     await expect(dialog.getByRole("heading", { name: "이 수업은 수강권이 필요해요" })).toBeVisible();
-    await expect(dialog).toContainText("하타 10회권");   // 이 수업에 쓸 수 있는 수강권(지정 수업)
+    await expect(dialog).toContainText("하타");   // 이 수업에 쓸 수 있는 수강권(지정 수업) — 횟수 표기는 표시 정책상 합쳐짐
+    await expect(dialog).not.toContainText("10회권");
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     if (test.info().project.name !== "mobile-webkit") await expect(trigger).toBeFocused();

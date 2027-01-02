@@ -6707,6 +6707,41 @@ a.center-bar-btn { display: flex; align-items: center; justify-content: center; 
 .copy-sheet .copy-select-list, .copy-sheet .copy-preview { max-height: none; overflow: visible; }
 .copy-sheet .copy-sheet-footer { flex: 0 0 auto; margin: 0; padding: 12px 0 max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
 
+/* ============================================================
+   터치 영역 보강 (G-4, 2026-12-28)
+   시각 크기·색·간격은 그대로 두고, 투명 ::after 로 실제 hit area 만 44px 이상으로 확보한다(레이아웃 불변).
+   인접 컨트롤과 겹치지 않도록 각 요소의 현재 크기에서 필요한 만큼만 확장한다(측정 스크립트로 교차 검증).
+   ============================================================ */
+.segmented-tabs button,
+.center-tab,
+.reservation-top-tabs a,
+.mypage-cal-head button,
+.cal-nav-btn,
+.switch,
+.profile-edit,
+.noti-head a,
+.cal-export-btn:not(.side) { position: relative; }
+.segmented-tabs button::after,
+.center-tab::after,
+.reservation-top-tabs a::after,
+.mypage-cal-head button::after,
+.cal-nav-btn::after,
+.switch::after,
+.profile-edit::after,
+.noti-head a::after,
+.cal-export-btn:not(.side)::after { content: ""; position: absolute; }
+.segmented-tabs button::after { inset: -2px 0; }          /* 40 → 44 (컨테이너 padding 4px 안쪽) */
+.center-tab::after { inset: -2px 0; }                      /* 42 → 44 (inset 은 padding box 기준, border-bottom 2px 제외) */
+.reservation-top-tabs a::after { inset: 0 -4px; }          /* 폭 40 → 48 (링크 간격 22px) */
+.mypage-cal-head button::after { inset: -7px; }            /* 32 → 44 (border 1px 제외, 버튼 사이 간격 20px) */
+.cal-nav-btn::after { inset: 0 -3px; }                     /* 폭 40 → 44 (border 1px 제외, 높이는 이미 44) */
+.noti-head a::after { inset: -2px -7px; }               /* 31x40 → 45x44 */
+.switch::after { inset: -9px 0; }                          /* 높이 26 → 44 (폭 46) */
+.profile-edit::after { inset: -16px -4px -12px; }          /* 높이 16 → 44, 아래 카드와 겹침 최소화 */
+.cal-export-btn:not(.side)::after { inset: -9px 0; }       /* 높이 28 → 44 (border 1px 제외) */
+.admin-v3-content .switch::after,
+.manager-v3-content .switch::after { inset: -7px 0; }      /* 30px 스위치 → 44 */
+
 /* ===== 센터 "수강권 · 상품 안내/구매" 시트 상품 카드(2026-11-09) — .is-sheet 행(app/center/[id]/page.tsx)에만 적용.
    이 시트는 "무엇을 살지"만 고른다: ① 상품명(+ⓘ, 긴 이름은 줄바꿈) ② 안내 문구 ③ 가격("N원부터") ④ 버튼(항상 같은 위치·같은 크기, 최소 44px).
    횟수·옵션 선택과 최종 금액은 결제 화면/장바구니에서만 한다. /products 공개 목록 등 같은 클래스를 쓰는 다른 화면은 영향 없음. 기존 색 토큰만 사용. */
