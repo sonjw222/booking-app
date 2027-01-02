@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — payments 부분 유니크 인덱스 적용 파일 세트(preflight/apply/verify/rollback) (`sql/payments-order-unique-20270102`, 제안 SQL만 — 운영 미적용, Draft)
+- #344 후보를 `CONCURRENTLY` 기반 독립 4파일로 재정리, 정상 흐름 영향·정의/유효성 확인 항목 추가. 임시 PG 로 적용·위반·INVALID 잔해·롤백 확인. 상세 `docs/qa/production-readiness-20270102/PAYMENTS_UNIQUE_INDEX.md`.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
