@@ -52,6 +52,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { SignJWT, importPKCS8 } from "npm:jose@5.9.6";
+import { claimBatch, resolveClaimMode, runClaimedBatch, type ClaimedNotification } from "../_shared/pushClaim.ts";
 import {
   classifyFcmError, classifyWebPushError, decideNotificationOutcome, summarizeBatch,
   type DeliveryResult, type NotificationDecision,
@@ -215,15 +216,39 @@ Deno.serve(async (req: Request) => {
     return json({ testSend: true, ok: result.kind === "delivered", result: result.kind, stale: result.kind === "stale" });
   }
 
-  const { data: pending, error: pendingErr } = await admin
-    .from("notifications")
-    .select("id, recipient_account_id, kind, title, body, link, created_at")
-    .is("pushed_at", null)
-    .order("created_at", { ascending: true })
-    .limit(BATCH_SIZE);
+  // 원자적 점유: claim_push_batch RPC(FOR UPDATE SKIP LOCKED + lease)로 행을 선점한 뒤에만 발송한다. 보장 수준은 at-least-once(exactly-once 아님).
+  // RPC 가 없을 때: 기본은 fail-closed(503, 발송 안 함 — 알림은 큐에 남아 지연될 뿐 중복/유실되지 않는다).
+  // 적용 전환 구간에서만 PUSH_CLAIM_MODE=legacy_allowed 를 명시적으로 켜 구 방식으로 폴백할 수 있다(로그에 매번 경고).
+  const claimMode = resolveClaimMode(Deno.env.get("PUSH_CLAIM_MODE"));
+  const claimed = await claimBatch(admin as never);
+  if (claimed.mode === "error") return json({ error: claimed.message }, 500);
+  if (claimed.mode === "legacy_required" && claimMode !== "legacy_allowed") {
+    console.error("[send-web-push]", JSON.stringify({ event: "claim_rpc_missing_fail_closed" }));
+    return json({ error: "claim RPC 가 없어 발송을 중단했어요(스키마 적용 순서 확인)" }, 503);
+  }
+  let pending: Pick<ClaimedNotification, "id" | "recipient_account_id" | "kind" | "title" | "body" | "link" | "created_at">[];
+  if (claimed.mode === "claim") {
+    pending = claimed.rows;
+  } else {
+    console.warn("[send-web-push]", JSON.stringify({ event: "claim_rpc_missing_legacy_mode" }));
+    const { data, error: pendingErr } = await admin
+      .from("notifications")
+      .select("id, recipient_account_id, kind, title, body, link, created_at")
+      .is("pushed_at", null)
+      .order("created_at", { ascending: true })
+      .limit(BATCH_SIZE);
+    if (pendingErr) return json({ error: pendingErr.message }, 500);
+    pending = data ?? [];
+  }
+  if (pending.length === 0) return json({ processed: 0, sent: 0 });
 
-  if (pendingErr) return json({ error: pendingErr.message }, 500);
-  if (!pending || pending.length === 0) return json({ processed: 0, sent: 0 });
+  // 수신자 조회 등 사전 단계가 실패하면 점유한 행을 바로 풀어 다음 분에 재시도한다(풀지 않으면 lease 만료까지 대기).
+  const abortBatch = async (message: string): Promise<Response> => {
+    if (claimed.mode === "claim" && claimed.token) {
+      await admin.rpc("release_push_batch", { p_ids: pending.map((n) => n.id), p_claim_token: claimed.token, p_error: "prepare_failed", p_kind: "prepare_failed" });
+    }
+    return json({ error: message }, 500);
+  };
 
   const accountIds = [...new Set(pending.map((n) => n.recipient_account_id))];
   const { data: subs, error: subsErr } = await admin
@@ -231,7 +256,7 @@ Deno.serve(async (req: Request) => {
     .select("id, account_id, endpoint, p256dh, auth")
     .in("account_id", accountIds);
 
-  if (subsErr) return json({ error: subsErr.message }, 500);
+  if (subsErr) return await abortBatch(subsErr.message);
 
   // native_push_tokens는 add_native_push_tokens.sql이 아직 이 프로젝트 운영 DB에 적용되지
   // 않았으면 존재하지 않는다(2026-09-10 확인) — "42P01 relation does not exist"만 빈
@@ -241,7 +266,7 @@ Deno.serve(async (req: Request) => {
     .select("id, account_id, token, platform")
     .in("account_id", accountIds);
   if (nativeQuery.error && (nativeQuery.error as { code?: string }).code !== "42P01") {
-    return json({ error: nativeQuery.error.message }, 500);
+    return await abortBatch(nativeQuery.error.message);
   }
   const nativeTokens = nativeQuery.error ? [] : nativeQuery.data;
 
@@ -253,7 +278,7 @@ Deno.serve(async (req: Request) => {
     .from("accounts")
     .select("id, deactivated_at")
     .in("id", accountIds);
-  if (accountsErr) return json({ error: accountsErr.message }, 500);
+  if (accountsErr) return await abortBatch(accountsErr.message);
   const deactivatedAccountIds = new Set(
     (accountRows ?? []).filter((a) => a.deactivated_at !== null).map((a) => a.id),
   );
@@ -284,15 +309,13 @@ Deno.serve(async (req: Request) => {
   const completedIds: string[] = [];
   const configErrors = new Set<string>();
 
-  for (const n of pending) {
+  const deliverOne = async (n: (typeof pending)[number]): Promise<NotificationDecision> => {
     // 탈퇴/익명화된 계정이면 남아있는 토큰이 있어도 이번 배치에서 전부 지우고 발송은
     // 건너뛴다(P1-3) — 보낼 대상이 없는 것과 같으므로 완료 처리해 무한 재시도되지 않게 한다.
     if (deactivatedAccountIds.has(n.recipient_account_id)) {
       for (const s of subsByAccount.get(n.recipient_account_id) ?? []) staleSubscriptionIds.add(s.id);
       for (const t of nativeByAccount.get(n.recipient_account_id) ?? []) staleNativeTokenIds.add(t.id);
-      decisions.push({ done: true, reason: "nothing_to_send" });
-      completedIds.push(n.id);
-      continue;
+      return { done: true, reason: "nothing_to_send" };
     }
 
     const targets = subsByAccount.get(n.recipient_account_id) ?? [];
@@ -306,7 +329,9 @@ Deno.serve(async (req: Request) => {
     });
     const results: DeliveryResult[] = [];
 
-    for (const s of targets) {
+    // 기기별 발송을 병렬로: 한 알림의 처리 시간이 (기기 수 × 10s) 가 아니라 ≈ 10s 로 제한되어 행 lease(120s)를 넘길 수 없다
+    // (순차였을 때는 응답 없는 기기가 12개 이상이면 lease 가 끝나 다른 worker 가 같은 행을 재점유하고 중복 발송할 수 있었다).
+    const webResults = await Promise.all(targets.map(async (s): Promise<DeliveryResult> => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -314,13 +339,14 @@ Deno.serve(async (req: Request) => {
           { timeout: FETCH_TIMEOUT_MS },
         );
         sent++;
-        results.push({ kind: "delivered" });
+        return { kind: "delivered" };
       } catch (err) {
         const r = classifyWebPushError((err as { statusCode?: number })?.statusCode);
         if (r.kind === "stale") staleSubscriptionIds.add(s.id);
-        results.push(r);
+        return r;
       }
-    }
+    }));
+    results.push(...webResults);
 
     if (nativeTargets.length > 0) {
       if (!fcmConfigured) {
@@ -330,7 +356,7 @@ Deno.serve(async (req: Request) => {
         configErrors.add("fcm_token_unavailable");
         for (let i = 0; i < nativeTargets.length; i++) results.push({ kind: "unavailable", reason: "fcm_token_unavailable" });
       } else {
-        for (const t of nativeTargets) {
+        const nativeResults = await Promise.all(nativeTargets.map(async (t) => {
           const r = await sendFcm(fcmAccessToken, t.token, t.platform, {
             title: n.title,
             body: n.body ?? "",
@@ -339,14 +365,29 @@ Deno.serve(async (req: Request) => {
           if (r.kind === "delivered") sent++;
           else if (r.kind === "stale") staleNativeTokenIds.add(t.id);
           else if (r.kind === "unavailable") configErrors.add(r.reason);
-          results.push(r);
-        }
+          return r;
+        }));
+        results.push(...nativeResults);
       }
     }
 
-    const decision = decideNotificationOutcome(results, nowMs - Date.parse(n.created_at));
-    decisions.push(decision);
-    if (decision.done) completedIds.push(n.id);
+    return decideNotificationOutcome(results, nowMs - Date.parse(n.created_at));
+  };
+
+  let claimFinalizeError: string | null = null;
+  if (claimed.mode === "claim") {
+    const report = await runClaimedBatch(admin as never, claimed, deliverOne);
+    decisions.push(...report.decisions);
+    claimFinalizeError = report.finalizeError;
+    if (report.lostClaim.length > 0 || report.unstarted.length > 0 || report.sentButNotRecorded.length > 0) {
+      console.warn("[send-web-push]", JSON.stringify({ event: "claim_issue", lost: report.lostClaim.length, unstarted: report.unstarted.length, sentNotRecorded: report.sentButNotRecorded.length }));
+    }
+  } else {
+    for (const n of pending) {
+      const decision = await deliverOne(n);
+      decisions.push(decision);
+      if (decision.done) completedIds.push(n.id);
+    }
   }
 
   if (staleSubscriptionIds.size > 0) {
@@ -356,7 +397,12 @@ Deno.serve(async (req: Request) => {
     await admin.from("native_push_tokens").delete().in("id", [...staleNativeTokenIds]);
   }
 
-  // 끝난 알림만 pushed_at을 채운다 — 재시도 대상은 비워 둬 다음 분 cron이 다시 집는다.
+  // 점유 모드: complete/release RPC 실패 시 행은 lease 만료(기본 5분)까지 점유 상태로 남고 이후 재점유돼 재발송될 수 있다(R4 잔여 위험, at-least-once).
+  if (claimFinalizeError) {
+    console.error("[send-web-push]", JSON.stringify({ event: "claim_finalize_failed" }));
+    return json({ error: "점유 완료 기록에 실패했어요" }, 500);
+  }
+  // 폴백 모드: 끝난 알림만 pushed_at을 채운다 — 재시도 대상은 비워 둬 다음 분 cron이 다시 집는다.
   if (completedIds.length > 0) {
     const { error: markErr } = await admin
       .from("notifications")

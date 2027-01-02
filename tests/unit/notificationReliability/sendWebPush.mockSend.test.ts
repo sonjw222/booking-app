@@ -20,7 +20,56 @@ const ALLOWED_HOSTS = new Set(["oauth2.googleapis.com", "fcm.googleapis.com"]);
 
 // ---------- 메모리 DB ----------
 const db = { notifications: [] as Row[], push_subscriptions: [] as Row[], native_push_tokens: [] as Row[], accounts: [] as Row[] };
-const dbCtl = { failMarkPushed: false, failSelect: null as string | null, mutationLog: [] as string[] };
+const dbCtl = { failMarkPushed: false, failSelect: null as string | null, mutationLog: [] as string[], claimMode: false, failComplete: false, failBegin: false, failPrepare: false };
+
+// ---------- 점유 RPC 메모리 구현 (fix_push_notification_claim_20261228.sql 의미) ----------
+// claimMode=false(기본): RPC 가 없는 구 스키마처럼 PGRST202 를 돌려줘 send-web-push 가 기존 방식으로 폴백한다(기존 테스트가 그대로 폴백 경로를 고정).
+// claimMode=true: claim/complete/release 를 메모리에서 원자적으로(동기) 수행한다. 실제 DB 동시성은 tests/sql/real-pg/push-claim.realpg.test.ts 가 검증한다.
+let tokenSeq = 0;
+function rpcMock(fn: string, args: Record<string, unknown>) {
+  if (!dbCtl.claimMode) return { data: null, error: { code: "PGRST202", message: "Could not find the function public." + fn } };
+  const now = Date.now();
+  const t = (v: unknown) => (v == null ? null : Date.parse(v as string));
+  const n0 = (v: unknown) => (typeof v === "number" ? v : 0);
+  if (fn === "claim_push_batch") {
+    const maxA = args.p_max_attempts as number, lim = args.p_limit as number, lease = args.p_lease_seconds as number;
+    const maxP = (args.p_max_prepare_failures as number) ?? 30, maxU = (args.p_max_unknown_results as number) ?? 1;
+    const leaseOver = (r: Row) => r.push_claim_expires_at == null || (t(r.push_claim_expires_at) as number) < now;
+    for (const r of db.notifications) if (r.pushed_at == null && r.push_sending_since != null && r.push_claim_expires_at != null && leaseOver(r)) {
+      r.push_unknown_results = n0(r.push_unknown_results) + 1; r.push_sending_since = null; r.push_claim_token = null; r.push_claim_expires_at = null; r.push_last_error = "unknown_result";
+    }
+    for (const r of db.notifications) if (r.pushed_at == null && leaseOver(r) && (n0(r.push_attempts) >= maxA || n0(r.push_unknown_results) > maxU || n0(r.push_prepare_failures) >= maxP)) {
+      const why = n0(r.push_unknown_results) > maxU ? "unknown_result" : n0(r.push_attempts) >= maxA ? "attempts_exhausted" : "prepare_failed_exhausted";
+      r.pushed_at = new Date().toISOString(); r.push_outcome = why; r.push_last_error = why; r.push_claim_token = null; r.push_claim_expires_at = null; r.push_sending_since = null;
+    }
+    const token = `claim-${++tokenSeq}`;
+    const rows = db.notifications.filter((r) => r.pushed_at == null && leaseOver(r) && n0(r.push_attempts) < maxA && n0(r.push_unknown_results) <= maxU && n0(r.push_prepare_failures) < maxP && (r.push_retry_after == null || (t(r.push_retry_after) as number) <= now))
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).slice(0, lim);
+    for (const r of rows) { r.push_claim_token = token; r.push_claim_expires_at = new Date(now + lease * 1000).toISOString(); }
+    return { data: rows.map((r) => ({ ...r, claim_token: token })), error: null };
+  }
+  const mine = (id: unknown) => db.notifications.find((r) => r.id === id && r.push_claim_token === args.p_claim_token && r.pushed_at == null);
+  if (fn === "begin_push_attempt") {
+    if (dbCtl.failBegin) return { data: null, error: { code: "XX001", message: "begin failed" } };
+    const r = mine(args.p_id); if (!r) return { data: false, error: null };
+    r.push_attempts = n0(r.push_attempts) + 1; r.push_sending_since = new Date(now).toISOString(); r.push_claim_expires_at = new Date(now + (args.p_lease_seconds as number) * 1000).toISOString();
+    return { data: true, error: null };
+  }
+  if (fn === "complete_push_batch") {
+    if (dbCtl.failComplete) return { data: null, error: { code: "XX001", message: "write failed" } };
+    const done: unknown[] = [];
+    for (const id of args.p_ids as unknown[]) { const r = mine(id); if (r) { r.pushed_at = new Date().toISOString(); r.push_outcome = args.p_outcome; r.push_claim_token = null; r.push_claim_expires_at = null; r.push_sending_since = null; done.push(id); } }
+    return { data: done, error: null };
+  }
+  const rel: unknown[] = [];
+  for (const id of args.p_ids as unknown[]) {
+    const r = mine(id); if (!r) continue;
+    if (args.p_kind === "prepare_failed") r.push_prepare_failures = n0(r.push_prepare_failures) + 1;
+    if (args.p_kind === "retry") r.push_retry_after = new Date(now + Math.min(600, 60 * 2 ** Math.max(n0(r.push_attempts) - 1, 0)) * 1000).toISOString();
+    r.push_claim_token = null; r.push_claim_expires_at = null; r.push_sending_since = null; rel.push(id);
+  }
+  return { data: rel, error: null };
+}
 
 function builder(table: keyof typeof db) {
   let op: "select" | "delete" | "update" = "select";
@@ -67,6 +116,7 @@ const ext = {
   webDeliveries: [] as string[],
   webScript: (() => ({ ok: true })) as (endpoint: string, call: number) => { ok: true } | { status?: number },
   fetchedUrls: [] as string[],
+  webDelayMs: 0, webInflight: 0, webMaxInflight: 0,   // 기기별 발송이 병렬인지(행 처리 시간 상한) 관측
 };
 
 const mockFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -100,12 +150,15 @@ async function load(env: Record<string, string>) {
     env: { get: (k: string) => env[k] },
     serve: (h: Handler) => { handler = h; },
   });
-  vi.doMock("jsr:@supabase/supabase-js@2", () => ({ createClient: () => ({ from: (t: keyof typeof db) => builder(t) }) }));
+  vi.doMock("jsr:@supabase/supabase-js@2", () => ({ createClient: () => ({ from: (t: keyof typeof db) => builder(t), rpc: async (fn: string, args: Record<string, unknown>) => rpcMock(fn, args) }) }));
   vi.doMock("npm:web-push@3.6.7", () => ({
     default: {
       setVapidDetails: () => {},
       sendNotification: async (sub: { endpoint: string }) => {
         const n = db.push_subscriptions; void n;
+        ext.webInflight++; ext.webMaxInflight = Math.max(ext.webMaxInflight, ext.webInflight);
+        if (ext.webDelayMs > 0) await new Promise((res) => setTimeout(res, ext.webDelayMs));
+        ext.webInflight--;
         const r = ext.webScript(sub.endpoint, 1);
         if ("ok" in r) { ext.webDeliveries.push(sub.endpoint); return; }
         throw Object.assign(new Error("push service error"), { statusCode: r.status });
@@ -127,6 +180,7 @@ async function load(env: Record<string, string>) {
 const FULL_ENV = {
   SUPABASE_URL: "https://mock.invalid", SUPABASE_SERVICE_ROLE_KEY: "dummy-service-role", VAPID_PUBLIC_KEY: "dummy", VAPID_PRIVATE_KEY: "dummy",
   FIREBASE_PROJECT_ID: "dummy-project", FIREBASE_CLIENT_EMAIL: "dummy@example.invalid", FIREBASE_PRIVATE_KEY: "dummy-key",
+  PUSH_CLAIM_MODE: "legacy_allowed", // 기존 테스트는 RPC 없는 구 스키마 폴백 경로를 고정한다. 기본(미설정)은 fail-closed — 아래 별도 테스트.
 };
 const post = (body?: unknown) => handler(new Request("https://mock.invalid/fn", { method: "POST", body: body === undefined ? "" : JSON.stringify(body) }));
 const iso = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
@@ -136,9 +190,9 @@ const pushedAt = (id: string) => db.notifications.find((n) => n.id === id)?.push
 
 beforeEach(async () => {
   db.notifications = []; db.push_subscriptions = []; db.native_push_tokens = []; db.accounts = [{ id: "a1", deactivated_at: null }, { id: "a2", deactivated_at: null }];
-  dbCtl.failMarkPushed = false; dbCtl.failSelect = null; dbCtl.mutationLog = [];
+  dbCtl.failMarkPushed = false; dbCtl.failSelect = null; dbCtl.mutationLog = []; dbCtl.claimMode = false; dbCtl.failComplete = false; dbCtl.failBegin = false; dbCtl.failPrepare = false;
   ext.fcmDeliveries = []; ext.fcmCalls = []; ext.webDeliveries = []; ext.fetchedUrls = [];
-  ext.fcmScript = () => ({ kind: "ok" }); ext.oauth = "ok"; ext.webScript = () => ({ ok: true });
+  ext.fcmScript = () => ({ kind: "ok" }); ext.oauth = "ok"; ext.webScript = () => ({ ok: true }); ext.webDelayMs = 0; ext.webInflight = 0; ext.webMaxInflight = 0;
   mockFetch.mockClear(); consoleErrors.length = 0;
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => { consoleErrors.push(a.map(String).join(" ")); });
   await load(FULL_ENV);
@@ -298,6 +352,70 @@ describe("부분 성공 / 응답 유실 / 중복 실행 — 모호한 결과", (
     expect((await post()).status).toBe(500); expect(pushedAt("n1")).toBeNull();
     dbCtl.failMarkPushed = false; await post();
     expect(ext.fcmDeliveries).toEqual(["tok-1", "tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드 NOTIF-R1] 같은 pending 행을 두 실행이 동시에 실행해도 같은 기기에 1회만 전달된다(claim RPC)", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    await Promise.all([post(), post()]);
+    expect(ext.fcmDeliveries).toEqual(["tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드 NOTIF-R4] 발송 성공 후 완료 기록 실패 → 500, lease 동안은 재발송하지 않고 만료 후에만 재발송(at-least-once)", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    dbCtl.failComplete = true;
+    expect((await post()).status).toBe(500); expect(pushedAt("n1")).toBeNull();
+    dbCtl.failComplete = false; await post();
+    expect(ext.fcmDeliveries).toEqual(["tok-1"]);                                 // lease 중: 재발송 없음
+    db.notifications[0].push_claim_expires_at = iso(1_000); await post();         // lease 만료(시간 경과 모사)
+    expect(ext.fcmDeliveries).toEqual(["tok-1", "tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[점유 모드] 일시 실패는 release 되어 다음 실행에서 바로 재시도, 성공하면 1회만 전달", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    let calls = 0; ext.fcmScript = () => (++calls === 1 ? { kind: "http", status: 500, fcmStatus: "INTERNAL" } : { kind: "ok" });
+    await post(); expect(pushedAt("n1")).toBeNull();
+    await post(); expect(ext.fcmDeliveries).toEqual([]); expect(pushedAt("n1")).toBeNull();   // 백오프(1분) 중에는 다시 집지 않는다
+    db.notifications[0].push_retry_after = iso(1_000); await post();                            // 백오프 경과(시간 경과 모사)
+    expect(ext.fcmDeliveries).toEqual(["tok-1"]); expect(pushedAt("n1")).not.toBeNull();
+    expect(db.notifications[0].push_outcome).toBe("delivered");
+  });
+  it("[G-4 lease 안전] 한 알림의 기기별 발송은 병렬이다 — 행 처리 시간이 기기 수에 비례하지 않아 lease(120s)를 넘기지 않는다", async () => {
+    dbCtl.claimMode = true; ext.webDelayMs = 40;
+    db.notifications.push(notif("n1", "a1"));
+    for (let i = 0; i < 15; i++) db.push_subscriptions.push({ id: `s${i}`, account_id: "a1", endpoint: `https://push.invalid/${i}`, p256dh: "p", auth: "a" });
+    const t0 = Date.now(); await post(); const dt = Date.now() - t0;
+    expect(ext.webMaxInflight).toBe(15);                       // 동시에 15개 — 순차였다면 1
+    expect(dt).toBeLessThan(15 * 40);                          // 순차 합(600ms)보다 짧다
+    expect(ext.webDeliveries.length).toBe(15); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[G-4 중복 상한] 응답 유실(서버 수락 + 클라이언트 오류)이 계속되면 같은 기기에 대한 발송은 max_attempts(5)에서 멈춘다 — 상한은 2가 아니라 5", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    ext.fcmScript = () => ({ kind: "ok_then_reject" });
+    for (let i = 0; i < 20; i++) { await post(); db.notifications[0].push_retry_after = iso(1_000); }   // 매번 백오프 경과를 모사
+    expect(ext.fcmDeliveries.length).toBeLessThanOrEqual(5); expect(ext.fcmDeliveries.length).toBe(5);
+    expect(db.notifications[0].push_outcome).not.toBe("delivered");
+    expect(db.notifications[0].pushed_at).not.toBeNull();       // 더는 집지 않는다(종료)
+  });
+  it("[D-3 fail-closed] claim RPC 가 없고 PUSH_CLAIM_MODE 미설정이면 발송하지 않고 503 — 알림은 큐에 남는다(중복·유실 없음)", async () => {
+    const { PUSH_CLAIM_MODE: _omit, ...envNoMode } = FULL_ENV; void _omit;
+    await load(envNoMode);
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    const res = await post();
+    expect(res.status).toBe(503); expect(ext.fcmDeliveries).toEqual([]); expect(pushedAt("n1")).toBeNull();
+  });
+  it("[D-2] 수신자/토큰 조회(준비) 실패는 발송 시도가 아니다: attempts 불변, prepare_failures +1, 발송 0회", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    dbCtl.failSelect = "push_subscriptions";
+    expect((await post()).status).toBe(500);
+    const r = db.notifications[0];
+    expect(r.push_attempts ?? 0).toBe(0); expect(r.push_prepare_failures).toBe(1); expect(r.pushed_at).toBeNull(); expect(ext.fcmDeliveries).toEqual([]);
+  });
+  it("[D-1] begin_push_attempt 실패(소유 확인 불가)면 그 행은 발송하지 않는다(fail-closed)", async () => {
+    dbCtl.claimMode = true; dbCtl.failBegin = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    await post(); expect(ext.fcmDeliveries).toEqual([]); expect(pushedAt("n1")).toBeNull();
   });
   it("[계약] 이미 pushed_at 이 있는 알림은 다시 집지 않는다(순차 재실행 멱등)", async () => {
     db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
