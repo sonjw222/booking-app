@@ -35,12 +35,47 @@ const REDACTIONS: [RegExp, string][] = [
   [/\b01[016789][-\s]?\d{3,4}[-\s]?\d{4}\b/g, "[phone]"],
   [/([?&#](?:token|access_token|refresh_token|code|key|apikey|authKey|paymentKey|secret)=)[^&\s)]+/gi, "$1[redacted]"],
   [/\b[A-Fa-f0-9]{32,}\b/g, "[hex]"],
+  // --- 2026-12-28 보강(F-3): 기존 규칙 뒤에 추가만 한다(앞 규칙의 결과/순서 불변) ---
+  [/\+82[-\s]?(?:0)?1[016789][-\s]?\d{3,4}[-\s]?\d{4}\b/g, "[phone]"],                // 국제표기 휴대폰
+  [/([?&#](?:id_token|state|rt|password|otp|authorization)=)[^&\s)]+/gi, "$1[redacted]"],   // 추가 민감 query/hash 키
+  [/(https?:\/\/[^\s#]+)#(?!\[hash\])[^\s)]*/gi, "$1#[hash]"],                             // URL hash 전체(토큰 조각 포함)
+  [/\bKey \(([^)]*)\)=\([^)]*\)/g, "Key ($1)=([value])"],                                 // PostgREST 중복키 상세의 입력값
+  [/\b(violates (?:unique|foreign key|check|not-null) constraint) "[^"]*"/gi, '$1 "[constraint]"'], // 내부 제약 이름
+  [/\b(relation|column|table|function|schema) "[^"]+"/gi, '$1 "[db-object]"'],                // 내부 DB 객체 이름
 ];
 
 export function sanitizeText(input: unknown, max: number): string {
   let s = typeof input === "string" ? input : "";
   for (const [re, rep] of REDACTIONS) s = s.replace(re, rep);
   return s.length > max ? `${s.slice(0, max)}…` : s;
+}
+
+// Supabase/PostgREST 오류 객체(message/details/hint/code)를 통째로 로그에 남기지 않고 sanitize한 요약 문자열만 만든다.
+// 오류 판정(코드/상태 분기)에는 쓰지 않는다 — 로그/리포트 페이로드 전용.
+export function redactErrorForLog(error: unknown): string {
+  try {
+    if (error == null) return "";
+    if (typeof error === "string") return sanitizeText(error, MAX_MESSAGE);
+    const e = error as Record<string, unknown>;
+    const pick = (k: string, max: number) => (typeof e[k] === "string" ? sanitizeText(e[k], max) : undefined);
+    const out: Record<string, unknown> = {
+      name: pick("name", 60), code: pick("code", 40), message: pick("message", MAX_MESSAGE),
+      details: pick("details", MAX_MESSAGE), hint: pick("hint", MAX_MESSAGE),
+      ...(typeof e.status === "number" ? { status: e.status } : {}),
+    };
+    for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+    return JSON.stringify(out);
+  } catch {
+    return "[unserializable error]";
+  }
+}
+
+// 로그용 전화번호 마스킹: 010-****-5678 형태(끝 4자리만 남김). 번호가 아니면 그대로 sanitize.
+export function maskPhoneForLog(phone: unknown): string {
+  if (typeof phone !== "string") return "";
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 8) return "[phone]";
+  return `${digits.slice(0, 3)}-****-${digits.slice(-4)}`;
 }
 
 function currentPath(): string {
