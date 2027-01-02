@@ -7,6 +7,8 @@ select (select count(*) from pg_trigger where tgname='orders_validate_selected_s
 select (select count(*) from information_schema.columns where table_schema='public' and table_name='products' and column_name='sizes') as products_sizes,
        (select count(*) from information_schema.columns where table_schema='public' and table_name='orders' and column_name='selected_size') as orders_selected_size,
        (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='create_order_secure') as create_order_secure;
+-- P2b) 드리프트 가드와 같은 조건(기대 t). f 이면 create_order_secure 가 2027-01-02 운영 조회 시점과 다르니 적용 전 검토
+select exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='create_order_secure' and md5(p.prosrc)='3abc04d97fca19a803f054587b68526c') as create_order_secure_matches_2027_01_02;
 -- P3) 기존 orders 트리거 목록(이름만) — 새 트리거와 BEFORE INSERT 순서 확인용(알파벳 순 실행: ..._snapshot → ..._validate)
 select tgname from pg_trigger where tgrelid='public.orders'::regclass and not tgisinternal order by tgname;
 -- P4) products.sizes 의 NULL/공백 원소 보유 상품 수(이전 제안의 우회 결함이 실제 데이터에서 발현 가능했는지)

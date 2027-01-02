@@ -23,8 +23,17 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='products' and column_name='sizes' and data_type='ARRAY') then
     raise exception '주문 사이즈 검증: products.sizes(text[]) 가 없습니다 — 중단';
   end if;
-  if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='orders' and column_name='selected_size') then
-    raise exception '주문 사이즈 검증: orders.selected_size 가 없습니다 — 중단';
+  if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='orders' and column_name='selected_size' and data_type='text') then
+    raise exception '주문 사이즈 검증: orders.selected_size(text) 가 없습니다 — 중단';
+  end if;
+  -- 드리프트 가드: 2027-01-02 운영 읽기 전용 조회 기준. 서버 경로 create_order_secure 본문(md5)이 달라졌으면 중단하고 검토한다.
+  -- (이 SQL 은 그 함수를 수정하지 않지만, 트리거가 '선택 사이즈를 그대로 INSERT 하는' 현재 동작을 전제로 한다.)
+  if not exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname='public' and p.proname='create_order_secure'
+       and pg_get_function_identity_arguments(p.oid) = 'p_product_id uuid, p_pay_method text, p_selected_size text, p_point_used integer, p_auto_book boolean, p_provider text'
+       and md5(p.prosrc) = '3abc04d97fca19a803f054587b68526c') then
+    raise exception '중단(드리프트): create_order_secure 정의가 2027-01-02 운영 조회 시점과 다릅니다 — 검토 후 진행';
   end if;
 end $$;
 
