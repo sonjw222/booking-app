@@ -99,27 +99,27 @@ export default function MyPage() {
 
   if (loading) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <Loading />
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <div className="holiday-notice page-state-top">
           <div className="holiday-chip"><span className="hc-dot" />{error}</div>
         </div>
         <div style={{ padding: 20 }}>
           <a className="primary-btn" href="/login">로그인하러 가기</a>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell mypage-shell">
+    <main className="app-shell mypage-shell">
       {toast && <div className="toast">{toast}</div>}
       <div className="profile-block">
         <div className="avatar">{profile?.name?.[0] ?? "?"}</div>
@@ -295,6 +295,6 @@ export default function MyPage() {
       <button className="list-row logout-row" onClick={async () => { if (await globalThis.appConfirm("로그아웃할까요?")) { const r = await logout(); if (!r.ok) showToast(r.message); } }}>
         <div className="left"><span className="icon"><UiIcon name="logout" /></span>로그아웃</div>
       </button>
-    </div>
+    </main>
   );
 }

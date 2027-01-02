@@ -1,0 +1,244 @@
+[
+ {
+  "page": "category",
+  "mode": "ok",
+  "t1": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": {
+    "loading": "lazy",
+    "alt": "하늘 요가 센터",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "category",
+  "mode": "404",
+  "t1": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "category",
+  "mode": "slow",
+  "t1": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": {
+    "loading": "lazy",
+    "alt": "하늘 요가 센터",
+    "complete": false,
+    "nat": 0
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "slowPlaceholderShownWhileLoading": false,
+  "t2": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": {
+    "loading": "lazy",
+    "alt": "하늘 요가 센터",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "category",
+  "mode": "transient",
+  "t1": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterOnline": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": {
+    "loading": "lazy",
+    "alt": "하늘 요가 센터",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "afterMoreOnline": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": {
+    "loading": "lazy",
+    "alt": "하늘 요가 센터",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 2
+ },
+ {
+  "page": "category",
+  "mode": "persistent",
+  "t1": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterOnline": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterMoreOnline": {
+   "cardW": 350,
+   "cardH": 180,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "imageRequests": 2
+ },
+ {
+  "page": "search",
+  "mode": "ok",
+  "t1": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": {
+    "loading": "lazy",
+    "alt": "",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "search",
+  "mode": "404",
+  "t1": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "search",
+  "mode": "slow",
+  "t1": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": {
+    "loading": "lazy",
+    "alt": "",
+    "complete": false,
+    "nat": 0
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "slowPlaceholderShownWhileLoading": false,
+  "t2": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": {
+    "loading": "lazy",
+    "alt": "",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 1
+ },
+ {
+  "page": "search",
+  "mode": "transient",
+  "t1": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterOnline": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": {
+    "loading": "lazy",
+    "alt": "",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "afterMoreOnline": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": {
+    "loading": "lazy",
+    "alt": "",
+    "complete": true,
+    "nat": 800
+   },
+   "placeholder": false,
+   "brokenImgs": 0
+  },
+  "imageRequests": 2
+ },
+ {
+  "page": "search",
+  "mode": "persistent",
+  "t1": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterOnline": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "afterMoreOnline": {
+   "cardW": 350,
+   "cardH": 103,
+   "img": null,
+   "placeholder": true,
+   "brokenImgs": 0
+  },
+  "imageRequests": 2
+ }
+]

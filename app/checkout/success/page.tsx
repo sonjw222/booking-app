@@ -42,7 +42,7 @@ function CheckoutSuccessContent() {
   }, []);
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       {state.kind === "working" && <Loading />}
       {state.kind === "done" && (
         <div className="daylist-empty" style={{ paddingTop: 80 }}>
@@ -56,6 +56,6 @@ function CheckoutSuccessContent() {
           {state.message}
         </div>
       )}
-    </div>
+    </main>
   );
 }

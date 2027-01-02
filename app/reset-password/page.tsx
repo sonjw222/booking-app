@@ -35,7 +35,7 @@ export default function ResetPasswordRequestPage() {
   }
 
   return (
-    <div className="app-shell auth-account-page account-page-v2">
+    <main className="app-shell auth-account-page account-page-v2">
       <div className="back-header">
         <a className="side" href="/login">‹</a>
         <div className="title">비밀번호 재설정</div>
@@ -51,6 +51,7 @@ export default function ResetPasswordRequestPage() {
           className="input-field"
           type="email"
           placeholder="이메일"
+          aria-label="이메일"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
@@ -62,6 +63,6 @@ export default function ResetPasswordRequestPage() {
           {loading ? "보내는 중..." : "재설정 링크 보내기"}
         </button>
       </div>
-    </div>
+    </main>
   );
 }

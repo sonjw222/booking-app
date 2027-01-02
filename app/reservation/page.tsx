@@ -566,16 +566,16 @@ function ReservationCalendarContent() {
 
   if (loading) {
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         <Loading />
-      </div>
+      </main>
     );
   }
 
   if (error) {
     const needsLogin = error.includes("로그인");
     return (
-      <div className="app-shell">
+      <main className="app-shell">
         {needsLogin ? (
           <EmptyState
             icon="user"
@@ -596,12 +596,12 @@ function ReservationCalendarContent() {
             </>}
           />
         )}
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell member-reservation">
+    <main className="app-shell member-reservation">
       {toast && <div className="toast">{toast}</div>}
 
       <div className="resv-page-head"><h1>예약</h1></div>
@@ -1046,6 +1046,6 @@ function ReservationCalendarContent() {
         </SheetOverlay>
       )}
 
-    </div>
+    </main>
   );
 }

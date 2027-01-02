@@ -1,5 +1,6 @@
 "use client";
 
+import FallbackImg from "../components/FallbackImg";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useResetOnChange } from "../components/useResetOnChange";
@@ -186,7 +187,7 @@ export default function SearchPage() {
   const noResults = view.empty !== "none";
 
   return (
-    <div className="app-shell discovery-page-v2">
+    <main className="app-shell discovery-page-v2">
       <div className="discovery-heading"><h1>찾기</h1><p>내게 맞는 수업과 센터를 찾아보세요.</p></div>
       <form className="search-header" role="search" onSubmit={(e) => { e.preventDefault(); void runSearch(kw, true); }}>
         <label className="sr-only" htmlFor="discovery-search">수업, 센터 또는 종목 검색</label>
@@ -237,7 +238,8 @@ export default function SearchPage() {
             <h2 className="menu-section-label">센터 {filteredCenters.length > 0 ? `(${filteredCenters.length})` : ""}</h2>
             {filteredCenters.length === 0 ? <p className="discovery-section-empty">조건에 맞는 센터가 없어요.</p> : <>
               <div className="search-center-grid">{filteredCenters.slice(0, visibleCount).map((c) => <Link key={c.id} className="search-center-row" href={`/center/${c.id}`} prefetch={false} onClick={rememberSearchState}>
-                {c.photoUrl ? <img className="search-center-photo" loading="lazy" decoding="async" src={centerPhotoUrl(c.photoUrl) ?? ""} alt="" /> :
+                {c.photoUrl ? <FallbackImg className="search-center-photo" loading="lazy" decoding="async" src={centerPhotoUrl(c.photoUrl) ?? ""} alt=""
+                  fallback={<div className="search-center-badge" aria-hidden="true">{c.name.slice(0, 1)}</div>} /> :
                   <div className="search-center-badge" aria-hidden="true">{c.name.slice(0, 1)}</div>}
                 <div className="search-center-info"><div className="search-center-name">{c.name}</div>
                   {c.categories.length > 0 && <div className="search-center-cat">{c.categories.join(" · ")}</div>}
@@ -260,6 +262,6 @@ export default function SearchPage() {
           </section>}
         </>}
       </>}
-    </div>
+    </main>
   );
 }
