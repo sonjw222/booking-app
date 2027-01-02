@@ -1,5 +1,7 @@
 # CHANGELOG
 
+## 2027-01-02 — 회원가입·탈퇴 격리 브라우저 QA (`qa/signup-withdraw-browser-20270102`, QA 스크립트·문서만 — 앱 코드·DB 변경 없음, Draft)
+- `tests/qa/withdrawBrowser/withdraw.mjs`(15)·`tests/qa/signupBrowser/signup.mjs`(9) 24/24 PASS, 재현된 결함 0. 실제 OTP/실기기/OAuth 는 BLOCKED·NOT TESTED 로 기록. `docs/qa/signup-withdraw-browser-20270102/REPORT.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
