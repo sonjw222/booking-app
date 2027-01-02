@@ -31,7 +31,8 @@ export async function fetchCancellationNotice(reservationId: string): Promise<st
   const settings = await supabase.from('center_settings')
     .select('deduct_on_late_cancel,same_day_change_hours,same_day_change_minutes')
     .eq('center_id', cls.center_id).maybeSingle();
-  if (settings.error || !settings.data) throw new Error('취소 조건을 확인하지 못했어요. 다시 시도해주세요.');
+  // 설정을 한 번도 저장하지 않은 센터는 행이 없다 — 서버 cancel_reservation 과 같이 기본값(차감 안 함, 당일 변경 0분)으로 안내한다.
+  if (settings.error) throw new Error('취소 조건을 확인하지 못했어요. 다시 시도해주세요.');
   let deadline: string;
   if (cls.cancel_deadline_min !== null) deadline = new Date(Date.parse(cls.start_time) - cls.cancel_deadline_min * 60000).toISOString();
   else {

@@ -2288,9 +2288,11 @@ export default function ClassManagePage() {
         <SheetOverlay className="sheet-overlay" onClick={() => setRosterClass(null)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-title">{rosterClass.title} 예약자</div>
-            <button className="ghost-btn" style={{ marginBottom: 10 }} onClick={openBookSheet}>
-              + 회원 추가 (보강 예약)
-            </button>
+            {canAssignReservation && (
+              <button className="ghost-btn" style={{ marginBottom: 10 }} onClick={openBookSheet}>
+                + 회원 추가 (보강 예약)
+              </button>
+            )}
             <div className="hist-summary" style={{ padding: "0 0 8px" }}>
               {rosterClass.date} {rosterClass.start}~{rosterClass.end}
             </div>
