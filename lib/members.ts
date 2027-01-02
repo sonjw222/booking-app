@@ -343,19 +343,30 @@ export async function updateMemberStatus(
 // 예약 이력이 있는데 아직 센터 회원으로 등록 안 된 사람을 자동 등록
 //   (회원이 앱으로 예약하면 center_members 행이 없을 수 있음)
 export async function syncMembersFromReservations(centerId: string): Promise<number> {
-  const { data: resv } = await supabase
-    .from("reservations")
-    .select("profile_id, classes!inner(center_id)")
-    .eq("classes.center_id", centerId);
+  const errorLabel = "회원 동기화에 실패했어요";
+  const resv = await fetchAllPages<{ id: string; profile_id: string }>(
+    (from, to, wantCount) => pageOf<{ id: string; profile_id: string }>(supabase
+      .from("reservations")
+      .select("id, profile_id, classes!inner(center_id)", wantCount ? { count: "exact" } : undefined)
+      .eq("classes.center_id", centerId)
+      .order("id", { ascending: true })
+      .range(from, to)),
+    { key: (r) => r.id, errorLabel },
+  );
 
-  const fromResv = Array.from(new Set((resv ?? []).map((r) => r.profile_id)));
+  const fromResv = Array.from(new Set(resv.map((r) => r.profile_id)));
   if (fromResv.length === 0) return 0;
 
-  const { data: existing } = await supabase
-    .from("center_members")
-    .select("profile_id")
-    .eq("center_id", centerId);
-  const have = new Set((existing ?? []).map((r) => r.profile_id));
+  const existing = await fetchAllPages<{ profile_id: string }>(
+    (from, to, wantCount) => pageOf<{ profile_id: string }>(supabase
+      .from("center_members")
+      .select("profile_id", wantCount ? { count: "exact" } : undefined)
+      .eq("center_id", centerId)
+      .order("profile_id", { ascending: true })
+      .range(from, to)),
+    { key: (r) => r.profile_id, errorLabel },
+  );
+  const have = new Set(existing.map((r) => r.profile_id));
 
   const missing = fromResv.filter((pid) => !have.has(pid));
   if (missing.length === 0) return 0;
@@ -363,7 +374,7 @@ export async function syncMembersFromReservations(centerId: string): Promise<num
   const { error } = await supabase.from("center_members").insert(
     missing.map((pid) => ({ center_id: centerId, profile_id: pid, app_linked: true }))
   );
-  if (error) throw new Error("회원 동기화에 실패했어요: " + error.message);
+  if (error) throw new Error(errorLabel + ": " + error.message);
   return missing.length;
 }
 
@@ -416,65 +427,75 @@ interface MemberActivePassRow {
   selected_size?: string | null;
 }
 
+// 회원 상세 조회. 모든 조회는 "지금 보고 있는 센터"로 한정한다 — RLS는 "내가 관리하는 센터 전부"를 허용하므로 센터 조건이 없으면
+// 여러 센터를 관리하는 계정의 상세 화면에 다른 센터의 예약·수강권·결제가 섞인다. 서로 독립인 조회는 병렬로 보내고,
+// 하나라도 실패하면 빈 목록("내역이 없어요")으로 보이지 않게 던진다.
 export async function fetchMemberDetail(profileId: string, centerId: string): Promise<MemberDetailData> {
-  // 예약 이력
-  const { data: resv } = await supabase
-    .from("reservations")
-    .select("id, status, classes(title, start_time)")
-    .eq("profile_id", profileId)
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  // 진도 기록
-  const { data: prog } = await supabase
-    .from("progress_records")
-    .select("id, lesson_date, note, progress_categories(name)")
-    .eq("profile_id", profileId)
-    .order("lesson_date", { ascending: false })
-    .limit(20);
-
-  // 결제 내역
-  const { data: pay } = await supabase
-    .from("payments")
-    .select("id, total_amount, unpaid_amount, sale_type, paid_at")
-    .eq("profile_id", profileId)
-    .order("paid_at", { ascending: false })
-    .limit(20);
-
-  // 보유 수강권
-  // 회원이 입력한 프로필 정보. phone은 customer.member.phone 권한이 있어야 담기는
-  // 별도 RPC로만 받아온다(fetchMembers와 동일한 이유) — 여기 select에는 안 넣는다.
-  const { data: prof } = await supabase
-    .from("profiles")
-    .select("birth_date, gender, shoe_size, cloth_size, address, memo")
-    .eq("id", profileId)
-    .single();
-
-  const { data: phoneRows } = await supabase.rpc("fetch_member_phones_safe", {
-    p_profile_ids: [profileId], p_center_id: centerId,
-  });
-  const phone = (phoneRows ?? [])[0]?.profile_phone ?? null;
-
   // selected_size(2026-10-01)는 SQL 미적용 환경에서 없을 수 있어 42703이면 컬럼 없이 다시 조회한다.
   const memQuery = (cols: string) => supabase
     .from("memberships")
     .select(cols)
     .eq("profile_id", profileId)
+    .eq("center_id", centerId)
     .eq("status", "active")
     .order("expires_at", { ascending: true });
-  const memFirst = await memQuery("id, product_id, product_name, remaining_count, expires_at, status, selected_size");
-  let mem = queryOf<MemberActivePassRow>(memFirst).data;
-  if (memFirst.error?.code === "42703") {
-    mem = queryOf<MemberActivePassRow>(await memQuery("id, product_id, product_name, remaining_count, expires_at, status")).data;
-  }
+  const fetchActiveMemberships = async () => {
+    let res = await memQuery("id, product_id, product_name, remaining_count, expires_at, status, selected_size");
+    if (res.error?.code === "42703") res = await memQuery("id, product_id, product_name, remaining_count, expires_at, status");
+    return queryOf<MemberActivePassRow>(res);
+  };
+
+  const [resvRes, progRes, payRes, memRes, profRes, phoneRes] = await Promise.all([
+    // 예약 이력
+    supabase
+      .from("reservations")
+      .select("id, status, classes!inner(title, start_time, center_id)")
+      .eq("profile_id", profileId)
+      .eq("classes.center_id", centerId)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    // 진도 기록
+    supabase
+      .from("progress_records")
+      .select("id, lesson_date, note, progress_categories!inner(name, center_id)")
+      .eq("profile_id", profileId)
+      .eq("progress_categories.center_id", centerId)
+      .order("lesson_date", { ascending: false })
+      .limit(20),
+    // 결제 내역
+    supabase
+      .from("payments")
+      .select("id, total_amount, unpaid_amount, sale_type, paid_at")
+      .eq("profile_id", profileId)
+      .eq("center_id", centerId)
+      .order("paid_at", { ascending: false })
+      .limit(20),
+    // 보유 수강권
+    fetchActiveMemberships(),
+    // 회원이 입력한 프로필 정보. phone은 customer.member.phone 권한이 있어야 담기는
+    // 별도 RPC로만 받아온다(fetchMembers와 동일한 이유) — 여기 select에는 안 넣는다.
+    supabase
+      .from("profiles")
+      .select("birth_date, gender, shoe_size, cloth_size, address, memo")
+      .eq("id", profileId)
+      .maybeSingle(),
+    supabase.rpc("fetch_member_phones_safe", { p_profile_ids: [profileId], p_center_id: centerId }),
+  ]);
+
+  const failed = [resvRes, progRes, payRes, memRes, profRes, phoneRes].find((r) => r.error);
+  if (failed?.error) throw new Error("회원 상세를 불러오지 못했어요: " + failed.error.message);
+
+  const resv = resvRes.data, prog = progRes.data, pay = payRes.data, mem = memRes.data, prof = profRes.data;
+  const phone = rowsOf<{ profile_phone: string | null }>(phoneRes.data)[0]?.profile_phone ?? null;
 
   // 각 수강권의 종류(수강권/상품) 파악
   const prodIds = Array.from(new Set((mem ?? []).map((m) => m.product_id).filter(Boolean)));
   const kindById: Record<string, string> = {};
   const unlimitedById: Record<string, boolean> = {};   // F17: 수강권=unlimited_pass, 상품=unlimited
   if (prodIds.length > 0) {
-    const { data: prods } = await supabase
+    const { data: prods, error: prodError } = await supabase
       .from("products").select("id, product_kind, unlimited, unlimited_pass").in("id", prodIds);
+    if (prodError) throw new Error("회원 상세를 불러오지 못했어요: " + prodError.message);
     for (const p of (prods ?? []) as { id: string; product_kind: string | null; unlimited: boolean | null; unlimited_pass: boolean | null }[]) {
       kindById[p.id] = p.product_kind ?? "pass";
       unlimitedById[p.id] = p.product_kind === "goods" ? !!p.unlimited : !!p.unlimited_pass;
@@ -567,6 +588,8 @@ export async function addMemberToCenter(centerId: string, profileId: string): Pr
   const { error } = await supabase
     .from("center_members")
     .insert({ center_id: centerId, profile_id: profileId, app_linked: true });
+  // 확인과 등록 사이에 다른 요청이 먼저 등록한 경우(UNIQUE center_id+profile_id)도 같은 안내로 끝낸다.
+  if (error?.code === "23505") throw new Error("이미 등록된 회원이에요");
   if (error) throw new Error("회원 등록에 실패했어요: " + error.message);
 }
 

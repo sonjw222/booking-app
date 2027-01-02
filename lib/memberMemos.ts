@@ -16,11 +16,12 @@ export type MemberMemo = {
   authorName: string;
 };
 
-export async function fetchMemberMemos(profileId: string): Promise<MemberMemo[]> {
+export async function fetchMemberMemos(profileId: string, centerId: string): Promise<MemberMemo[]> {
   const { data, error } = await supabase
     .from("member_memos")
     .select("id, content, created_at, author_account_id, accounts(name)")
     .eq("profile_id", profileId)
+    .eq("center_id", centerId)
     .order("created_at", { ascending: true });
   if (error) throw new Error("메모를 불러오지 못했어요: " + error.message);
   return (data ?? []).map((m) => ({
