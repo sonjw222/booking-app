@@ -102,3 +102,12 @@
 | iOS/Android WebView 저장소 동작(ITP·프로세스 종료·세션 저장소 수명) | BLOCKED | 실기기 QA 전 — `DEVICE_QA_CHECKLIST.md` |
 | #317(탈퇴)·#318(가입)·#305 와 의미 충돌 | 충돌 없음(텍스트 병합 0, 병합 후 Vitest 3684·QA 19/19) | 단, 탈퇴 직후 로컬 정리 경로(`clearLocalSessionAfterDeletion`)와 어댑터 양쪽 삭제의 상호작용은 유닛·QA 로만 확인 |
 정책 확인: 메모리 폴백·쿠키·URL 저장을 추가하지 않았다(정적 계약 테스트 `authSessionStorage.test.ts` 유지). #311 은 Draft 유지 — 실기기 QA·정책 승인 전 병합 금지.
+
+## 2027-01-02 Phase 3 추가 검증
+| 시나리오 | 상태 | 근거 |
+|---|---|---|
+| 두 탭 동시 토큰 갱신(같은 BrowserContext, remember-me ON) | **PASS(회귀 없음) + 관측** | `tests/qa/authPaths/twoTabConcurrentRefresh.mjs` 6/6. 두 탭이 동시에 갱신을 시작하면 갱신 요청이 2회(같은 옛 refresh token r1) 나간다 — **어댑터가 없는 main 기본 저장소에서도 동일(대조군 2회·[r1,r1])** 이라 #311 회귀가 아니라 SDK·하네스의 기존 동작이다. 갱신 뒤 저장소는 새 세션(r2)으로 수렴하고 두 탭 모두 로그인 유지. 실제 GoTrue 의 재사용 허용(reuse interval) 동작은 **NOT TESTED**(더미 서버) |
+| #323 권한 차단과 의미 충돌 | 충돌 없음(코드 경로 분리) | #311 은 클라이언트 토큰 저장소, #323 은 서버 RPC·RLS·Edge. 탈퇴 후 클라이언트 정리(`clearLocalSessionAfterDeletion`)는 어댑터의 양쪽 삭제를 쓰며 #323 의 409(last_owner) 응답은 "failed" 상태로 세션을 유지한다(계정이 살아 있으므로 정상) |
+| 앱 백그라운드 복귀 | NOT TESTED | 합성 visibilitychange 는 갱신 트리거용으로만 사용. 실제 OS 수준 백그라운드→포그라운드는 실기기 필요(BLOCKED) |
+| 실제 iOS/Android, OAuth code-verifier 왕복, 비밀번호 재설정 실왕복 | BLOCKED / NOT TESTED | 실기기·실서버 |
+Draft 유지·메모리 폴백 없음·실기기 QA 전 병합 금지 — 변경 없음.
