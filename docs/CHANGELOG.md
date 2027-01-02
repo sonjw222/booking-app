@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — #323 보강: 탈퇴 JWT 우회 발견 + SQL-2(deactivated_at 불변 트리거)·SQL-3(권한 회수/마지막 오너 차단)·Edge 코드 (미적용·미배포, Draft)
+- S2 baseline 실제 RLS 로 "#323 단독은 deactivated_at 되돌리기로 우회 가능" 재현. 신규 SQL 2종(각 precheck/fix/verify/rollback)과 delete-account 권한 회수 단계(배포 별도 승인). 테스트 9+4개. 운영 SQL·배포 없음.
+
 ## 2027-01-02 — #323 SQL 안전장치 보강 (`security/withdrawn-account-jwt-20261224`, 문서·테스트·미적용 SQL 초안만 — 운영 DB 변경 없음, Draft)
 - my_account_id 차단 초안: 운영 본문 해시 드리프트 가드, 적용+사후 검증 단일 트랜잭션(어긋나면 전체 롤백), 소유자·ACL·search_path 보존 검증, 운영 원본(CRLF) 해시 복원 롤백. 테스트 11개(드리프트·원자성·롤백 포함), 운영 동기화 baseline 위 실제 RLS 확인.
 ## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)

@@ -179,6 +179,22 @@ Deno.serve(async (req: Request) => {
     .single();
   if (findErr || !account) return json({ error: "계정을 찾을 수 없어요" }, 404);
 
+  // 0) 센터 권한 회수 + 마지막 오너 차단(2027-01-02 정책, 배포 전 SQL-3 필요 — docs/qa/withdrawn-account-jwt-20261224).
+  //    - 센터의 마지막 활성 오너면 아무것도 바꾸지 않고 409 로 돌려보낸다(오너 이전 후 다시 시도).
+  //    - 그 외에는 manager_centers 를 suspended 로 바꾸고 플랫폼관리자/매니저 플래그를 해제한다(이력은 보존). 멱등.
+  //    - SQL 이 아직 적용되지 않은 환경에서만(함수 없음 오류) 기존 동작으로 계속한다. 그 밖의 오류는 탈퇴를 막는다.
+  const revoke = await admin.rpc("withdraw_account_revoke_access", { p_account_id: account.id });
+  if (revoke.error) {
+    const code = (revoke.error as { code?: string }).code;
+    if (code === "PGRST202" || code === "42883") {
+      console.warn("[delete-account] withdraw_account_revoke_access 가 아직 없어 권한 회수를 건너뜀 (SQL-3 미적용)");
+    } else {
+      return json({ error: `권한 정리 중 문제가 발생했어요: ${revoke.error.message}` }, 500);
+    }
+  } else if ((revoke.data as { ok?: boolean; reason?: string } | null)?.ok === false) {
+    return json({ error: "이 계정은 센터의 마지막 오너예요. 다른 오너를 지정하거나 센터 운영을 정리한 뒤 탈퇴해 주세요.", code: "last_owner" }, 409);
+  }
+
   // 1) 이 계정의 기기 푸시 토큰/구독을 전부 삭제한다(P0-1). accounts 행이 삭제가 아니라
   //    익명화만 되므로 FK cascade(on delete cascade)가 절대 발동하지 않아 명시적으로
   //    지워야 한다 — 안 지우면 탈퇴 후에도 계속 푸시가 나갈 수 있다. 실패는 조용히

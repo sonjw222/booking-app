@@ -53,6 +53,11 @@
 - **P2** S2 미비교 범위(시퀀스/스키마 GRANT, 기본 권한, Storage 버킷, Edge Function 코드) 스냅샷 확장. 공유 DEV 대비 비교는 링크 승인 후.
 - **P2** 운영 변경 시마다 새 날짜 델타 생성(`scripts/isolated/sync`) + 드리프트 점검(`scripts/schema-drift`) 운영 절차화(정기 CI 실행은 별도 승인).
 
+## 2027-01-02 #323 정책 구현 후속
+- **P0(승인 필요)** 운영 적용 순서: SQL-2 → SQL-3 → SQL-1 → delete-account Edge 배포. 각 단계 precheck/verify 결과 확인(`docs/qa/withdrawn-account-jwt-20261224/REPORT.md`).
+- **P2** 플랫폼 관리자 마지막 1명 탈퇴 차단 정책 결정. 센터 폐업 절차 부재 — 마지막 오너는 오너 이전만 가능.
+- **P3** 탈퇴 권한 회수 Edge→RPC 실제 호출 E2E(SQL-3 적용 격리 스택).
+
 ## 2026-12-23 출시 전 안정화 후속
 - [ ] (승인) F1·F2·F3 운영 SQL 적용(ChatGPT 경유) — precheck→apply→verify, 롤백 SQL 준비됨. 순서: F1 → B1 → F3 → F2(F2 는 알림톡 키 분리 제품 결정 후 권장)
 - [ ] (승인) B1~B3(#312) 운영 SQL 적용 — B1 은 F1 적용 후

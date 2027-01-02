@@ -67,3 +67,36 @@
 - OAuth 로그인/신규 가입·프로필 자동 복구: 신규 auth uid 는 `accounts` 행이 없으면 원래도 NULL 이며(가입 중 `accounts` INSERT RLS 는 `auth_id = auth.uid()` 기반) 이번 변경 경로 밖 — 격리 스택 E2E(가입 스펙)로 확인 필요(**NOT TESTED**, CI 에서 S2 baseline 위에 이 SQL 을 적용한 실행은 미수행).
 - 성능: 정책마다 호출되는 함수라 계정 PK 조회(`exists`)가 1회 늘어난다. 운영 `explain (analyze)` 비교 쿼리를 verify 파일 주석에 넣어 두었다. 실측은 **NOT TESTED**.
 - **정책 결정은 여전히 승인 대상**: 마지막 센터 오너의 탈퇴 허용 여부, 탈퇴 시 센터 역할·관리자 플래그 자동 제거.
+
+## 2027-01-02 정책 반영 보강 (#323 단독으로는 불충분 — 발견과 대책)
+사용자 승인 정책(설계·격리 구현 승인, 운영 SQL·배포 승인은 아님): ① 마지막 오너는 다른 오너 지정 전 탈퇴 불가 ② 스태프 탈퇴 시 센터 권한 제거 ③ 플랫폼 관리자 탈퇴 시 관리자 권한 제거 ④ 거래 이력은 삭제하지 않음 ⑤ 탈퇴 계정의 기존 JWT 로 센터 관리·회원 데이터 접근 불가.
+
+### 발견 (운영 동기화 baseline(#349) 위 실제 RLS, `tests/sql/withdrawal-access-s2.test.mjs`)
+| # | 발견 | 심각도 |
+|---|---|---|
+| 1 | **SQL-1(`my_account_id` 차단)만으로는 우회된다.** 정책 "본인 계정 수정"(`auth_id = auth.uid()`)에 `deactivated_at` 보호가 없어, 탈퇴 후에도 유효한 JWT 로 `update accounts set deactivated_at = null` 을 하면 접근이 전부 복구된다(accounts 3·profiles 2·center_members 1·manager_centers 2 — 재현). 자기 행 수정으로 `is_manager=true` 도 가능. | **높음**(JWT 유효기간 내, 본인이 전 센터 스태프였던 경우) |
+| 2 | 현재 탈퇴 Edge Function 은 `manager_centers`·`is_manager`·`is_platform_admin` 을 건드리지 않는다 → 탈퇴 후에도 권한행이 남는다(SQL-1 이 막는 이유가 되지만 정책 ②③ 위반 상태). | 중 |
+| 3 | 마지막 오너 보호 트리거는 UPDATE 에만 있어 DELETE 는 보호하지 않는다(자기 행 DELETE 는 `manager_centers` FK 로 막힘). 정책 ① 의 사전 차단은 없다(탈퇴가 오너 공백 센터를 만들 수 있음). | 중 |
+| 4 | 자기 `accounts` 행 DELETE 는 FK(restrict)로 막혀 이력 손실 없음(확인). | 정보 |
+
+### 대책 (SQL 3종 — 모두 미적용 초안, 각각 precheck/fix/verify/rollback)
+| SQL | 파일(`docs/qa/withdrawn-account-jwt-20261224/sql/`) | 위험 | 내용 |
+|---|---|---|---|
+| SQL-1 | `*_my_account_id_deactivated_block_20261224_proposed.sql` | 중(핵심 헬퍼 교체) | 기존 #323 |
+| SQL-2 | `*_accounts_deactivation_immutable_20270102_proposed.sql` | 낮음(트리거 추가) | 사용자 JWT 는 `deactivated_at` 변경·탈퇴 계정 수정 불가. service role·SQL Editor 는 영향 없음 |
+| SQL-3 | `*_withdraw_account_revoke_access_20270102_proposed.sql` | 낮음(신규 함수, 서비스 롤 전용) | 마지막 오너면 `{ok:false, reason:last_owner}`(무변경), 아니면 `manager_centers`→`suspended`(삭제 아님), 관리자·매니저 플래그 해제, 멱등 |
+- **적용 순서: SQL-2 → SQL-3 → SQL-1 → (승인 후) delete-account Edge 배포.** SQL-1 은 SQL-2 없이 단독 적용 금지(우회 가능). SQL-3 없이 Edge 를 먼저 배포해도 "함수 없음(PGRST202/42883)"일 때만 기존 동작으로 계속하므로 깨지지 않는다.
+- 코드: `supabase/functions/delete-account/index.ts` 에 권한 회수 단계 추가(푸시 정리·익명화·`deleteUser` 보다 먼저). 마지막 오너는 409 + 사유 문구(클라이언트는 기존 `edgeFunctionErrorMessage` 경로로 그대로 표시, 클라이언트 변경 없음). **배포하지 않았다.**
+- 테스트: `tests/sql/withdrawal-access-s2.test.mjs` 9개(기준선, SQL-1 우회 특성화, SQL-1+2 차단, SQL-2 정상 수정 비차단·service 허용, SQL-3 마지막 오너·공동 오너·멱등·이력 보존·플랫폼관리자·실행권한, precheck→fix→verify→rollback 반복), `tests/unit/deleteAccount.revokeAccess.contract.test.ts` 4개, 기존 `withdrawn-account-jwt.test.mjs` 11개 유지.
+
+### `auth.uid()` 직접 경로 22개 분류 (운영 정의 기준)
+- **헬퍼 병용(SQL-1 로 차단) 12**: enforce_accounts_insert_privileged_columns, enforce_accounts_is_platform_admin_admin_only, enforce_billing_review_override_admin_only, enforce_pg_checkout_override_admin_only, guard_center_insert, link_accounts_by_code, manager_resolve_expired_order, my_account_id, search_staff_candidates, upsert_center_deposit_account 등.
+- **트리거 가드 9**(호출자 자신의 쓰기 제약, 탈퇴 JWT 의 쓰기는 SQL-1/2 및 RLS 가 막음): enforce_accounts_merged_into_via_linking_only, memberships_guard_*, orders_* 가드.
+- **로그인만 확인**: center_accepts_bank_transfer, class_trainer_names(읽기, 낮음). `my_visible_account_ids` 는 정책·함수에서 쓰이지 않고 직접 RPC 만 가능하며, SQL-3 이 권한행을 suspended 로 바꾸면 빈 결과. `find_mergeable_account_by_my_email` 은 `auth.users` 행이 삭제돼 null. `set_order_depositor_name` 은 `my_profile_ids()`(계정 해석 기반)로 차단.
+- 계정 병합·소셜 연결: SQL-1 은 `merged_into`/`account_auth_identities` 경로를 그대로 보존하고(기존 테스트 유지), 탈퇴는 "지금 로그인한 accounts 행"만 대상으로 한다.
+
+### 한계·승인 대기
+- 플랫폼 관리자가 마지막 한 명일 때의 차단 여부는 정책에 없어 **구현하지 않았다**(결정 필요).
+- 센터 폐업 절차는 저장소에 없다 → 마지막 오너는 "오너 이전"만 가능(폐업 절차 완료 판정은 NOT IMPLEMENTED).
+- SQL 실행 중 실패·재시도: SQL-3 은 탈퇴 표시 전에 실행되므로, 이후 단계가 실패하면 계정은 남고 권한만 회수된 상태가 될 수 있다 → 같은 탈퇴 재시도는 멱등(권한은 이미 suspended).
+- NOT TESTED: 실제 Storage API, OAuth·가입 E2E(SQL 적용 스택), 운영 성능, Edge 런타임에서 SQL-3 RPC 호출(배포 전이라 CI 스택에 SQL-3 없음 — 함수 없음 경로만 검증).
