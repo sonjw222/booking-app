@@ -76,7 +76,7 @@ export default function MyCouponsPage() {
   );
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">내 쿠폰</div>
@@ -106,6 +106,6 @@ export default function MyCouponsPage() {
           <div style={{ height: 40 }} />
         </div>
       )}
-    </div>
+    </main>
   );
 }

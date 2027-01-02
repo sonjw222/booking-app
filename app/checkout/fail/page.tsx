@@ -38,7 +38,7 @@ function CheckoutFailContent() {
   }, []);
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       {state.kind === "working" && <Loading />}
       {state.kind === "done" && (
         <div className="daylist-empty" style={{ paddingTop: 80 }}>
@@ -53,6 +53,6 @@ function CheckoutFailContent() {
           모하빗 앱으로 돌아가 구매내역을 확인해주세요.
         </div>
       )}
-    </div>
+    </main>
   );
 }
