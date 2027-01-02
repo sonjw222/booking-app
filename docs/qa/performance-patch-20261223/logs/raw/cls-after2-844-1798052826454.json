@@ -1,0 +1,2650 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:07:06.454Z",
+  "runs": 2,
+  "viewport": "412x823@1.75",
+  "cpu": 4
+ },
+ "rows": [
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.4437,
+   "shifts": [
+    {
+     "value": 0.4437,
+     "t": 655,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        58
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        262,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        152,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0.3426,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 643,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 651,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0.8549,
+   "shifts": [
+    {
+     "value": 0.4437,
+     "t": 641,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        58
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        262,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        152,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.4004,
+     "t": 959,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 969,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0.7538,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 644,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 652,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.4004,
+     "t": 964,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 974,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.4437,
+   "shifts": [
+    {
+     "value": 0.4437,
+     "t": 649,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        58
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        262,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        152,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0.3426,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 647,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 655,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0.6871,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 648,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 659,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.3336,
+     "t": 968,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 973,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0.6871,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 644,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 651,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.3336,
+     "t": 964,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 973,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.4437,
+   "shifts": [
+    {
+     "value": 0.4437,
+     "t": 652,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        58
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        262,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        152,
+        92
+       ],
+       "to": [
+        152,
+        92
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0.3426,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 648,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 653,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0.7538,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 639,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 645,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.4004,
+     "t": 1071,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 1085,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0.7538,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 642,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 649,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.4004,
+     "t": 1078,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 1091,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0.3426,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 635,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 643,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0.3426,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 649,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 654,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0.6871,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 645,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 654,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.3336,
+     "t": 1082,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 1096,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "844x390",
+   "dark": false,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0.6871,
+   "shifts": [
+    {
+     "value": 0.3391,
+     "t": 649,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        162,
+        208
+       ],
+       "to": [
+        146,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        258,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        148,
+        92
+       ],
+       "to": [
+        148,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0035,
+     "t": 654,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        146,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "a.searchbar",
+       "from": [
+        54,
+        44
+       ],
+       "to": [
+        58,
+        44
+       ]
+      },
+      {
+       "el": "div.home-category-head",
+       "from": [
+        104,
+        42
+       ],
+       "to": [
+        108,
+        42
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        370,
+        20
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.3336,
+     "t": 1085,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        150,
+        208
+       ],
+       "to": [
+        166,
+        208
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        168,
+        92
+       ]
+      },
+      {
+       "el": "a.cat-item",
+       "from": [
+        278,
+        92
+       ],
+       "to": [
+        278,
+        92
+       ]
+      }
+     ]
+    },
+    {
+     "value": 0.0108,
+     "t": 1100,
+     "sources": [
+      {
+       "el": "div.cat-grid ",
+       "from": [
+        166,
+        208
+       ],
+       "to": [
+        150,
+        208
+       ]
+      },
+      {
+       "el": "section.promotion-slot",
+       "from": [
+        0,
+        0
+       ],
+       "to": [
+        374,
+        16
+       ]
+      },
+      {
+       "el": "h2.",
+       "from": [
+        129,
+        22
+       ],
+       "to": [
+        121,
+        22
+       ]
+      },
+      {
+       "el": "::before.",
+       "from": [
+        374,
+        16
+       ],
+       "to": [
+        374,
+        16
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

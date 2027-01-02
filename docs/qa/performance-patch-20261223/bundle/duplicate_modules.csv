@@ -1,0 +1,3 @@
+module,routesAffected,copiesMax,wastedRawKBmax,wastedGzKBmax(approx)
+[project]/lib/errorReporting.ts,81,2,1.4,0.7
+[project]/app/components/Loading.tsx,61,2,1.1,0.3

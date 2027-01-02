@@ -32,7 +32,7 @@
 | 롤백-1 | RB-P2b | `rollback_fix_nicepay_gate_reviewer_flag_20261029.sql` | 44 | `b2b55dc804bc8878…` |
 | 롤백-2 | RB-P2 | `rollback_add_nicepay_review_center_isolation_20261028.sql` | 250 | `b56d97c4949a364d…` |
 | 심사 종료 | 부록 A | `close_nicepay_review_20261029.sql` | 43 | `34386b16c7cf423f…` |
-(전체 SHA-256 는 각 SQL 전문 절 머리에 있다.) 사전 점검(P0)·시드(P3)·심사관 지정은 이 6개 파일에 포함되지 않는다: P0 = `preflight_nicepay_review_center_isolation_20261028.sql`(읽기 전용, 운영에서 이미 실행·통과), P3 = `seed_nicepay_review_center_20261028.sql`(별도 승인·값 확정 필요), 심사관 지정 = `update accounts set nicepay_review_access = true where auth_id = (select id from auth.users where email = 'sonjw222@naver.com');`(별도 승인).
+(전체 SHA-256 는 각 SQL 전문 절 머리에 있다.) 사전 점검(P0)·시드(P3)·심사관 지정은 이 6개 파일에 포함되지 않는다: P0 = `preflight_nicepay_review_center_isolation_20261028.sql`(읽기 전용, 운영에서 이미 실행·통과), P3 = `seed_nicepay_review_center_20261028.sql`(별도 승인·값 확정 필요), 심사관 지정 = `update accounts set nicepay_review_access = true where auth_id = (select id from auth.users where email = 'reviewer@example.com');`(별도 승인).
 
 **순서 규칙**: P2 → V-P2(통과 확인) → P2b → V-P2b(통과 확인) → (별도 승인) 시드 → (별도 승인) 심사관 지정. 심사관 지정은 반드시 P2b 이후(P2b 전에는 게이트가 토스 계정 기준이라 NICEPAY 심사관이 결제 게이트를 통과하지 못한다). P2b 는 P2 의 컬럼이 없으면 스스로 중단한다. **롤백 순서는 반대**: 심사 센터가 있으면 먼저 닫기 → RB-P2b → RB-P2.
 

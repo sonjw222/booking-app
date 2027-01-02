@@ -111,7 +111,7 @@ export default function ThemeSettingsPage() {
   }
 
   return (
-    <div className="app-shell">
+    <main className="app-shell">
       <div className="back-header">
         <Link className="side" href="/mypage" prefetch={false}>‹</Link>
         <div className="title">테마 설정</div>
@@ -161,6 +161,6 @@ export default function ThemeSettingsPage() {
           );
         })}
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,0 +1,278 @@
+{
+ "meta": {
+  "at": "2026-12-23T19:08:06.342Z",
+  "runs": 2,
+  "viewport": "412x823@1.75",
+  "cpu": 4
+ },
+ "rows": [
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "guest",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 1,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1072,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n8-100ms",
+   "run": 2,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1062,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 1,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1080,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n9-100ms",
+   "run": 2,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1078,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 1,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n9-1500ms",
+   "run": 2,
+   "cls": 0,
+   "shifts": []
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 1,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1062,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "after2",
+   "vp": "412x823",
+   "dark": true,
+   "role": "member",
+   "scenario": "n12-100ms",
+   "run": 2,
+   "cls": 0.0187,
+   "shifts": [
+    {
+     "value": 0.0187,
+     "t": 1059,
+     "sources": [
+      {
+       "el": "div.home-footer",
+       "from": [
+        783,
+        40
+       ],
+       "to": [
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

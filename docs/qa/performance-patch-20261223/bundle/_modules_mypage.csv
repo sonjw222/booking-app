@@ -1,0 +1,5 @@
+module,rawKB,moduleGzKB(approx)
+app/mypage/page.tsx,10.3,2.9
+app/components/Loading.tsx,1.0,0.3
+lib/useResumeRefresh.ts,0.5,0.3
+app/components/useLatestRequest.ts,0.2,0.1
