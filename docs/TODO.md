@@ -1,5 +1,8 @@
 # TODO
 
+- **P1(센터 운영 Sprint, 2027-01-03 — 승인 대기)**: Draft #364~#368·#371~#374 와 통합 테스트 PR, 전부 미병합·운영 미반영. 현황 `docs/CENTER_OPERATIONS_PROGRESS.md`, 결정 DEC-003~007 `docs/CENTER_OPERATIONS_DECISIONS.md`. 남은 작업: #367 화면 연결, 계정 없는 회원의 등록 UI·전화 표시, 일괄 변경·장부 화면 브라우저 확인, 변경 이력 장부(OPS-511·512), 화면 E2E, 두 연결 병렬 경합 테스트, 실기기 CSV 저장·공유.
+- **P2(같은 Sprint)**: 수강권 지급에 서버 멱등 키 없음(재시도 중복 지급 가능). 기존 RLS 상 issue_pass 권한자는 remaining_count 를 직접 수정해 감사 장부를 우회할 수 있음(정책 변경은 승인 필요). 정산 CSV 계좌번호는 엑셀에서 앞자리 0이 사라질 수 있음.
+
 - **P1(저장된 XSS 방어 심층화, 2027-01-02)**: 수정 PR 병합·배포 후, 운영의 기존 공지/답글/센터 소개 값에 위험 HTML 이 있는지 읽기 전용으로 점검(`docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`). #346(지연 로딩)은 이 수정 병합 후 재검토.
 - **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
