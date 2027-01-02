@@ -1,0 +1,7 @@
+-- 선택 사항 · 데이터 변경 · 별도 승인 필요. 코드 수정 SQL 과 분리했다.
+-- 0 은 "회귀로 저장된 값"과 "매니저가 직접 0(시작 직전까지 취소 허용)으로 지정한 값"을 구분할 수 없다.
+-- 센터에 확인한 뒤, 센터·기간을 지정해서만 실행한다. (기존 예약 회원의 취소 가능 시간이 줄어드는 효과가 있어 공지 권장)
+-- begin;
+-- update public.classes set cancel_deadline_min = null
+--  where center_id = '<확인한 센터 id>' and start_time > now() and cancel_deadline_min = 0;
+-- commit;

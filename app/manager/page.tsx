@@ -21,6 +21,8 @@ import { replaceTabNavigation } from "../../lib/navState";
 import { fetchClassAttendees, setAttendance, type ClassAttendee } from "../../lib/classes";
 import { fetchMemberDetail, type MemberDetailData } from "../../lib/members";
 import { canSeeManagerMenu } from "../../lib/roles";
+import { futureAttendanceMessage, isClassNotStarted } from "../../lib/attendanceGuard";
+import { todayKstYmd } from "../../lib/membershipExpiry";
 import { BANK_TRANSFER_UI_ENABLED } from "../../lib/bankTransfer";
 import { fetchDashboardSummary, won, type DashboardSummary } from "../../lib/sales";
 import EmptyState from "../components/EmptyState";
@@ -80,6 +82,10 @@ export default function ManagerDashboard() {
         `정말 취소하시겠어요?`
       );
       if (!ok) return;
+    }
+    // 수업 관리 화면과 같은 오탭 방지: 시작 전 수업의 출석/노쇼는 한 번 더 확인한다(이 명단은 항상 오늘 수업).
+    if ((status === "attended" || status === "no_show") && rosterClass && a.status !== status && isClassNotStarted(todayKstYmd(), rosterClass.start)) {
+      if (!(await globalThis.appConfirm(futureAttendanceMessage(a.name, status)))) return;
     }
     setAttBusy(true);
     try {
