@@ -37,10 +37,10 @@ SEVERITIES = ("info", "warning", "critical")
 class Policy:
     # 심각도별 재알림 간격(초) / 최대 재알림 횟수(최초 발송 제외) / TTL(초)
     remind_interval: dict = field(default_factory=lambda: {"info": 7 * 86400, "warning": 24 * 3600, "critical": 3600})
-    max_reminders: dict = field(default_factory=lambda: {"info": 0, "warning": 2, "critical": 12})
+    max_reminders: dict = field(default_factory=lambda: {"info": 0, "warning": 1, "critical": 12})
     ttl: dict = field(default_factory=lambda: {"info": 24 * 3600, "warning": 72 * 3600, "critical": 7 * 86400})
     backoff_base: float = 30.0
-    backoff_cap: float = 3600.0
+    backoff_cap: float = 1800.0
     jitter: float = 0.2
     permanent_pause: float = 6 * 3600.0
     resolved_retention: float = 7 * 86400.0

@@ -109,7 +109,7 @@ class Scenarios(Base):
         for _ in range(24 * 10):  # 10일, 1시간 간격
             self.clock.t += 3600
             sent += self.run_alert(a()) == "sent"
-        self.assertEqual(sent, 1 + Policy().max_reminders["warning"])  # 최초 1 + 재알림 2
+        self.assertEqual(sent, 1 + Policy().max_reminders["warning"])  # 최초 1 + 재알림 1 (사용자 후보 정책: 24시간 뒤 최대 1회 추가)
 
     def test_new_alert_sent_immediately(self):
         self.assertEqual(self.run_alert(alert(self.clock)), "sent")
