@@ -180,15 +180,21 @@ export default function ClassRevenuePage() {
     await loadDetail(dateKey);
   }
 
+  // 모달을 닫았다 다른 수강권을 여는 사이 늦게 도착한 이전 수강권 응답이 새 모달의 금액·총액을 덮어쓰지 않게 가장 최근 요청만 반영한다.
+  const editReqRef = useRef(0);
+  function closeSessionEdit() { editReqRef.current++; setEditTarget(null); }
+
   async function openSessionEdit(membershipId: string, classTitle: string | null) {
+    const req = ++editReqRef.current;
     setEditTarget({ membershipId, classTitle });
     setEditLoading(true);
     try {
       const data = await fetchMembershipSessionEditData(membershipId);
+      if (req !== editReqRef.current) return;
       setEditAmounts(data.amounts);
       setEditPaidTotal(data.paidTotal);
-    } catch (e) { setError(errMsg(e)); setEditTarget(null); }
-    finally { setEditLoading(false); }
+    } catch (e) { if (req === editReqRef.current) { setError(errMsg(e)); setEditTarget(null); } }
+    finally { if (req === editReqRef.current) setEditLoading(false); }
   }
 
   const editSum = editAmounts.reduce((s, n) => s + (n || 0), 0);
@@ -200,7 +206,7 @@ export default function ClassRevenuePage() {
     try {
       await setMembershipSessionAmounts(editTarget.membershipId, editAmounts);
       showToast("회차별 금액을 저장했어요");
-      setEditTarget(null);
+      closeSessionEdit();
       if (selected) await loadDetail(selected); // 같은 날짜를 다시 조회해 반영(토글로 닫히지 않게 selectDate 를 쓰지 않는다)
     } catch (e) { setError(errMsg(e)); }
     finally { setEditSaving(false); }
@@ -354,7 +360,7 @@ export default function ClassRevenuePage() {
 
       {/* 회차별 금액 편집 모달 */}
       {editTarget && (
-        <SheetOverlay className="sheet-overlay" swipeDismiss={!editSaving} onClick={() => !editSaving && setEditTarget(null)}>
+        <SheetOverlay className="sheet-overlay" swipeDismiss={!editSaving} onClick={() => !editSaving && closeSessionEdit()}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-title">회차별 금액 수정{editTarget.classTitle ? ` — ${editTarget.classTitle}` : ""}</div>
             {editLoading ? (
@@ -390,7 +396,7 @@ export default function ClassRevenuePage() {
                     (배경 탭은 되지만 버튼으로 보이지 않음). 취소를 추가하고 배경 탭과 같은
                     동작(editSaving 중엔 막힘)을 쓴다. */}
                 <div className="add-profile-actions sheet-actions-37" style={{ marginTop: 12 }}>
-                  <button className="ghost-btn" disabled={editSaving} onClick={() => setEditTarget(null)}>취소</button>
+                  <button className="ghost-btn" disabled={editSaving} onClick={closeSessionEdit}>취소</button>
                   <button
                     className="primary-btn"
                     disabled={!editValid || editSaving}
