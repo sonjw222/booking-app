@@ -14,7 +14,7 @@
 | 일반 회원 접근 차단 | P2 제한 정책이 운영에 적용돼 있고, 로컬 격리 QA(일반 회원·토스 심사관·비로그인 0건)로 동작 확인 |
 | 기존 센터·상품 영향 | 없음(INSERT 만; 기존 행 읽기/수정 없음). 로컬에서 데이터 지문 불변 확인 |
 | 센터 INSERT 부수 효과(트리거) | `center_roles` 3(스튜디오 오너/매니저/강사), `center_payout_accounts` 1(not_registered), `center_settlement_accounts` 1, `center_subscriptions` 1(첫 활성 플랜, `pending_billing_setup` — 기존 센터 5곳과 동일 상태, 회원 구매를 막지 않음) |
-| 심사관 계정 `sonjw222@naver.com` | 계정 1행·프로필 1개 존재. `nicepay_review_access=false`(미지정), `pg_checkout_override=false`. **활성 센터 1곳의 매니저** — 아래 주의 |
+| 심사관 계정 `reviewer@example.com` | 계정 1행·프로필 1개 존재. `nicepay_review_access=false`(미지정), `pg_checkout_override=false`. **활성 센터 1곳의 매니저** — 아래 주의 |
 
 ## ⚠ 계정 주의
 이 계정은 운영 센터 1곳을 관리한다. 심사관 권한(`nicepay_review_access=true`)을 주면 이 계정이 **회원으로** 볼 때는 심사 센터만 보인다(운영 센터 탐색·구매 불가). 관리자 화면은 그대로다. 심사 기간 동안 평소 회원 화면 사용이 제한되므로 **심사 전용 별도 계정을 권장**한다. 로컬 QA 의 "매니저 겸 심사관(S)" 페르소나로 이 조합에서도 심사 상품 결제 경로가 동작함은 확인했다.
