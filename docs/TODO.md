@@ -48,6 +48,7 @@
 - **P2**: 환불 경로는 payments(refund) 행을 만들지 않는다 — 환불 매출 차감이 필요한 정책이면 별도 결정. 기간 조정 매출의 `paid_at` 은 처리 시점(수납일은 이력에만).
 - **P0(승인)**: 만료 상품 자동 숨김 SQL(`preflight_/fix_/verify_/rollback_fix_expired_fixed_date_products_20261031.sql`) 운영 적용 — preflight → fix → verify 순서, 앱 배포는 순서 무관. 만료일 뒤 확정되는 기존 pending 주문의 발급은 막지 않는다(이미 만료된 수강권이 발급됨 — 정책 확인 필요).
 ## 2027-01-02 스키마 재현성 S2 후속
+- **P1** 쿠폰 환불 복원 커버리지: 옛 baseline 에서만 성립하던 [24-17](모의결제 수강권 셀프 환불 → 쿠폰 복원)을 운영 정의에 맞게 "거부 + 쿠폰 used 유지"로 바꿨다. 운영 경로(PG 결제 수강권의 서버 환불 `refund_membership_server`)의 쿠폰 복원은 **검증 공백** — PG 컨텍스트 픽스처를 갖춘 통합 테스트 필요.
 - **P1** `.github/workflows/expired-order-qa.yml` + `scripts/isolated/expiredOrder/applyProdParity.sh`: 동기화 baseline 위에서 옛 SQL 을 다시 덧씌우면 함수가 옛 정의로 돌아갈 수 있음 → 스크립트 정리(해시 확인만 남기기). S2 CI 결과 확인 후.
 - **P2** S2 미비교 범위(시퀀스/스키마 GRANT, 기본 권한, Storage 버킷, Edge Function 코드) 스냅샷 확장. 공유 DEV 대비 비교는 링크 승인 후.
 - **P2** 운영 변경 시마다 새 날짜 델타 생성(`scripts/isolated/sync`) + 드리프트 점검(`scripts/schema-drift`) 운영 절차화(정기 CI 실행은 별도 승인).
