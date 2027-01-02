@@ -38,6 +38,7 @@
   코드는 전부 안전하게 기본 7회 재시도 정책으로 처리한다.
 */
 
+import { redactErrorForLog } from "../../../../lib/errorReporting";
 import { errMsg } from "../../../components/errorMessage";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -155,7 +156,10 @@ export async function POST(request: Request) {
     .or(`billing_locked_until.is.null,billing_locked_until.lt.${now.toISOString()}`)
     .select("id, center_id, billing_key, billing_customer_key, next_billing_date, retry_count, subscription_plans(name, monthly_price)");
 
-  if (claimErr) return json({ error: `대상 조회 실패: ${claimErr.message}` }, 500);
+  if (claimErr) {
+    console.error("[billing/charge-due] claim failed", redactErrorForLog(claimErr));
+    return json({ error: "대상 조회 실패" }, 500);
+  }
 
   const rows = (claimed ?? []) as unknown as ClaimedRow[];
   let succeeded = 0, failed = 0, suspended = 0, skippedZeroPrice = 0, skippedNoBillingKey = 0;
