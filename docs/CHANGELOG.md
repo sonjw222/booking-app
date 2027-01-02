@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
+- 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
+
 ## 2027-01-02 — Production Readiness 스프린트 상태 문서 (`docs/qa/production-readiness-20270102/STATUS_20270102.md`)
 - PR/이슈 실제 상태, #323 정렬 결과, 백업 재조회(운영 ref 명시, 읽기 전용) 해석, G 항목 상태를 기록. 코드·SQL 변경 없음.
 
