@@ -116,6 +116,7 @@ const ext = {
   webDeliveries: [] as string[],
   webScript: (() => ({ ok: true })) as (endpoint: string, call: number) => { ok: true } | { status?: number },
   fetchedUrls: [] as string[],
+  webDelayMs: 0, webInflight: 0, webMaxInflight: 0,   // 기기별 발송이 병렬인지(행 처리 시간 상한) 관측
 };
 
 const mockFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -155,6 +156,9 @@ async function load(env: Record<string, string>) {
       setVapidDetails: () => {},
       sendNotification: async (sub: { endpoint: string }) => {
         const n = db.push_subscriptions; void n;
+        ext.webInflight++; ext.webMaxInflight = Math.max(ext.webMaxInflight, ext.webInflight);
+        if (ext.webDelayMs > 0) await new Promise((res) => setTimeout(res, ext.webDelayMs));
+        ext.webInflight--;
         const r = ext.webScript(sub.endpoint, 1);
         if ("ok" in r) { ext.webDeliveries.push(sub.endpoint); return; }
         throw Object.assign(new Error("push service error"), { statusCode: r.status });
@@ -188,7 +192,7 @@ beforeEach(async () => {
   db.notifications = []; db.push_subscriptions = []; db.native_push_tokens = []; db.accounts = [{ id: "a1", deactivated_at: null }, { id: "a2", deactivated_at: null }];
   dbCtl.failMarkPushed = false; dbCtl.failSelect = null; dbCtl.mutationLog = []; dbCtl.claimMode = false; dbCtl.failComplete = false; dbCtl.failBegin = false; dbCtl.failPrepare = false;
   ext.fcmDeliveries = []; ext.fcmCalls = []; ext.webDeliveries = []; ext.fetchedUrls = [];
-  ext.fcmScript = () => ({ kind: "ok" }); ext.oauth = "ok"; ext.webScript = () => ({ ok: true });
+  ext.fcmScript = () => ({ kind: "ok" }); ext.oauth = "ok"; ext.webScript = () => ({ ok: true }); ext.webDelayMs = 0; ext.webInflight = 0; ext.webMaxInflight = 0;
   mockFetch.mockClear(); consoleErrors.length = 0;
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => { consoleErrors.push(a.map(String).join(" ")); });
   await load(FULL_ENV);
@@ -374,6 +378,24 @@ describe("부분 성공 / 응답 유실 / 중복 실행 — 모호한 결과", (
     db.notifications[0].push_retry_after = iso(1_000); await post();                            // 백오프 경과(시간 경과 모사)
     expect(ext.fcmDeliveries).toEqual(["tok-1"]); expect(pushedAt("n1")).not.toBeNull();
     expect(db.notifications[0].push_outcome).toBe("delivered");
+  });
+  it("[G-4 lease 안전] 한 알림의 기기별 발송은 병렬이다 — 행 처리 시간이 기기 수에 비례하지 않아 lease(120s)를 넘기지 않는다", async () => {
+    dbCtl.claimMode = true; ext.webDelayMs = 40;
+    db.notifications.push(notif("n1", "a1"));
+    for (let i = 0; i < 15; i++) db.push_subscriptions.push({ id: `s${i}`, account_id: "a1", endpoint: `https://push.invalid/${i}`, p256dh: "p", auth: "a" });
+    const t0 = Date.now(); await post(); const dt = Date.now() - t0;
+    expect(ext.webMaxInflight).toBe(15);                       // 동시에 15개 — 순차였다면 1
+    expect(dt).toBeLessThan(15 * 40);                          // 순차 합(600ms)보다 짧다
+    expect(ext.webDeliveries.length).toBe(15); expect(pushedAt("n1")).not.toBeNull();
+  });
+  it("[G-4 중복 상한] 응답 유실(서버 수락 + 클라이언트 오류)이 계속되면 같은 기기에 대한 발송은 max_attempts(5)에서 멈춘다 — 상한은 2가 아니라 5", async () => {
+    dbCtl.claimMode = true;
+    db.notifications.push(notif("n1", "a1")); db.native_push_tokens.push(nativeTok("t1", "a1", "tok-1"));
+    ext.fcmScript = () => ({ kind: "ok_then_reject" });
+    for (let i = 0; i < 20; i++) { await post(); db.notifications[0].push_retry_after = iso(1_000); }   // 매번 백오프 경과를 모사
+    expect(ext.fcmDeliveries.length).toBeLessThanOrEqual(5); expect(ext.fcmDeliveries.length).toBe(5);
+    expect(db.notifications[0].push_outcome).not.toBe("delivered");
+    expect(db.notifications[0].pushed_at).not.toBeNull();       // 더는 집지 않는다(종료)
   });
   it("[D-3 fail-closed] claim RPC 가 없고 PUSH_CLAIM_MODE 미설정이면 발송하지 않고 503 — 알림은 큐에 남는다(중복·유실 없음)", async () => {
     const { PUSH_CLAIM_MODE: _omit, ...envNoMode } = FULL_ENV; void _omit;

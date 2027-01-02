@@ -329,7 +329,9 @@ Deno.serve(async (req: Request) => {
     });
     const results: DeliveryResult[] = [];
 
-    for (const s of targets) {
+    // 기기별 발송을 병렬로: 한 알림의 처리 시간이 (기기 수 × 10s) 가 아니라 ≈ 10s 로 제한되어 행 lease(120s)를 넘길 수 없다
+    // (순차였을 때는 응답 없는 기기가 12개 이상이면 lease 가 끝나 다른 worker 가 같은 행을 재점유하고 중복 발송할 수 있었다).
+    const webResults = await Promise.all(targets.map(async (s): Promise<DeliveryResult> => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -337,13 +339,14 @@ Deno.serve(async (req: Request) => {
           { timeout: FETCH_TIMEOUT_MS },
         );
         sent++;
-        results.push({ kind: "delivered" });
+        return { kind: "delivered" };
       } catch (err) {
         const r = classifyWebPushError((err as { statusCode?: number })?.statusCode);
         if (r.kind === "stale") staleSubscriptionIds.add(s.id);
-        results.push(r);
+        return r;
       }
-    }
+    }));
+    results.push(...webResults);
 
     if (nativeTargets.length > 0) {
       if (!fcmConfigured) {
@@ -353,7 +356,7 @@ Deno.serve(async (req: Request) => {
         configErrors.add("fcm_token_unavailable");
         for (let i = 0; i < nativeTargets.length; i++) results.push({ kind: "unavailable", reason: "fcm_token_unavailable" });
       } else {
-        for (const t of nativeTargets) {
+        const nativeResults = await Promise.all(nativeTargets.map(async (t) => {
           const r = await sendFcm(fcmAccessToken, t.token, t.platform, {
             title: n.title,
             body: n.body ?? "",
@@ -362,8 +365,9 @@ Deno.serve(async (req: Request) => {
           if (r.kind === "delivered") sent++;
           else if (r.kind === "stale") staleNativeTokenIds.add(t.id);
           else if (r.kind === "unavailable") configErrors.add(r.reason);
-          results.push(r);
-        }
+          return r;
+        }));
+        results.push(...nativeResults);
       }
     }
 
