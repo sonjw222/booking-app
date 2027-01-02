@@ -18,18 +18,11 @@ if ! docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then echo "ABOR
 psql_file() { docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -q < "$1"; }
 psql_q() { docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -At -c "$1"; }
 
+# S2(#349) 이후 격리 baseline 은 운영 카탈로그와 같아서 운영에 이미 적용된 선행 SQL(환불·주문 가드·NICEPAY P0~P2b·#251)을 다시 넣지 않는다.
+# (다시 넣으면 "적용 전 운영 정의 해시"가 아니라서 add_nicepay_review_center_isolation 이 안전장치로 중단한다 — 2027-01-02 PGlite 로 확인.)
+# 남는 것: 시험 센터 시드 → 운영 fulfill_order 정의 확인(해시 가드) → #252 add_expired_order_resolution(운영 미적용 후보).
 ORDER=(
   scripts/isolated/nicepayReview/localOperatingCenterSeed.sql
-  fix_refund_pg_origin_guard_20261017.sql
-  fix_refund_server_path_fail_closed_20261017.sql
-  fix_refund_amount_integrity_20261017.sql
-  fix_orders_insert_role_guard_20261017.sql
-  add_nicepay_checkout_gate_20261017.sql
-  add_nicepay_provider_support_20261016.sql
-  fix_create_order_secure_allow_nicepay_20261016.sql
-  add_nicepay_review_center_isolation_20261028.sql
-  fix_nicepay_gate_reviewer_flag_20261029.sql
-  fix_expired_fixed_date_products_20261031.sql
   scripts/isolated/expiredOrder/prodParity_fulfill_order.sql
   add_expired_order_resolution_20261031.sql
 )
