@@ -1,0 +1,206 @@
+{
+  "lossless": {
+    "totalKB": 214,
+    "origKB": 227.4,
+    "savePct": 5.9,
+    "exactMinPct": 100,
+    "alphaMax": 0,
+    "alphaDiffPxMax": 0,
+    "rgbMaxVisible": 0,
+    "light174": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0,
+      "dEp999Max": 0,
+      "over5Max": 0
+    },
+    "dark174": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0,
+      "dEp999Max": 0,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0
+    },
+    "dark160": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0
+    },
+    "covMax": 0
+  },
+  "lossless-trim-corners": {
+    "totalKB": 206,
+    "origKB": 227.4,
+    "savePct": 9.4,
+    "exactMinPct": 90.72,
+    "alphaMax": 255,
+    "alphaDiffPxMax": 2376,
+    "rgbMaxVisible": 255,
+    "light174": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0,
+      "dEp999Max": 0,
+      "over5Max": 0
+    },
+    "dark174": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0,
+      "dEp999Max": 0,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0
+    },
+    "dark160": {
+      "rmseMax": 0,
+      "ssimMin": 1,
+      "dEmax": 0
+    },
+    "covMax": 0
+  },
+  "palette-q100": {
+    "totalKB": 134.8,
+    "origKB": 227.4,
+    "savePct": 40.7,
+    "exactMinPct": 78.08,
+    "alphaMax": 0,
+    "alphaDiffPxMax": 0,
+    "rgbMaxVisible": 8,
+    "light174": {
+      "rmseMax": 0.24,
+      "ssimMin": 0.9998,
+      "dEmax": 2.56,
+      "dEp999Max": 1.6,
+      "over5Max": 0
+    },
+    "dark174": {
+      "rmseMax": 0.21,
+      "ssimMin": 0.9999,
+      "dEmax": 2.02,
+      "dEp999Max": 1.19,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 0.24,
+      "ssimMin": 0.9998,
+      "dEmax": 2.2
+    },
+    "dark160": {
+      "rmseMax": 0.21,
+      "ssimMin": 0.9999,
+      "dEmax": 1.61
+    },
+    "covMax": 0.023
+  },
+  "palette-q95": {
+    "totalKB": 68.4,
+    "origKB": 227.4,
+    "savePct": 69.9,
+    "exactMinPct": 14.39,
+    "alphaMax": 0,
+    "alphaDiffPxMax": 0,
+    "rgbMaxVisible": 36,
+    "light174": {
+      "rmseMax": 0.75,
+      "ssimMin": 0.9991,
+      "dEmax": 5.98,
+      "dEp999Max": 3.34,
+      "over5Max": 2
+    },
+    "dark174": {
+      "rmseMax": 0.63,
+      "ssimMin": 0.9994,
+      "dEmax": 4.86,
+      "dEp999Max": 2.32,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 0.88,
+      "ssimMin": 0.9987,
+      "dEmax": 6.08
+    },
+    "dark160": {
+      "rmseMax": 0.74,
+      "ssimMin": 0.9992,
+      "dEmax": 4.45
+    },
+    "covMax": 0.065
+  },
+  "palette-q90": {
+    "totalKB": 49.9,
+    "origKB": 227.4,
+    "savePct": 78,
+    "exactMinPct": 23.28,
+    "alphaMax": 0,
+    "alphaDiffPxMax": 0,
+    "rgbMaxVisible": 67,
+    "light174": {
+      "rmseMax": 1.08,
+      "ssimMin": 0.9978,
+      "dEmax": 6.36,
+      "dEp999Max": 4.46,
+      "over5Max": 11
+    },
+    "dark174": {
+      "rmseMax": 0.91,
+      "ssimMin": 0.9986,
+      "dEmax": 4.89,
+      "dEp999Max": 3.01,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 1.28,
+      "ssimMin": 0.9971,
+      "dEmax": 7.03
+    },
+    "dark160": {
+      "rmseMax": 1.07,
+      "ssimMin": 0.9981,
+      "dEmax": 4.68
+    },
+    "covMax": 0.074
+  },
+  "palette-q95-trim": {
+    "totalKB": 61.8,
+    "origKB": 227.4,
+    "savePct": 72.8,
+    "exactMinPct": 15.58,
+    "alphaMax": 255,
+    "alphaDiffPxMax": 2376,
+    "rgbMaxVisible": 179,
+    "light174": {
+      "rmseMax": 0.65,
+      "ssimMin": 0.9991,
+      "dEmax": 5.98,
+      "dEp999Max": 3.24,
+      "over5Max": 2
+    },
+    "dark174": {
+      "rmseMax": 0.56,
+      "ssimMin": 0.9994,
+      "dEmax": 4.86,
+      "dEp999Max": 2.26,
+      "over5Max": 0
+    },
+    "light160": {
+      "rmseMax": 0.79,
+      "ssimMin": 0.9987,
+      "dEmax": 6.32
+    },
+    "dark160": {
+      "rmseMax": 0.66,
+      "ssimMin": 0.9992,
+      "dEmax": 4.45
+    },
+    "covMax": 0.068
+  }
+}
