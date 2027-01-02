@@ -4,6 +4,7 @@
 - **P2(정책)**: 현장 수납 수강권의 회원 셀프 환불 허용 여부 결정(돈은 반환되지 않는데 수강권 회수·환불 매출 기록).
 - **P2(도입 제약, 별도 설계)**: 앱 계정 없는 회원 등록·일괄 이관, 남은 횟수 수정·오지급 회수 UI, 수업 시간·장소 변경 알림.
 - **P3**: 서버의 시작 전 출석 허용, `admin_cancel_reservation` 대기 미승급, `saveRolePermissions` 비원자적. 실기기 QA 전 항목 NOT TESTED.
+- **P1(저장된 XSS 방어 심층화, 2027-01-02)**: 수정 PR 병합·배포 후, 운영의 기존 공지/답글/센터 소개 값에 위험 HTML 이 있는지 읽기 전용으로 점검(`docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`). #346(지연 로딩)은 이 수정 병합 후 재검토.
 - **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
 
