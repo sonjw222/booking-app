@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — 주문 selected_size 서버 검증 v2 SQL 세트 (`sql/selected-size-20270102`, 제안 SQL만 — 운영 미적용, Draft)
+- 옛 제안(20261109)의 NULL 원소 우회·공백 저장 결함을 고친 새 파일(적용/preflight/verify/rollback). 옛 파일은 재실행 금지. 임시 PG 시나리오 실측, 상세 `docs/qa/production-readiness-20270102/SELECTED_SIZE_VALIDATION.md`.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
