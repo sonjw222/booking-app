@@ -351,7 +351,7 @@ function MembersContent() {
   const canGrantPass = canDo("customer.member.issue_pass") && canDo("pass.payment.create");
   // 수강권 만료일 연장은 전용 권한(오너는 자동 통과). pass_detail/issue_pass만으로는 서버가 거부한다(RPC + expires_at 가드 트리거).
   const canExtendExpiry = canDo(EXPIRY_PERMISSION_KEY);
-  const canRecordRefund = canDo("pass.payment.delete");
+  const canRecordRefund = canDo("pass.refund.record");
   const canExportMembers = canDo("customer.member.export");
   const canViewPhone = canDo("customer.member.phone");
   const canViewMemo = canDo("customer.memo.view");

@@ -40,7 +40,7 @@ async function world({ fixed = true } = {}) {
     await db.exec(`insert into center_roles (id, center_id, name, is_owner) values ('${id(n)}','${center}','r${n}',${owner}); insert into manager_centers (id, account_id, center_id, role_id, status) values ('${id(n + 20)}','${acc}','${center}','${id(n)}','active');`);
     for (const p of perms) await db.exec(`insert into role_permissions (role_id, permission_key) values ('${id(n)}','${p}')`);
   };
-  await role(30, C, true, ACC.owner, []); await role(31, C, false, ACC.clerk, ['pass.payment.delete']); await role(32, C, false, ACC.noperm, ['pass.payment.create']); await role(33, OTHER, true, ACC.otherOwner, []);
+  await role(30, C, true, ACC.owner, []); await role(31, C, false, ACC.clerk, ['pass.refund.record']); await role(32, C, false, ACC.noperm, ['pass.payment.delete', 'pass.payment.create']); await role(33, OTHER, true, ACC.otherOwner, []);
 
   let seq = 100;
   const w = {
@@ -48,17 +48,20 @@ async function world({ fixed = true } = {}) {
     as: (k) => db.query(`select set_config('app.account_id', $1, false)`, [ACC[k]]),
     rows: async (q, p) => (await db.query(q, p)).rows,
     /** 수강권 + 결제. provider/order 로 직접결제·PG 를 구분 */
-    async pass({ amount = 100000, provider = null, order = null, remaining = 10, center = C } = {}) {
+    async pass({ amount = 100000, provider = null, order = null, remaining = 10, center = C, method = 'cash', point = 0, unpaid = 0 } = {}) {
       const m = id(++seq);
       await db.exec(`insert into memberships (id, profile_id, center_id, product_name, pass_type, total_count, remaining_count, status) values ('${m}','${PROF}','${center}','p','count',10,${remaining},'active')`);
       let orderId = 'null';
       if (order) { orderId = `'${id(++seq)}'`; await db.exec(`insert into orders (id, center_id, profile_id, product_name, amount, status, payment_provider) values (${orderId},'${center}','${PROF}','p',${amount},'done',${order.provider ? `'${order.provider}'` : 'null'})`); }
-      await db.exec(`insert into payments (center_id, profile_id, membership_id, sale_type, revenue_category, total_amount, status, payment_provider, order_id) values ('${center}','${PROF}','${m}','new','membership',${amount},'paid',${provider ? `'${provider}'` : 'null'},${orderId})`);
+      await db.exec(`insert into payments (center_id, profile_id, membership_id, sale_type, revenue_category, ${method}_amount, point_amount, total_amount, unpaid_amount, status, payment_provider, order_id) values ('${center}','${PROF}','${m}','new','membership',${amount - point},${point},${amount},${unpaid},'paid',${provider ? `'${provider}'` : 'null'},${orderId})`);
       return m;
     },
     try: async (q, p) => { try { return (await db.query(q, p)).rows[0]; } catch (e) { return e.message; } },
     self: (m) => w.try(`select refund_as($1,$2) r`, [m, ACC.member]),
-    center: (m, amount, reason = '회원 요청') => w.try(`select center_refund_membership($1,$2,$3) r`, [m, amount, reason]),
+    center: (m, cash, { transfer = 0, card = 0, direct = 0, reason = '회원 요청', req = id(++seq), ack = false } = {}) =>
+      w.try(`select center_refund_membership($1,$2,$3,$4,$5,$6,$7,$8) r`, [m, cash, transfer, card, direct, reason, req, ack]),
+    preview: (m) => w.try(`select center_refund_preview($1) r`, [m]),
+    sums: async (m) => (await w.rows(`select sum(cash_amount)::int cash, sum(transfer_amount)::int transfer, sum(card_amount)::int card, sum(direct_amount)::int direct, sum(total_amount)::int total, sum(unpaid_amount)::int unpaid from payments where membership_id=$1`, [m]))[0],
     state: async (m) => (await w.rows(`select status, remaining_count, (select coalesce(sum(total_amount),0)::int from payments where membership_id=$1) net from memberships where id=$1`, [m]))[0],
   };
   return w;
@@ -84,47 +87,102 @@ test('수정 후: 직접결제 셀프 환불은 거절(상태·매출 불변), m
   assert.equal((await w.self(await w.pass({ amount: 0 }))).r.refunded, true);
 });
 
-test('센터 환불 기록: 권한·센터 격리', async () => {
+test('권한: 전용 키만 허용 — 결제 삭제 권한·명시적 deny·비활성·타 센터·회원은 거절, 역할에 자동 부여되지 않는다', async () => {
   const w = await world(); const m = await w.pass();
-  for (const who of ['noperm', 'otherOwner', 'member']) { await w.as(who); assert.match(await w.center(m, 100000), /권한이 없거나/, who); }
-  assert.deepEqual(await w.state(m), { status: 'active', remaining_count: 10, net: 100000 });
-  await w.as('clerk'); assert.equal((await w.center(m, 100000)).r.refunded, true);
+  assert.equal((await w.rows(`select count(*)::int c from role_permissions where permission_key='pass.refund.record' and role_id <> '${id(31)}'`))[0].c, 0);
+  for (const who of ['noperm', 'otherOwner', 'member']) { await w.as(who); assert.match(await w.center(m, 100000), /권한이 없거나/, who); assert.match(await w.preview(m), /권한이 없거나/, who); }
+  await w.db.exec(`insert into account_center_permissions (manager_center_id, permission_key, grant_type) values ('${id(51)}','pass.refund.record','deny')`);
+  await w.as('clerk'); assert.match(await w.center(m, 100000), /권한이 없거나/);
+  await w.db.exec(`delete from account_center_permissions; update manager_centers set status='pending' where id='${id(51)}'`);
+  assert.match(await w.center(m, 100000), /권한이 없거나/);
+  await w.db.exec(`update manager_centers set status='active' where id='${id(51)}'`);
+  assert.equal((await w.center(m, 100000)).r.refunded, true);
   await w.as('owner'); assert.equal((await w.center(await w.pass(), 100000)).r.refunded, true);
 });
 
-test('전액·부분·0원 환불, 반복 요청, 감사 기록', async () => {
+test('장부: 수단별·총매출·미수금이 실제 돌려준 방법대로 맞는다(전액·잔액 정산·복수 수단·포인트 제외)', async () => {
   const w = await world(); await w.as('owner');
   const full = await w.pass({ order: {} });
   assert.equal((await w.center(full, 100000)).r.benefitsRestored, true);
+  assert.deepEqual(await w.sums(full), { cash: 0, transfer: 0, card: 0, direct: 0, total: 0, unpaid: 0 });
   assert.deepEqual(await w.state(full), { status: 'refunded', remaining_count: 0, net: 0 });
-  assert.match(await w.center(full, 100000), /이미 환불/);   // 응답 유실 후 재시도해도 이중 기록 없음
-  const used = await w.pass({ order: {}, remaining: 6 });
-  assert.equal((await w.center(used, 60000)).r.benefitsRestored, false);   // 사용분 있음 → 쿠폰·포인트 복구 안 함
-  assert.deepEqual(await w.state(used), { status: 'refunded', remaining_count: 0, net: 40000 });
-  const none = await w.pass();
-  assert.equal((await w.center(none, 0, '환불금 없이 회수 합의')).r.refunded, true);
-  assert.equal((await w.state(none)).net, 100000);
-  assert.deepEqual((await w.rows(`select paid_amount, refund_amount, actor_account_id from membership_refund_records order by refund_amount`)).map((r) => r.refund_amount), [0, 60000, 100000]);
-  assert.equal((await w.rows(`select count(*)::int c from restored_points`))[0].c, 1);
+
+  const part = await w.pass({ order: {}, remaining: 6, method: 'direct' });
+  assert.equal((await w.center(part, 0, { direct: 60000 })).r.benefitsRestored, false);
+  assert.deepEqual(await w.sums(part), { cash: 0, transfer: 0, card: 0, direct: 40000, total: 40000, unpaid: 0 });
+
+  const other = await w.pass({ method: 'card' });   // 카드로 받고 계좌이체로 돌려줌 — 실제 흐름을 그대로 남긴다
+  await w.center(other, 0, { transfer: 30000, card: 20000 });
+  assert.deepEqual(await w.sums(other), { cash: 0, transfer: -30000, card: 80000, direct: 0, total: 50000, unpaid: 0 });
+
+  const points = await w.pass({ amount: 100000, point: 30000 });
+  assert.equal((await w.preview(points)).r.paid, 70000);
+  assert.match(await w.center(points, 70001), /실제 받은 금액/);
+  assert.equal((await w.center(points, 70000)).r.refunded, true);
 });
 
-test('거절: 금액 초과·음수·사유 없음·PG 결제·무료 지급·예정 예약, 실패 시 아무것도 바뀌지 않는다', async () => {
+test('미수금: 확인 없이는 거절, 확인하면 미수금은 그대로. 미수금 회수 행까지 합쳐 상한 계산', async () => {
+  const w = await world(); await w.as('owner');
+  const m = await w.pass({ amount: 40000, unpaid: 60000 });
+  await w.db.exec(`insert into payments (center_id, profile_id, membership_id, sale_type, revenue_category, cash_amount, total_amount, unpaid_amount, status) values ('${C}','${PROF}','${m}','unpaid_pay','membership',20000,20000,0,'paid'); update payments set unpaid_amount=40000 where membership_id='${m}' and sale_type='new'`);
+  assert.equal((await w.preview(m)).r.paid, 60000);
+  assert.match(await w.center(m, 60001, { ack: true }), /실제 받은 금액/);
+  assert.match(await w.center(m, 60000), /미수금/);
+  assert.equal((await w.center(m, 60000, { ack: true })).r.refunded, true);
+  assert.deepEqual(await w.sums(m), { cash: 0, transfer: 0, card: 0, direct: 0, total: 0, unpaid: 40000 });
+  assert.equal((await w.rows(`select unpaid_at_refund from membership_refund_records`))[0].unpaid_at_refund, 40000);
+});
+
+test('재시도: 같은 요청은 처음 결과를 돌려주고 한 번만 기록, 내용이 다르면 거절, 새 요청은 이미 환불', async () => {
+  const w = await world(); await w.as('owner'); const m = await w.pass(); const req = id(7000);
+  assert.equal((await w.center(m, 100000, { req })).r.replayed, false);
+  assert.deepEqual((await w.center(m, 100000, { req })).r, { refunded: true, amount: 100000, paid: 100000, benefitsRestored: false, replayed: true });
+  assert.match(await w.center(m, 5000, { req }), /다른 내용/);
+  assert.match(await w.center(m, 100000), /이미 환불/);
+  assert.equal((await w.sums(m)).total, 0);
+});
+
+test('거절: 0원·음수·상한·사유·PG·결제 없음·기존 환불 행·진행 중 수업, 아무것도 바뀌지 않는다', async () => {
   const w = await world(); await w.as('owner'); const m = await w.pass();
-  for (const [amt, reason, re] of [[100001, '회원 요청', /까지예요/], [-1, '회원 요청', /까지예요/], [1000, ' ', /사유/]]) assert.match(await w.center(m, amt, reason), re);
+  assert.match(await w.center(m, 0), /금액 없이/);
+  assert.match(await w.center(m, -1), /0 이상/);
+  assert.match(await w.center(m, 100001), /실제 받은 금액/);
+  assert.match(await w.center(m, 1000, { reason: ' ' }), /사유/);
   assert.match(await w.center(await w.pass({ provider: 'toss' }), 1000), /온라인 결제/);
   assert.match(await w.center(await w.pass({ order: { provider: 'nicepay' } }), 1000), /온라인 결제/);
-  assert.match(await w.center(await w.pass({ amount: 0 }), 0), /결제 금액이 없는/);
-  const cls = id(900);
-  await w.db.exec(`insert into classes (id, center_id, title, start_time, end_time, capacity) values ('${cls}','${C}','t',now()+interval '1 day',now()+interval '25 hours',5); insert into reservations (class_id, profile_id, membership_id, status) values ('${cls}','${PROF}','${m}','confirmed')`);
-  assert.match(await w.center(m, 1000), /예정 예약/);
+  assert.match(await w.center(await w.pass({ amount: 0 }), 100), /받은 금액이 없는/);
+  const manual = await w.pass();
+  await w.db.exec(`insert into payments (center_id, profile_id, membership_id, sale_type, revenue_category, total_amount, status) values ('${C}','${PROF}','${manual}','refund','membership',-100,'paid')`);
+  assert.match(await w.center(manual, 1000), /이미 환불 기록/);
+  const cls = id(900);   // 이미 시작했지만 끝나지 않은 수업
+  await w.db.exec(`insert into classes (id, center_id, title, start_time, end_time, capacity) values ('${cls}','${C}','t',now()-interval '10 min',now()+interval '50 min',5); insert into reservations (class_id, profile_id, membership_id, status) values ('${cls}','${PROF}','${m}','confirmed')`);
+  assert.match(await w.center(m, 1000), /예약이나 대기/);
   assert.deepEqual(await w.state(m), { status: 'active', remaining_count: 10, net: 100000 });
+});
+
+test('기록 생성이 실패하면 전체 rollback', async () => {
+  const w = await world(); await w.as('owner'); const m = await w.pass();
+  await w.db.exec(`create function public.boom() returns trigger language plpgsql as $$ begin raise exception 'boom'; end $$; create trigger boom before insert on membership_refund_records for each row execute function boom()`);
+  assert.match(await w.center(m, 1000), /boom/);
+  assert.deepEqual(await w.state(m), { status: 'active', remaining_count: 10, net: 100000 });
+});
+
+test('환불된 수강권에는 새 예약·대기가 생기지 않는다. 취소 등 다른 변경은 통과', async () => {
+  const w = await world(); await w.as('owner'); const m = await w.pass(); const cls = id(901);
+  await w.db.exec(`insert into classes (id, center_id, title, start_time, end_time, capacity) values ('${cls}','${C}','t',now()+interval '1 day',now()+interval '25 hours',5); insert into reservations (id, class_id, profile_id, membership_id, status) values ('${id(902)}','${cls}','${PROF}','${m}','cancelled')`);
+  assert.equal((await w.center(m, 100000)).r.refunded, true);
+  for (const st of ['confirmed', 'waitlisted']) await assert.rejects(w.db.exec(`insert into reservations (class_id, profile_id, membership_id, status) values ('${cls}','${PROF}','${m}','${st}')`), /환불된 수강권/);
+  await assert.rejects(w.db.exec(`update reservations set status='confirmed' where id='${id(902)}'`), /환불된 수강권/);
+  await w.db.exec(`update reservations set status='cancelled' where id='${id(902)}'`);
 });
 
 test('적용 SQL 의 권한·재실행·rollback', async () => {
   const w = await world();
-  const priv = (await w.rows(`select has_function_privilege('anon','center_refund_membership(uuid,integer,text)','execute') a, has_function_privilege('authenticated','center_refund_membership(uuid,integer,text)','execute') b, has_table_privilege('authenticated','membership_refund_records','insert') c`))[0];
+  const priv = (await w.rows(`select has_function_privilege('anon','center_refund_membership(uuid,integer,integer,integer,integer,text,uuid,boolean)','execute') a, has_function_privilege('authenticated','center_refund_membership(uuid,integer,integer,integer,integer,text,uuid,boolean)','execute') b, has_table_privilege('authenticated','membership_refund_records','insert') c`))[0];
   assert.deepEqual(priv, { a: false, b: true, c: false });
   await assert.rejects(w.db.exec(FIX), /작성 기준과 다른 정의/);
   await w.db.exec('rollback'); await w.db.exec(ROLLBACK);
   assert.equal((await w.self(await w.pass())).r.refunded, true);
+  await w.db.exec(read('rollback_add_center_refund_record_20270102.sql'));
+  assert.equal((await w.rows(`select to_regprocedure('center_refund_preview(uuid)') p, to_regclass('membership_refund_records')::text t`))[0].t, 'membership_refund_records');
 });

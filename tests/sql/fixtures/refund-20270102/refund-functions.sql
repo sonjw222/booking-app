@@ -39,3 +39,6 @@ $function$;
 
 -- _refund_membership_core 의 NICEPAY 취소 확인 가드가 읽는 테이블(여기서는 사용하는 컬럼만)
 create table public.nicepay_pg_cancels (pg_tid text, cancel_amount int);
+
+-- 권한 카탈로그(운영과 같은 컬럼) — 새 권한 키 INSERT 대상
+create table public.permissions (key text primary key, category text not null, parent_key text, label text not null, description text, sort_order int);
