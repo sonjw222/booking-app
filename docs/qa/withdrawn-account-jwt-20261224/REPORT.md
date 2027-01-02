@@ -45,3 +45,25 @@
 
 ## 7. 적용 절차 제안(승인 필요 — 이 PR 에서는 적용하지 않음)
 1. precheck SQL → 전부 ok  2. fix SQL 실행  3. verify SQL → 전부 ok  4. 일반 로그인·예약·마이페이지·관리자 화면 응답 확인  5. 문제 시 rollback SQL.
+
+## 2027-01-02 보강 (안전장치·추가 검증) — 여전히 Draft·미적용
+### 변경
+- `fix`: 한 트랜잭션에서 ① **드리프트 가드**(운영 `md5(prosrc)` = `e10c7cec…`, SECURITY DEFINER·search_path·소유자 postgres·반환형 uuid·ACL 까지 확인, 다르면 중단) ② 적용 전 상태를 임시 테이블에 기록 ③ `create or replace`(소유자·ACL 유지) ④ **사후 검증**(새 본문 해시 `6ad0a62e…`, 소유자/SECURITY DEFINER/search_path/변동성/반환형/ACL 이 적용 전과 동일, 존재하지 않는 uid → NULL, 정상 계정 → 자기 계정, 탈퇴 계정 → NULL). 검증이 하나라도 어긋나면 예외 → 전체 롤백. 스모크는 트랜잭션 로컬 claim 으로 하며 행 내용을 출력하지 않는다.
+- `rollback`: 현재 본문이 새 본문일 때만 실행, 운영 원본 본문을 복원한 뒤 해시(`e10c7cec…`)·ACL 을 검증. 운영 본문은 **CRLF 줄바꿈**이라 붙여넣기에서 줄바꿈이 바뀌어도 되도록 CR 을 지운 뒤 CRLF 로 복원한다.
+- `precheck`/`verify`: 문자열 검색 대신 해시·속성·ACL 비교. precheck 에 "권한 흔적을 가진 탈퇴 계정 수"(참고값) 추가.
+
+### 추가 검증 결과
+| 항목 | 결과 |
+|---|---|
+| PGlite 단위 시나리오(정상·탈퇴·오너·스태프·플랫폼 관리자·병합·연결 ID·무 JWT) | 11/11 통과(드리프트 가드, ACL·소유자 보존, 정확 롤백 및 재롤백 중단, 트랜잭션 원자성 신규) |
+| 운영 동기화 baseline(#349 델타 적용본) 위에서 precheck → fix → verify → rollback → 재적용 | 전부 통과, 롤백 후 해시 `e10c7cec…` 복원 |
+| 같은 baseline 의 실제 RLS(`profiles`) | 탈퇴 JWT: 적용 전 자기 프로필 1건 조회 → 적용 후 0건. 정상 JWT 영향 없음 |
+| my_account_id 를 직접 쓰는 정책 수(실측) | 36 (S1 추정과 일치) |
+
+### 남은 경로와 판단
+- `auth.uid()` 를 직접 쓰는 SECURITY DEFINER 함수 22개를 본문으로 분류: 12개는 `my_account_id`/`has_permission` 등 헬퍼도 함께 사용(차단됨), 나머지는 주로 트리거 가드·"로그인 여부" 확인이다. `set_order_depositor_name` 은 `my_profile_ids()` 로 소유권을 확인하므로 차단됨. **로그인 여부만 확인하는 함수**(`center_accepts_bank_transfer`, `class_trainer_names`)는 탈퇴 JWT 로 만료 시점까지 호출 가능하지만 노출 정보는 센터 공개 수준이다(낮음, 이번 초안 범위 밖).
+- `_account_id_for_auth(uuid)`(pg_order_context·pg_refund_* 계열)는 같은 해석 로직이지만 service_role 전용이며 서버가 GoTrue 로 검증한 uid 만 넘긴다(탈퇴 사용자는 GoTrue `user_not_found` 403). 이번 초안에는 넣지 않았다 — 필요하면 별도 승인 항목.
+- Storage 정책: 실측 정책 조회(`my_account_id`/`has_permission` 직접 참조)에서 storage 스키마는 0건. 다른 경로(`storage.foldername`/버킷 규칙) 위주라 이번 변경의 영향 없음으로 보지만, 실제 Storage API 로는 **NOT TESTED**.
+- OAuth 로그인/신규 가입·프로필 자동 복구: 신규 auth uid 는 `accounts` 행이 없으면 원래도 NULL 이며(가입 중 `accounts` INSERT RLS 는 `auth_id = auth.uid()` 기반) 이번 변경 경로 밖 — 격리 스택 E2E(가입 스펙)로 확인 필요(**NOT TESTED**, CI 에서 S2 baseline 위에 이 SQL 을 적용한 실행은 미수행).
+- 성능: 정책마다 호출되는 함수라 계정 PK 조회(`exists`)가 1회 늘어난다. 운영 `explain (analyze)` 비교 쿼리를 verify 파일 주석에 넣어 두었다. 실측은 **NOT TESTED**.
+- **정책 결정은 여전히 승인 대상**: 마지막 센터 오너의 탈퇴 허용 여부, 탈퇴 시 센터 역할·관리자 플래그 자동 제거.

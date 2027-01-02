@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — #323 SQL 안전장치 보강 (`security/withdrawn-account-jwt-20261224`, 문서·테스트·미적용 SQL 초안만 — 운영 DB 변경 없음, Draft)
+- my_account_id 차단 초안: 운영 본문 해시 드리프트 가드, 적용+사후 검증 단일 트랜잭션(어긋나면 전체 롤백), 소유자·ACL·search_path 보존 검증, 운영 원본(CRLF) 해시 복원 롤백. 테스트 11개(드리프트·원자성·롤백 포함), 운영 동기화 baseline 위 실제 RLS 확인.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
