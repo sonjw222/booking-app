@@ -5,12 +5,15 @@ import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { loadOrCreateManifest, register, removeIfOwned } from '../../scripts/qa/dockerSafeStack.mjs';
+import { sessionLabels } from '../../scripts/qa/dockerResourceGuard.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const CONTAINER = process.env.RACE_CONTAINER || 'fixsprint-race-pg';
 export const PORT = process.env.RACE_PORT || '54720';
 export const IMAGE = process.env.RACE_IMAGE || 'public.ecr.aws/supabase/postgres:17.6.1.165';
 const DB = 'qa';
+const STACK = `race-${CONTAINER}`;
 const dk = (args, opts = {}) => execFileSync('docker', args, { encoding: 'utf8', ...opts });
 
 export function psqlOnce(sql, { user = 'supabase_admin', check = true, stop = true } = {}) {
@@ -21,8 +24,11 @@ export function psqlOnce(sql, { user = 'supabase_admin', check = true, stop = tr
 export const q1 = sql => psqlOnce(sql);
 
 export function startContainer() {
-  try { dk(['rm', '-f', CONTAINER], { stdio: 'ignore' }); } catch { /* 없음 */ }   // 본인(고유 이름) 컨테이너만
-  dk(['run', '-d', '--name', CONTAINER, '-e', 'POSTGRES_PASSWORD=race_local_only', '-e', `POSTGRES_DB=${DB}`, '-p', `127.0.0.1:${PORT}:5432`, IMAGE]);
+  // 같은 이름의 컨테이너가 있으면 "소유 입증된 경우에만" 지운다(라벨+manifest). 남의 것이면 삭제하지 않고 중단.
+  const pre = removeIfOwned(STACK, 'container', CONTAINER);
+  if (!pre.ok) throw new Error(`기존 ${CONTAINER} 컨테이너를 이 스택 소유로 입증하지 못해 삭제하지 않습니다: ${pre.msg}`);
+  register(STACK, 'container', CONTAINER);
+  dk(['run', '-d', ...sessionLabels(loadOrCreateManifest(STACK).runId), '--name', CONTAINER, '-e', 'POSTGRES_PASSWORD=race_local_only', '-e', `POSTGRES_DB=${DB}`, '-p', `127.0.0.1:${PORT}:5432`, IMAGE]);
   // supabase 이미지는 init 중 postgres 를 한 번 재시작한다 → 연속 3회(1초 간격) 접속 성공을 확인한 뒤에만 진행
   let okRun = 0;
   for (let i = 0; i < 180 && okRun < 3; i++) {
@@ -31,7 +37,7 @@ export function startContainer() {
   }
   if (okRun < 3) throw new Error('컨테이너 준비 시간 초과');
 }
-export function stopContainer() { try { dk(['rm', '-f', '-v', CONTAINER], { stdio: 'ignore' }); } catch { /* 이미 없음 */ } }
+export function stopContainer() { const r = removeIfOwned(STACK, 'container', CONTAINER); if (!r.ok) console.error(`[docker-safe] ${CONTAINER} 정리 거부: ${r.msg}`); }
 
 // tests/rls-real/run.sh 의 적용 순서(저장소 SQL 그대로)를 파싱해 재사용한다. 오류는 run.sh 와 같이 무시(구버전 파일 재적용 실패 허용).
 export function applyRepoSchema() {
