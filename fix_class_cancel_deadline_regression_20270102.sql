@@ -281,4 +281,20 @@ begin
     );
 end;
 $function$;
+do $post$
+begin
+  if not exists (select 1 from pg_proc where proname='create_class_safe' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = '753dd7f8d442102e01601ba09862af46') then
+    raise exception 'create_class_safe: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+  if not exists (select 1 from pg_proc where proname='create_recurring_classes_safe' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = '92aed4860252a44f57103c378ae23d43') then
+    raise exception 'create_recurring_classes_safe: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+  if not exists (select 1 from pg_proc where proname='update_class_safe' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = '04ab436d5f6c7ee0b335838b23963111') then
+    raise exception 'update_class_safe: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+end
+$post$;
 commit;

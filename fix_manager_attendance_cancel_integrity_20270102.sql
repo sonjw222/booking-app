@@ -168,6 +168,11 @@ begin
         raise exception '이미 취소된 예약이에요';
     end if;
 
+    -- 출석/노쇼로 처리된 예약을 회원이 취소하면 횟수 복구 없이 출결 기록만 사라진다 — 센터에서 정정해야 한다.
+    if v_res.status in ('attended', 'no_show') then
+        raise exception '이미 출결 처리된 예약은 취소할 수 없어요. 센터에 문의해주세요';
+    end if;
+
     select *
     into v_class
     from classes
@@ -376,4 +381,16 @@ begin
     );
 end;
 $function$;
+do $post$
+begin
+  if not exists (select 1 from pg_proc where proname='manager_set_attendance' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = 'a81e23a5053dd083d7d7b396ede6657d') then
+    raise exception 'manager_set_attendance: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+  if not exists (select 1 from pg_proc where proname='cancel_reservation' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = '815d43d798e9ffc112d529f4d6820a8f') then
+    raise exception 'cancel_reservation: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+end
+$post$;
 commit;

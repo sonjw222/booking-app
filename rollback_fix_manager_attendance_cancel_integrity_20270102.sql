@@ -1,6 +1,16 @@
 -- 미차감 예약 취소 시 횟수 증가 + 스태프 취소 시 대기자 미승격
 -- 롤백(적용 전 정의 복원) · 2027-01-02 파일럿 QA · **승인 전 운영 적용 금지**
 begin;
+do $guard$
+begin
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='manager_set_attendance' and pronamespace='public'::regnamespace) is distinct from 'a81e23a5053dd083d7d7b396ede6657d' then
+    raise exception 'manager_set_attendance: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='cancel_reservation' and pronamespace='public'::regnamespace) is distinct from '815d43d798e9ffc112d529f4d6820a8f' then
+    raise exception 'cancel_reservation: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+end
+$guard$;
 CREATE OR REPLACE FUNCTION public.manager_set_attendance(p_reservation_id uuid, p_status text)
  RETURNS json
  LANGUAGE plpgsql

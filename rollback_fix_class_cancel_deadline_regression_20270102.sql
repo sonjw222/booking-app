@@ -1,6 +1,19 @@
 -- 수업에 센터 취소 마감이 적용되지 않는 회귀(coalesce(cancel_deadline_min,0) 재유입)
 -- 롤백(적용 전 정의 복원) · 2027-01-02 파일럿 QA · **승인 전 운영 적용 금지**
 begin;
+do $guard$
+begin
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='create_class_safe' and pronamespace='public'::regnamespace) is distinct from '753dd7f8d442102e01601ba09862af46' then
+    raise exception 'create_class_safe: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='create_recurring_classes_safe' and pronamespace='public'::regnamespace) is distinct from '92aed4860252a44f57103c378ae23d43' then
+    raise exception 'create_recurring_classes_safe: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='update_class_safe' and pronamespace='public'::regnamespace) is distinct from '04ab436d5f6c7ee0b335838b23963111' then
+    raise exception 'update_class_safe: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+end
+$guard$;
 CREATE OR REPLACE FUNCTION public.create_class_safe(p_center_id uuid, p_title text, p_description text, p_start_time timestamp with time zone, p_end_time timestamp with time zone, p_capacity integer, p_allow_goods boolean, p_room_id uuid, p_cancel_deadline_min integer, p_booking_deadline_min integer, p_class_format text, p_pass_selection_mode text, p_allow_cancel boolean DEFAULT true)
  RETURNS uuid
  LANGUAGE plpgsql

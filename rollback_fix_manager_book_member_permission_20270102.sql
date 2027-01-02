@@ -1,6 +1,13 @@
 -- 보강 예약(manager_book_member)에 권한 키·센터 회원 확인이 없음
 -- 롤백(적용 전 정의 복원) · 2027-01-02 파일럿 QA · **승인 전 운영 적용 금지**
 begin;
+do $guard$
+begin
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where proname='manager_book_member' and pronamespace='public'::regnamespace) is distinct from 'ca2d8179fc07ef6733673d9431f59d31' then
+    raise exception 'manager_book_member: 적용 SQL 결과와 다른 정의예요. 되돌리지 말고 다시 비교하세요';
+  end if;
+end
+$guard$;
 CREATE OR REPLACE FUNCTION public.manager_book_member(p_class_id uuid, p_profile_id uuid, p_membership_id uuid DEFAULT NULL::uuid, p_deduct boolean DEFAULT true)
  RETURNS json
  LANGUAGE plpgsql

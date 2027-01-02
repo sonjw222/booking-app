@@ -37,6 +37,16 @@ begin
         raise exception '이 센터의 회원이 아니에요';
     end if;
 
+    -- 탈퇴·휴면 회원은 직접배치(admin_assign_reservation)와 같은 권한이 있어야 한다.
+    if exists (
+        select 1 from profiles pr
+        join accounts a on a.id = pr.account_id
+        left join center_members cm on cm.center_id = v_class.center_id and cm.profile_id = pr.id
+        where pr.id = p_profile_id and (a.deactivated_at is not null or cm.status = 'dormant')
+    ) and not has_permission(v_class.center_id, 'customer.member.assign_any_status') then
+        raise exception '이용정지·탈퇴·휴면 회원은 이 권한이 있어야 예약할 수 있어요';
+    end if;
+
     select count(*) into v_existing
     from reservations
     where class_id = p_class_id
@@ -52,6 +62,12 @@ begin
         for update;
         if not found then
             raise exception '수강권을 찾을 수 없어요';
+        end if;
+        if v_mem.center_id is distinct from v_class.center_id then
+            raise exception '수업과 수강권의 센터가 일치하지 않아요';
+        end if;
+        if v_mem.status in ('refunded', 'transferred') then
+            raise exception '환불·양도된 수강권은 사용할 수 없어요';
         end if;
         if p_deduct and v_mem.remaining_count is not null and v_mem.remaining_count <= 0 then
             raise exception '남은 횟수가 없어요';
@@ -90,4 +106,12 @@ begin
     );
 end;
 $function$;
+do $post$
+begin
+  if not exists (select 1 from pg_proc where proname='manager_book_member' and pronamespace='public'::regnamespace and prosecdef and proconfig is not null
+                  and md5(replace(prosrc, chr(13), '')) = 'ca2d8179fc07ef6733673d9431f59d31') then
+    raise exception 'manager_book_member: 적용 결과가 예상과 달라 전체를 취소합니다';
+  end if;
+end
+$post$;
 commit;
