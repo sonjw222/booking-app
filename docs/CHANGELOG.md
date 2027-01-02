@@ -2,6 +2,12 @@
 
 ## 2027-01-02 — #292 날짜 경계 재조사 (`test/kst-calendar-20270102`, SQL 회귀 테스트·문서 — 앱·DB 변경 없음, Draft)
 - 운영·옛 baseline 의 시간 판정 줄 동일 확인(드리프트 원인 가설 반증). KST 경계 RPC 테스트 17→34(취소 마감·수강권 만료·일일 한도의 월말/연말/윤년 경계, fixture +3h 메커니즘, 시각 인자 없음). 원인 미확정 — #292 OPEN. `docs/qa/kst-boundary-20270102/REPORT.md`.
+## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
+- `dockerSafeStack.mjs` 추가, `tests/rls-real/run.sh`·`tests/ui-real/run.sh`·`tests/real-concurrency/lib.mjs` 의 고정 이름 `docker rm -f` 를 소유 입증 삭제로 교체, 가드의 network rm 무검사 통과 수정. 테스트 34건.
+
+## 2027-01-02 — Docker/Colima 자원 보호 가드 + 사고 기록 (`fix/docker-resource-guard-20270102`, 스크립트·문서만 — 앱·SQL·호스트 변경 없음, Draft)
+- 2026-12-28 anonymous 볼륨 7개가 소유 미입증 상태로 삭제된 사고를 읽기 전용으로 조사(`docs/qa/production-readiness-20270102/COLIMA_VOLUME_INCIDENT.md`). 영향 없음으로 단정하지 않음.
+- `scripts/qa/dockerResourceGuard.mjs`(+테스트 22개): prune·`compose down -v`·`colima delete` 무조건 거부, 삭제는 세션 manifest + 라벨 일치 자원만. CLAUDE.md 14번 규칙 추가. 기존 헬퍼 적용은 TODO.
 
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
