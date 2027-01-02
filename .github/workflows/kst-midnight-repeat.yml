@@ -1,0 +1,56 @@
+name: KST midnight repeat (manual, isolated)
+# Issue #292 — "KST 21:00~00:10 에 시작한 CI 에서만 나던 실패"의 원인을 확정하기 위한 수동 반복 실행용 workflow.
+#  · workflow_dispatch 전용(자동 실행·schedule 없음 → 비용·동시 실행 부담 없음). 사람이 KST 23:00~00:10 창(UTC 14:00~15:10)에 눌러 반복 실행한다.
+#  · 러너 안의 일회용 Supabase 스택만 쓴다(공유 DEV·운영·Secrets 없음). Mac 시스템 시간은 바꾸지 않는다.
+#  · 시작 시각(UTC/KST)을 로그와 요약에 남겨, 실패가 창 안에서 났는지 창 밖에서 났는지 구분할 수 있다.
+#  · 기존 필수 CI 를 완화하지 않는다: test.yml 의 Integration job 은 그대로이고, 이것은 추가 관측용이다.
+on:
+  workflow_dispatch:
+    inputs:
+      repeats:
+        description: "같은 스위트를 연속 몇 번 돌릴지(1~6)"
+        default: "3"
+concurrency:
+  group: kst-midnight-repeat-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  repeat:
+    name: KST-sensitive integration repeat (isolated Supabase stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Start time (UTC / KST)
+        run: |
+          echo "start UTC: $(date -u +%FT%TZ)  KST: $(TZ=Asia/Seoul date +%FT%T%z)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Isolated Supabase (ephemeral local stack — no shared DEV, no secrets)
+        uses: ./.github/actions/isolated-supabase
+      - run: npm ci
+      - name: Run the KST-sensitive integration files repeatedly
+        run: |
+          n="${{ inputs.repeats }}"; case "$n" in [1-6]) ;; *) n=3;; esac
+          fail=0
+          for i in $(seq 1 "$n"); do
+            echo "::group::run $i — UTC $(date -u +%T) / KST $(TZ=Asia/Seoul date +%T)"
+            npx vitest run --config vitest.integration.config.ts \
+              tests/integration/auto-book-membership-security.test.ts \
+              tests/integration/class-cancel-deadline-override.test.ts \
+              tests/integration/class-trainers-and-pass-selection-mode.test.ts \
+              tests/integration/daily-book-limit-wiring.test.ts \
+              tests/integration/operational-settings-wiring.test.ts \
+              tests/integration/reservation-cancel-grace-period.test.ts \
+              tests/integration/month-boundary-kst.test.ts || fail=$((fail+1))
+            echo "::endgroup::"
+            echo "run $i 종료: UTC $(date -u +%T) / KST $(TZ=Asia/Seoul date +%T)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo "실패한 반복: $fail / $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$fail" = 0 ]
+      - name: Stop the isolated stack (always; nothing persists)
+        if: always()
+        run: supabase stop --no-backup --workdir isolated-supabase
