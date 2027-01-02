@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatestRequest } from "../../components/useLatestRequest";
 import { errMsg } from "../../components/errorMessage";
 import Link from "next/link";
 import SheetOverlay from "../../components/SheetOverlay";
@@ -181,6 +182,8 @@ export default function ClassManagePage() {
   const [assignPrefillMembershipId, setAssignPrefillMembershipId] = useState<string | null>(null);
   const [assignMemberSheet, setAssignMemberSheet] = useState(false);
   const [assignMembersList, setAssignMembersList] = useState<BookableMember[]>([]);
+  // 배정·보강 회원 목록: 센터를 바꾼 뒤 늦게 도착한 이전 센터의 응답이 새 목록을 덮지 않도록 한다.
+  const bookableRequest = useLatestRequest();
   const [assignKw, setAssignKw] = useState("");
   const [assignMenuFor, setAssignMenuFor] = useState<string | null>(null);
   type AssignConfirmState = {
@@ -475,7 +478,11 @@ export default function ClassManagePage() {
     if (!activeCenterId) return;
     setAssignKw("");
     setAssignMemberSheet(true);
-    fetchBookableMembers(activeCenterId).then(setAssignMembersList).catch((e: unknown) => setError(errMsg(e)));
+    setAssignMembersList([]);
+    const isLatest = bookableRequest.start();
+    fetchBookableMembers(activeCenterId)
+      .then((list) => { if (isLatest()) setAssignMembersList(list); })
+      .catch((e: unknown) => { if (isLatest()) setError(errMsg(e)); });
   }
 
   function pickAssignMember(m: BookableMember, prefillMembershipId: string | null = null) {
@@ -591,8 +598,12 @@ export default function ClassManagePage() {
     if (!activeCenterId) return;
     setBookPick(null); setBookMemId(null); setBookKw(""); setBookDeduct(true);
     setBookSheet(true);
-    try { setBookMembers(await fetchBookableMembers(activeCenterId)); }
-    catch (e) { setError(errMsg(e)); }
+    setBookMembers([]);
+    const isLatest = bookableRequest.start();
+    try {
+      const list = await fetchBookableMembers(activeCenterId);
+      if (isLatest()) setBookMembers(list);
+    } catch (e) { if (isLatest()) setError(errMsg(e)); }
   }
   async function handleBook() {
     if (!rosterClass || !bookPick) return;
