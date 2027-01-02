@@ -7,6 +7,7 @@
 import { omitKeys } from "./objectUtil";
 import type { CountTier } from "./selectableCount";
 import { fetchAllPages } from "./memberList";
+import { toCsv } from "./csv";
 import { supabase } from "./supabaseClient";
 import { one, queryOf, rowsOf, pageOf } from "./embed";
 
@@ -684,10 +685,9 @@ export async function fetchSaleProducts(centerId: string): Promise<SaleProduct[]
 
 // 매출 CSV 내보내기 (항목 선택)
 export function paymentsToCsv(rows: PaymentRow[], columns: string[]): string {
-  const SALE_LABEL: Record<string, string> = { new: "신규", renew: "재등록", refund: "환불", extra: "추가" };
   const ALL: Record<string, { label: string; get: (r: PaymentRow) => string }> = {
     profileName: { label: "회원", get: (r) => r.profileName },
-    saleType: { label: "구분", get: (r) => SALE_LABEL[r.saleType] ?? r.saleType },
+    saleType: { label: "구분", get: (r) => SALE_TYPE_LABEL[r.saleType] ?? r.saleType },
     productName: { label: "상품/수강권", get: (r) => r.productName ?? "" },
     paidAt: { label: "결제일", get: (r) => r.paidAt },
     trainerName: { label: "담당", get: (r) => r.trainerName ?? "" },
@@ -695,15 +695,13 @@ export function paymentsToCsv(rows: PaymentRow[], columns: string[]): string {
     cashAmount: { label: "현금", get: (r) => String(r.cashAmount) },
     transferAmount: { label: "계좌이체", get: (r) => String(r.transferAmount) },
     pointAmount: { label: "포인트", get: (r) => String(r.pointAmount) },
+    directAmount: { label: "직접결제", get: (r) => String(r.directAmount) },
     totalAmount: { label: "합계", get: (r) => String(r.totalAmount) },
     unpaidAmount: { label: "미수금", get: (r) => String(r.unpaidAmount) },
     memo: { label: "메모", get: (r) => r.memo ?? "" },
   };
   const cols = columns.filter((c) => ALL[c]);
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const header = cols.map((c) => esc(ALL[c].label)).join(",");
-  const body = rows.map((r) => cols.map((c) => esc(ALL[c].get(r))).join(",")).join("\n");
-  return "\uFEFF" + header + "\n" + body;
+  return toCsv(cols.map((c) => ALL[c].label), rows.map((r) => cols.map((c) => ALL[c].get(r))));
 }
 
 /*

@@ -22,6 +22,7 @@ import {
   membersToCsv, fetchMemberDetail, addMemberToCenter, sendAlimtalkToMembers, extendMembershipExpiry,
   type CenterMember, type Grade, type MemberDetailData,
 } from "../../../lib/members";
+import { csvDateStamp, exportCsvFile, safeFileName } from "../../../lib/csv";
 import { canSeeManagerMenu } from "../../../lib/roles";
 import { getMyAccountId } from "../../../lib/authAccount";
 import {
@@ -145,6 +146,7 @@ function MembersContent() {
   const [newGradeName, setNewGradeName] = useState("");
   const [newGradeColor, setNewGradeColor] = useState(GRADE_COLORS[0]);
   const [csvSheet, setCsvSheet] = useState(false);
+  const [csvScope, setCsvScope] = useState<"filtered" | "all">("filtered");
   const [csvCols, setCsvCols] = useState<string[]>(["name", "grade", "phone", "passName", "remainingCount", "expiresAt"]);
   // 알림톡 발송 — 목록에서 여러 명 선택하거나(선택 모드), 상세 시트에서 한 명만
   const [selectMode, setSelectMode] = useState(false);
@@ -518,21 +520,25 @@ function MembersContent() {
     finally { setBusy(false); }
   }
 
-  function handleCsvDownload() {
+  async function handleCsvDownload() {
     if (csvCols.length === 0) { setError("내보낼 항목을 1개 이상 선택해주세요"); return; }
+    // 지금 보고 있는 센터(+등급 조건)로 받은 목록만 내보낸다 — 조회 중이거나 실패한 상태의 목록은 쓰지 않는다.
+    const base = baseRef.current;
+    if (!centerId || loading || listSearching || !base || base.key !== `${centerId}|${gradeFilter ?? ""}`) {
+      setError("회원 목록을 불러온 뒤에 내보내 주세요"); return;
+    }
     // customer.member.phone 권한이 없으면 체크박스로 골랐어도 전화번호 컬럼은 제외 (방어적 이중 확인)
     const safeCols = canViewPhone ? csvCols : csvCols.filter((c) => c !== "phone");
-    const csv = membersToCsv(members, safeCols);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
     const centerName = centers.find((c) => c.id === centerId)?.name ?? "회원목록";
-    a.href = url;
-    a.download = `${centerName}_회원목록_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setCsvSheet(false);
-    showToast(`${members.length}명을 내보냈어요`);
+    try {
+      // 전체 = 등급 필터까지 푼 센터 회원 전원(등급 필터 중이면 다시 조회), 필터 결과 = 화면에 보이는 목록
+      const rows = csvScope === "filtered" ? members : gradeFilter ? await fetchMemberBase(centerId) : base.list;
+      const scopeLabel = csvScope === "all" ? "전체" : "필터결과";
+      const result = await exportCsvFile(membersToCsv(rows, safeCols), `${safeFileName(centerName)}_회원목록_${scopeLabel}_${csvDateStamp()}.csv`);
+      if (result === "cancelled") return;
+      setCsvSheet(false);
+      showToast(`${rows.length}명을 내보냈어요`);
+    } catch (e) { setError(errMsg(e)); }
   }
 
   function toggleSelectMode() {
@@ -1211,6 +1217,17 @@ function MembersContent() {
             {/* 수강권·잔여횟수·만료일 열은 회원 1명당 대표 수강권 1개(사용 가능한 것 우선)만 담는다. 보유 수강권이 여러 개여도 한 줄에는 하나만 나온다. */}
             <div className="perm-guide" style={{ margin: "0 0 10px" }}>수강권 · 잔여횟수 · 만료일은 회원마다 <b>대표 수강권 1개</b>(사용 가능한 수강권 우선)만 담겨요. 여러 개를 보유한 회원의 전체 내역은 회원 상세에서 확인하세요.</div>
 
+            <div className="csv-cols" role="radiogroup" aria-label="내보낼 범위">
+              <label className="csv-col">
+                <input type="radio" name="csv-scope" checked={csvScope === "filtered"} onChange={() => setCsvScope("filtered")} />
+                현재 필터 결과 ({members.length}명)
+              </label>
+              <label className="csv-col">
+                <input type="radio" name="csv-scope" checked={csvScope === "all"} onChange={() => setCsvScope("all")} />
+                센터 전체 회원
+              </label>
+            </div>
+
             <div className="csv-cols">
               {CSV_COLUMNS.filter((c) => c.key !== "phone" || canViewPhone).map((c) => (
                 <label key={c.key} className="csv-col">
@@ -1228,7 +1245,7 @@ function MembersContent() {
 
             <div className="add-profile-actions csv-export-actions">
               <button className="ghost-btn" onClick={() => setCsvSheet(false)}>취소</button>
-              <button className="primary-btn" onClick={handleCsvDownload}>{members.length}명 내보내기</button>
+              <button className="primary-btn" onClick={handleCsvDownload}>{csvScope === "filtered" ? `${members.length}명 내보내기` : "전체 내보내기"}</button>
             </div>
           </div>
         </SheetOverlay>
