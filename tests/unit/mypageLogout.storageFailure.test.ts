@@ -101,3 +101,20 @@ describe("logout()", () => {
     expect(auth.signOut).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("logout() — 선택되지 않은 저장소에 남은 세션(PR-2b)", () => {
+  it("signOut 이 성공(오류 없음)이어도 어느 저장소에든 세션 키가 남아 있으면 /login 으로 이동하지 않고 실패를 돌려준다", async () => {
+    const store = await import("../../lib/authSessionStorage");
+    const spy = vi.spyOn(store, "hasPersistedAuthSessionKey").mockReturnValue(true);
+    expect(await logout()).toEqual({ ok: false, message: LOGOUT_FAILED_MESSAGE });
+    expect(loc.href).toBe("");
+    spy.mockRestore();
+  });
+  it("getSession 은 세션 없음이지만 반대편 키가 남은 경우(signOut 예외)도 미완료", async () => {
+    const store = await import("../../lib/authSessionStorage");
+    const spy = vi.spyOn(store, "hasPersistedAuthSessionKey").mockReturnValue(true);
+    auth.signOut.mockRejectedValueOnce(sec());
+    expect((await logout()).ok).toBe(false);
+    spy.mockRestore();
+  });
+});

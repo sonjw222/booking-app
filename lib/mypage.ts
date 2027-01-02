@@ -6,6 +6,7 @@
 import { calendarEventsToIcs, reservationToEvent } from "./calendarEvents";
 import { countKind, type CountKind } from "./membershipStatus";
 import { supabase } from "./supabaseClient";
+import { hasPersistedAuthSessionKey } from "./authSessionStorage";
 import { refundMembershipApi } from "./payments/tossPaymentApi";
 import { fetchMembershipOrigins, type MembershipOrigin } from "./membershipOrigin";
 import { getMyAccountId } from "./authAccount";
@@ -403,6 +404,7 @@ let logoutInFlight: Promise<LogoutResult> | null = null;
 // 실제 로컬 세션이 남아 있는지. 세션이 "없다"고 확인된 경우(error 없음 + session null)만 false —
 // getSession 이 예외를 던지거나 { data.session: null, error } 로 오류를 돌려주는 경우(저장소 읽기 실패 등)는 판단 불가이므로 "남아 있음"으로 취급해 로그아웃 완료로 단정하지 않는다.
 async function hasLocalSession(): Promise<boolean> {
+  if (hasPersistedAuthSessionKey()) return true;   // 선택되지 않은 저장소에 남은 세션도 "남아 있음"으로 본다(PR-2b — getSession 은 선택된 저장소만 읽음)
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error) return true;
@@ -433,7 +435,7 @@ async function runLogout(): Promise<LogoutResult> {
   } catch {
     failed = true;                                      // 예외(저장소 removeItem 실패 등)를 구분 없이 "미완료 후보"로 보고 아래에서 실제 상태를 확인한다.
   }
-  if (failed && (await hasLocalSession())) {
+  if ((failed && (await hasLocalSession())) || hasPersistedAuthSessionKey()) {
     // 서버 로그아웃 요청은 이미 나갔을 수 있으나 로컬 세션이 남아 있다 — 완료로 처리하지 않고 안내·재시도(저장소 복구 후 다시 누르면 남은 세션을 지운다).
     return { ok: false, message: LOGOUT_FAILED_MESSAGE };
   }
