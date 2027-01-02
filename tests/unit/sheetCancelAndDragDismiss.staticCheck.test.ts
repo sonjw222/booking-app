@@ -43,7 +43,8 @@ describe("B-7 — 수강권 추가 sheet는 기존 취소 버튼 + 새 3:7 비�
 describe("B-8 — 전체 sheet 감사에서 발견한 또 다른 '저장만 있던' sheet(회차별 금액 수정)도 고쳤다", () => {
   it("취소 버튼이 생겼고 저장 중엔 비활성화된다(기존 저장 버튼 disabled 조건과 별개로 안전)", () => {
     const block = revenueSource.slice(revenueSource.indexOf("sheet-actions-37"), revenueSource.indexOf("sheet-actions-37") + 400);
-    expect(block).toContain('disabled={editSaving} onClick={() => setEditTarget(null)}>취소</button>');
+    expect(block).toContain('disabled={editSaving} onClick={closeSessionEdit}>취소</button>');   // 2027-01-02: 닫기 시 진행 중 조회 응답을 무효화하는 closeSessionEdit 로 통일(배경 탭과 같은 핸들러)
+    expect(revenueSource).toContain("onClick={() => !editSaving && closeSessionEdit()}");
   });
 });
 
