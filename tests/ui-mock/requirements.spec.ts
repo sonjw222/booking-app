@@ -256,7 +256,10 @@ test.describe("요구사항 6 — 수업 상세의 운영 권한 차이(비로�
   test("로그인 + 지정 수업: 허용 수강권 칩과 강사 표시", async ({ page }) => {
     await mockSupabase(page, { loggedIn: true });
     await page.goto("/center/c-near/class/cls-1");
-    await expect(page.locator(".class-detail-chips")).toContainText("하타 10회권");
+    // 2026-11-09 표시 정책(lib/passNameDisplay.ts): 횟수 표기는 합쳐 "하타", 개월은 유지("기간제 1개월").
+    await expect(page.locator(".class-detail-chips")).toContainText("하타");
+    await expect(page.locator(".class-detail-chips")).toContainText("기간제 1개월");
+    await expect(page.locator(".class-detail-chips")).not.toContainText("10회권");
     await expect(page.locator(".class-detail-v2")).not.toContainText(ALL);
     await expect(page.locator(".class-detail-facts")).toContainText("김하늘, 이가람");
     await expect(page.getByTestId("allowed-passes-note")).toHaveCount(0);
