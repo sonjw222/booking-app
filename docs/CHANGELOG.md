@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 (Phase 3) — 스키마 도구 기준 명확화 + 운영 대상 정기 점검 설계안(#350)
+- `verifyBaselineParity.mjs` 는 공유 DEV 기준임을 명시(S2 이후 baseline 은 운영 기준). 운영 읽기 전용 재조회: 새 차이 0·알려진 차이 6(확장). 정기 CI 는 설계만(`PERIODIC_CI_DESIGN.md`), 자동 실행 없음.
+
 ## 2027-01-02 — DB 스키마 드리프트 검사 도구 (`feat/schema-drift-check-20270102`, 스크립트·테스트·문서 — 운영 DB 변경 없음, Draft)
 - `scripts/schema-drift/`: 카탈로그 스냅샷 SQL(읽기 전용)·PGlite baseline 적재·비교기(본문 정규화, 알려진 차이 분리)·보안 점검·보고서 CLI. 테스트 8개. 문서 `docs/qa/schema-drift-20270102/README.md`. 운영 연결을 쓰는 정기 CI 는 별도 승인 항목으로 미구현.
 ## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)
