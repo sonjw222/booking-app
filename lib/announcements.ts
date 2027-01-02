@@ -39,7 +39,8 @@ function mapRow(r: AnnouncementRow): Announcement {
     id: r.id,
     centerId: r.center_id,
     title: r.title,
-    body: r.body ?? "",
+    // 읽기 시점에도 정화한다(저장 시 sanitize 는 클라이언트 경로라 PostgREST/RLS 로 직접 쓴 값은 거치지 않는다 — 저장된 XSS 방어 심층화).
+    body: sanitizeRichText(r.body ?? ""),
     photos: r.photos ?? null,
     pinned: !!r.pinned,
     createdAt: KST.format(new Date(r.created_at)),
