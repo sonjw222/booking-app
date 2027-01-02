@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — 회원가입·탈퇴 격리 브라우저 QA (`qa/signup-withdraw-browser-20270102`, QA 스크립트·문서만 — 앱 코드·DB 변경 없음, Draft)
+- `tests/qa/withdrawBrowser/withdraw.mjs`(15)·`tests/qa/signupBrowser/signup.mjs`(9) 24/24 PASS, 재현된 결함 0. 실제 OTP/실기기/OAuth 는 BLOCKED·NOT TESTED 로 기록. `docs/qa/signup-withdraw-browser-20270102/REPORT.md`.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
