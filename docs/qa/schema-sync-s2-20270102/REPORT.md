@@ -73,6 +73,6 @@ node scripts/schema-drift/compare.mjs prod_snapshot.json after.json
 1. 운영에서 **읽기 전용**으로 함수 정의·ACL 을 다시 조회(`scripts/isolated/sync/prod_function_defs.sql` 과 `prod_detail.sql`, 출력은 저장소 밖 보관).
 2. `node scripts/isolated/sync/generateSyncMigrations.mjs` 로 새 날짜의 `*_sync_after_<변경명>.sql`(함수만 `create or replace` + ACL)을 생성해 `isolated-supabase/supabase/migrations/` 에 추가하고 `tests/unit/isolatedSupabaseBaseline.test.ts` 의 마이그레이션 목록 기대값에 한 줄 추가.
 3. **고정 해시 갱신**(이 두 파일뿐): `tests/sql/isolated-baseline-sync.test.mjs`(6개 함수 md5)와 `tests/sql/kst-rpc-boundaries.test.mjs` 의 `PROD_MD5`(reserve_class / cancel_reservation / calc_deadline) 및 `tests/sql/fixtures/prod-rpc-20261223/*.sql` 스냅샷. 수정된 함수가 `cancel_reservation` 이면 #357 의 시간 판정 테스트 34개가 새 본문에서도 통과하는지 반드시 재실행(시각·마감 로직이 바뀌었을 수 있음).
-4. `node scripts/schema-drift/drift.mjs`(운영 스냅샷 vs baseline) 로 차이가 확장 6건뿐인지 확인, `tests/sql` 전체·Integration 재실행.
+4. `scripts/schema-drift/snapshotPglite.mjs` + `compare.mjs`(#350 병합 후에는 `drift.mjs`)로 운영 스냅샷 vs baseline 을 비교해 차이가 확장 6건뿐인지 확인, `tests/sql` 전체·Integration 재실행.
 5. 파일럿 세션의 SQL 이 적용 전 상태의 본문(md5 가드)과 **S2 baseline 의 현재 본문이 같음**은 이미 양쪽에서 확인됨(파일럿 세션 회신: 6개 함수 md5 일치).
-동기화 전에 파일럿 SQL 을 CI 격리 스택에서 먼저 검증하고 싶다면 baseline 을 바꾸지 말고 **그 SQL 을 테스트 안에서만 적용**한다(`tests/sql` 의 트랜잭션 롤백 방식, `withdrawal-access-s2.test.mjs` 참고).
+동기화 전에 파일럿 SQL 을 CI 격리 스택에서 먼저 검증하고 싶다면 baseline 을 바꾸지 말고 **그 SQL 을 테스트 안에서만 적용**한다(`tests/sql` 의 트랜잭션 롤백 방식 — #323 브랜치의 `withdrawal-access-s2.test.mjs` 가 예시).
