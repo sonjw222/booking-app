@@ -74,6 +74,9 @@ function kstDow(iso: string): number {
   const d = Number(parts.find((p) => p.type === "day")!.value);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
+
+// 테스트가 의도하는 "오늘의 요일"은 KST 기준이다. 러너(UTC)에서 new Date().getDay() 를 쓰면 KST 00:00~09:00 에 하루 어긋난다(2027-01-02 #292 재조사).
+function kstTodayDow(): number { return kstDow(new Date().toISOString()); }
 // [발견, 2026-08-21] auto_book_membership()의 "이미 그 날짜에 예약이 있으면 건너뛴다" 체크는
 // center_id로 스코프되지 않고 profile_id(회원)만 기준이다 — 이 파일이 쓰는 USER_B는 여러
 // 통합 테스트 파일이 공유하는 계정이라, 전혀 무관한 센터의 leftover 확정 예약이 날짜만
@@ -295,7 +298,7 @@ describe("SEC-114 AUTO-SEC-A~E: 권한 경계", () => {
   it("AUTO-SEC-A: 그 센터 매니저가 회원 수강권으로 호출하면 정상 자동예약된다", async () => {
     await asManagerA();
     const product = await createAutoBookProduct(centerAId, "SEC-114-A", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-A" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-A" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, userB.profileId, product.id, { remainingCount: 3 });
 
@@ -312,7 +315,7 @@ describe("SEC-114 AUTO-SEC-A~E: 권한 경계", () => {
   it("AUTO-SEC-B: 수강권 소유자 본인(비매니저)이 직접 호출하면 거부된다", async () => {
     await asManagerA();
     const product = await createAutoBookProduct(centerAId, "SEC-114-B", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-B" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-B" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, userB.profileId, product.id, { remainingCount: 3 });
     const before = await fetchMembership(mem.id);
@@ -330,7 +333,7 @@ describe("SEC-114 AUTO-SEC-A~E: 권한 경계", () => {
   it("AUTO-SEC-C: 로그인하지 않은(anon) 호출은 거부되고 어떤 변경도 일으키지 않는다", async () => {
     await asManagerA();
     const product = await createAutoBookProduct(centerAId, "SEC-114-C", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-C" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-C" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, userB.profileId, product.id, { remainingCount: 3 });
     const before = await fetchMembership(mem.id);
@@ -355,7 +358,7 @@ describe("SEC-114 AUTO-SEC-A~E: 권한 경계", () => {
 
     await asManagerA();
     const product = await createAutoBookProduct(centerAId, "SEC-114-D", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-D" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-D" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, familyProfile.id, product.id, { remainingCount: 3 });
     const before = await fetchMembership(mem.id);
@@ -371,7 +374,7 @@ describe("SEC-114 AUTO-SEC-A~E: 권한 경계", () => {
   it("AUTO-SEC-E: 다른 센터 매니저가 남의 센터 membership_id로 호출하면 거부된다", async () => {
     await asManagerA();
     const product = await createAutoBookProduct(centerAId, "SEC-114-E", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-E" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-E" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, userB.profileId, product.id, { remainingCount: 3 });
     const before = await fetchMembership(mem.id);
@@ -394,7 +397,7 @@ describe("SEC-114 AUTO-SEC-F~H: 정책 회귀(현대 예약 정책과의 정합)
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-F", [0, 1, 2, 3, 4, 5, 6]);
     cleanupScheduleRuleProductIds.push(product.id);
-    const cls = await createClassOnDow(isolatedCenterId, new Date().getDay(), { title: "AUTO-SEC-F" });
+    const cls = await createClassOnDow(isolatedCenterId, kstTodayDow(), { title: "AUTO-SEC-F" });
     cleanupClassIds.push(cls.id);
     const mismatchedDow = (kstDow(cls.startTime) + 1) % 7;
     const admin = getFixtureAdminClient();
@@ -417,7 +420,7 @@ describe("SEC-114 AUTO-SEC-F~H: 정책 회귀(현대 예약 정책과의 정합)
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-G", [0, 1, 2, 3, 4, 5, 6]);
     const otherProduct = await createAutoBookProduct(isolatedCenterId, "SEC-114-G-다른상품", [0, 1, 2, 3, 4, 5, 6]);
-    const dow = new Date().getDay();
+    const dow = kstTodayDow();
     const cls = await createClassOnDow(isolatedCenterId, dow, { title: "AUTO-SEC-G" });
     cleanupClassIds.push(cls.id);
     await getFixtureAdminClient().from("classes").update({ pass_selection_mode: "selected" }).eq("id", cls.id);
@@ -440,7 +443,7 @@ describe("SEC-114 AUTO-SEC-F~H: 정책 회귀(현대 예약 정책과의 정합)
     // [P2-28 수정] AUTO-SEC-F와 같은 이유(공유 센터 스캔 오염) — 격리 센터 사용.
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-H-휴무", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(isolatedCenterId, new Date().getDay(), { title: "AUTO-SEC-H-휴무" });
+    const cls = await createClassOnDow(isolatedCenterId, kstTodayDow(), { title: "AUTO-SEC-H-휴무" });
     cleanupClassIds.push(cls.id);
     const holidayDate = kstDateStr(cls.startTime);
     const admin = getFixtureAdminClient();
@@ -486,7 +489,7 @@ describe("SEC-114 AUTO-SEC-I~J: 정상 동작 정확성", () => {
   it("AUTO-SEC-I: 정상 자동예약은 예약 수와 잔여횟수 차감이 정확히 일치한다", async () => {
     await asManagerA();
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
-    const dow = new Date().getDay();
+    const dow = kstTodayDow();
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-I", [dow]);
     const cls1 = await createClassOnDow(isolatedCenterId, dow, { title: "AUTO-SEC-I-1주차", baseHoursFromNow: 48 });
     const cls2 = await createClassOnDow(isolatedCenterId, dow, { title: "AUTO-SEC-I-2주차", baseHoursFromNow: 48 + 7 * 24 });
@@ -511,7 +514,7 @@ describe("SEC-114 AUTO-SEC-I~J: 정상 동작 정확성", () => {
   it("AUTO-SEC-J: 같은 수강권으로 다시 호출해도 중복 예약이나 초과 차감이 없다", async () => {
     await asManagerA();
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
-    const dow = new Date().getDay();
+    const dow = kstTodayDow();
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-J", [dow]);
     const cls = await createClassOnDow(isolatedCenterId, dow, { title: "AUTO-SEC-J", baseHoursFromNow: 96 });
     cleanupClassIds.push(cls.id);
@@ -536,7 +539,7 @@ describe("SEC-114 AUTO-SEC-K~L: platform admin 허용 + fulfill_order 내부 호
   itPrivileged("AUTO-SEC-K: platform admin은 centerA와 아무 매니저 관계가 없어도 허용된다", async () => {
     await asUserB(); // userB는 centerA/centerB 어디에도 manager_centers 행이 없다
     const product = await createAutoBookProduct(centerAId, "SEC-114-K", [0, 1, 2, 3, 4, 5, 6]);
-    const cls = await createClassOnDow(centerAId, new Date().getDay(), { title: "AUTO-SEC-K" });
+    const cls = await createClassOnDow(centerAId, kstTodayDow(), { title: "AUTO-SEC-K" });
     cleanupClassIds.push(cls.id);
     const mem = await createAutoBookMembership(centerAId, userB.profileId, product.id, { remainingCount: 3 });
 
@@ -568,7 +571,7 @@ describe("SEC-114 AUTO-SEC-K~L: platform admin 허용 + fulfill_order 내부 호
     // [P2-28 수정] 공유 센터를 쓰면 다른 leftover 수업이 섞여 total_count=999 기준
     // remaining_count=998 단정이 깨진다 — 격리 센터 사용.
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
-    const dow = new Date().getDay();
+    const dow = kstTodayDow();
     const cls = await createClassOnDow(isolatedCenterId, dow, { title: "AUTO-SEC-L", baseHoursFromNow: 96 });
     cleanupClassIds.push(cls.id);
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-L", [dow]);
@@ -622,7 +625,7 @@ describe("SEC-114 AUTO-SEC-M~P: 나머지 정책 회귀 커버리지(이번 배�
     const isolatedCenterId = await createIsolatedOwnedCenter(managerA);
     const product = await createAutoBookProduct(isolatedCenterId, "SEC-114-M", [0, 1, 2, 3, 4, 5, 6]);
     cleanupScheduleRuleProductIds.push(product.id);
-    const cls = await createClassOnDow(isolatedCenterId, new Date().getDay(), { title: "AUTO-SEC-M" });
+    const cls = await createClassOnDow(isolatedCenterId, kstTodayDow(), { title: "AUTO-SEC-M" });
     cleanupClassIds.push(cls.id);
     const mismatchedDow = (kstDow(cls.startTime) + 1) % 7;
     const admin = getFixtureAdminClient();

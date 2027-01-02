@@ -62,7 +62,7 @@ describe("live-test 진입점", () => {
   it("workflow 전수 목록: 새 workflow도 명시적 live/offline 분류를 요구한다", async () => {
     const { readdirSync } = await import("node:fs");
     const present = readdirSync(path.join(root, ".github/workflows")).sort();
-    const classified = ["admin-pagination.yml", "dev-agent.yml", "expired-order-qa.yml", "mobile-ui-qa.yml", "test.yml"];
+    const classified = ["admin-pagination.yml", "dev-agent.yml", "expired-order-qa.yml", "kst-midnight-repeat.yml", "mobile-ui-qa.yml", "test.yml"];
     expect(present).toEqual(classified.filter(name => present.includes(name)));
     for (const name of ["admin-pagination.yml", "dev-agent.yml"].filter(name => present.includes(name))) {
       const workflow = rd(".github/workflows/" + name);
@@ -76,5 +76,12 @@ describe("live-test 진입점", () => {
       expect(w).not.toMatch(/secrets\.|SERVICE_ROLE|supabase (link|db push|db query)/);
     }
 
+    if (present.includes("kst-midnight-repeat.yml")) {   // E: kst-midnight-repeat.yml — 수동(workflow_dispatch) 전용 격리 스택 반복 실행(#292). 자동 트리거·비밀값 없음.
+      const w = rd(".github/workflows/kst-midnight-repeat.yml");
+      expect(w).toContain("uses: ./.github/actions/isolated-supabase");
+      expect(w).toMatch(/on:\n  workflow_dispatch:/);
+      expect(w).not.toMatch(/\n  (push|pull_request|schedule):/);
+      expect(w).not.toMatch(/secrets\.|SERVICE_ROLE|supabase (link|db push|db query)/);
+    }
   });
 });

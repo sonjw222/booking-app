@@ -180,3 +180,51 @@ test('재현성: 같은 시나리오를 새 DB 에서 두 번 실행해도 결�
   };
   assert.deepEqual(await run(), await run());
 });
+
+// ───────── 2027-01-02 (#292 재조사): 월말·연말·윤년 경계 확장 + "fixture 생성 시점 ≠ 실행 시점" 메커니즘 ─────────
+const CAL = [['11월→12월', '2026-11-30', '2026-12-01'], ['연말→연초', '2026-12-31', '2027-01-01'], ['윤년 2/28→2/29', '2028-02-28', '2028-02-29'], ['윤년 2/29→3/1', '2028-02-29', '2028-03-01'], ['평년 2/28→3/1', '2027-02-28', '2027-03-01']];
+for (const [name, dayBefore, day] of CAL) {
+  test(`취소 마감(전날 18:00) 달력 경계(${name}): 전날 18:00:00 허용 / 18:00:01 차단`, async () => {
+    for (const [hhmmss, ok] of [['18:00:00', true], ['18:00:01', false]]) {
+      const db = await world(); await as(db, A1); const m = await addMem(db, P1); const c = await addClass(db, `${day} 10:00:00`);
+      const r = await addRes(db, c, P1, m, 'confirmed', `${dayBefore} 00:00:00`); await setNow(db, `${dayBefore} ${hhmmss}`);
+      const out = await cancel(db, r); assert.equal(out.ok, ok, `${dayBefore} ${hhmmss}`); if (!ok) assert.match(out.msg, /취소 마감시간이 지났어요/);
+    }
+  });
+  test(`수강권 만료일(KST 날짜) 달력 경계(${name}): 만료일 23:59:59 유효 / 다음날 00:00:00 무효`, async () => {
+    const db = await world({ group_book_days_before: 0, group_book_time: '23:59:59' }); await as(db, A1);
+    await addMem(db, P1, { expires: dayBefore });
+    const c1 = await addClass(db, `${day} 03:00:00`), c2 = await addClass(db, `${day} 04:00:00`);
+    await setNow(db, `${dayBefore} 23:59:59`); assert.equal((await reserve(db, c1)).status, 'confirmed');
+    await setNow(db, `${day} 00:00:00`); assert.match((await reserve(db, c2)).msg, /사용할 수 있는 수강권이 없어요/);
+  });
+  test(`일일 예약 한도(KST 날짜) 달력 경계(${name}): 전날·당일은 별개 날짜로 센다`, async () => {
+    const db = await world({ daily_book_limit_enabled: true, daily_book_limit: 1, group_book_days_before: 0, group_book_time: '23:59:59', group_open_days_before: 60 }); await as(db, A1); await addMem(db, P1);
+    await setNow(db, `${dayBefore} 08:00:00`);
+    const a = await addClass(db, `${dayBefore} 23:30:00`), b = await addClass(db, `${day} 00:30:00`), b2 = await addClass(db, `${day} 12:00:00`);
+    assert.equal((await reserve(db, a)).status, 'confirmed');
+    assert.equal((await reserve(db, b)).status, 'confirmed', '자정 넘어 1시간 차이여도 다른 KST 날짜');
+    assert.match((await reserve(db, b2)).msg, /하루 예약 가능 횟수/, '같은 KST 날짜의 두 번째');
+  });
+}
+
+// 시계 주입으로 본 "hoursFromNow(+3h) 로 만든 수업"의 결과 — 같은 코드가 실행 시각(KST)에 따라 결과가 달라지는 것을 결정론적으로 재현한다.
+// (통합 테스트의 createFutureTestClass(+3h) 는 KST 21:00 이후 실행되면 수업이 '내일' 수업이 된다 — Issue #292 의 [OPS-BOUNDARY] 가설의 메커니즘)
+test('fixture +3h 수업: 당일 예약 불허 센터에서 KST 20:59 실행은 "당일"로 차단, 21:00 실행은 "내일" 수업이라 허용 — 같은 픽스처 코드가 실행 시각으로 결과가 갈린다', async () => {
+  const run = async (nowKst, classKst) => {
+    const db = await world({ allow_same_day_booking: false, group_book_days_before: 0, group_book_time: '23:59:59', group_open_days_before: 30 }); await as(db, A1); await addMem(db, P1);
+    const c = await addClass(db, classKst); await setNow(db, nowKst); const r = await reserve(db, c); return r.ok ? r.status : r.msg;
+  };
+  assert.match(await run('2026-12-06 20:59:00', '2026-12-06 23:59:00'), /당일 예약은 허용되지 않아요/);   // +3h = 같은 날 23:59
+  assert.equal(await run('2026-12-06 21:00:00', '2026-12-07 00:00:00'), 'confirmed');                  // +3h = 다음 날 00:00
+  // 분 단위 위치: 20:59:59 → 23:59:59(당일) / 21:00:01 → 00:00:01(익일)
+  assert.match(await run('2026-12-06 20:59:59', '2026-12-06 23:59:59'), /당일 예약은 허용되지 않아요/);
+  assert.equal(await run('2026-12-06 21:00:01', '2026-12-07 00:00:01'), 'confirmed');
+});
+
+test('클라이언트 시각 무관: reserve_class/cancel_reservation 은 시각 인자를 받지 않고 DB 시각(now)만 쓴다(브라우저 시계 차이의 영향 없음)', async () => {
+  const db = await world();
+  const r = await db.query(`select p.proname, pg_get_function_identity_arguments(p.oid) args from pg_proc p where p.proname in ('reserve_class','cancel_reservation') order by 1`);
+  assert.deepEqual(r.rows.map(x => [x.proname, x.args.replace(/\s+/g, ' ')]), [['cancel_reservation', 'p_reservation_id uuid'], ['reserve_class', 'p_class_id uuid, p_profile_id uuid']]);
+  assert.doesNotMatch(body(RESERVE, 'function'), /current_setting\('request\./);
+});
