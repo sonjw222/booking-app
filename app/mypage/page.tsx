@@ -6,7 +6,7 @@
 */
 
 import { errMsg } from "../components/errorMessage";
-import { FREE_GRANT_LABEL, FREE_GRANT_REFUND_NOTE } from "../../lib/membershipOrigin";
+import { FREE_GRANT_LABEL, FREE_GRANT_REFUND_NOTE, CENTER_PAID_REFUND_NOTE } from "../../lib/membershipOrigin";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Loading from "../components/Loading";
@@ -88,6 +88,7 @@ export default function MyPage() {
 
   async function handleRefund(m: Membership) {
     if (m.origin === "free_grant") { showToast(FREE_GRANT_REFUND_NOTE); return; }
+    if (m.origin === "center_paid") { showToast(CENTER_PAID_REFUND_NOTE); return; }
     const elig = refundEligibility(m);
     if (!elig.ok) { showToast(elig.reason); return; }
     if (!(await globalThis.appConfirm(`'${m.productName}'을(를) 환불할까요?\n(결제 24시간 이내·미사용만 가능)`))) return;
@@ -192,7 +193,10 @@ export default function MyPage() {
               {ended && !avail?.productPurchasable && avail?.centerActive && (
                 <Link className="membership-cta" href="/inquiries" prefetch={false}>센터 문의하기 ›</Link>
               )}
-              {m.origin !== "free_grant" && refundEligibility(m).ok && (
+              {m.origin === "center_paid" && m.status !== "refunded" && (
+                <Link className="membership-cta" href="/inquiries" prefetch={false}>환불은 센터에 문의해주세요 ›</Link>
+              )}
+              {m.origin !== "free_grant" && m.origin !== "center_paid" && refundEligibility(m).ok && (
                 <button className="membership-refund" onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleRefund(m); }}>
                   환불하기 (24시간 이내·미사용)
                 </button>

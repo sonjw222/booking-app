@@ -247,9 +247,17 @@ describe("[10~12] 전체 환불", () => {
     expect(d.calls.tossCancel).not.toHaveBeenCalled();
     expect(d.calls.dbRefund).toHaveBeenCalledWith("m1", "uid-1", { allowPg: true, skipTimeCheck: true });
   });
-  it("[11] direct/manual/mock 환불: 토스를 호출하지 않고 기존 DB 환불(PG 허용 없음)", async () => {
-    for (const provider of [null, "mock"]) {
-      const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider, paymentKey: null })) });
+  it("[11a] 센터에서 결제한 직접결제(금액>0)는 DB 환불 없이 403 — 센터 문의 안내", async () => {
+    const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider: null, paymentKey: null })) });
+    const r = await handleRefund(input, d);
+    expect(r.status).toBe(403);
+    expect(r.body).toMatchObject({ code: "center_refund_required" });
+    expect(d.calls.dbRefund).not.toHaveBeenCalled();
+    expect(d.calls.tossCancel).not.toHaveBeenCalled();
+  });
+  it("[11] mock 환불과 0원 직접결제: 토스를 호출하지 않고 기존 DB 환불(PG 허용 없음)", async () => {
+    for (const [provider, amount] of [["mock", 35000], [null, 0]] as const) {
+      const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider, amount, paymentKey: null })) });
       const r = await handleRefund(input, d);
       expect(r.status).toBe(200);
       expect(d.calls.tossCancel).not.toHaveBeenCalled();

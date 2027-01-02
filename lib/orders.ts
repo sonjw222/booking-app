@@ -11,7 +11,7 @@ import { supabase } from "./supabaseClient";
 import { getMyAccountId } from "./authAccount";
 import { countKind, usageState, type CountKind, type UsageState } from "./membershipStatus";
 import { todayKstYmd } from "./membershipExpiry";
-import { fetchMembershipOrigins, FREE_GRANT_REFUND_NOTE, type MembershipOrigin } from "./membershipOrigin";
+import { fetchMembershipOrigins, FREE_GRANT_REFUND_NOTE, CENTER_PAID_REFUND_NOTE, type MembershipOrigin } from "./membershipOrigin";
 import { queryOf } from "./embed";
 import { BANK_TRANSFER_METHOD_ID, mapDepositGuide, type DepositGuide } from "./bankTransfer";
 
@@ -458,6 +458,7 @@ export async function fetchMyPurchases(): Promise<PurchaseItem[]> {
     let reason = "";
     if (st === "refunded") reason = "환불 완료";
     else if (origin === "free_grant") reason = FREE_GRANT_REFUND_NOTE;
+    else if (origin === "center_paid") reason = CENTER_PAID_REFUND_NOTE;
     else if (hours > 24) reason = "환불은 결제 후 24시간이 지나 센터에 직접 문의해주세요.";
     else if (used) reason = "이미 사용한 수강권은 센터에 직접 문의해주세요.";
     else { refundable = true; reason = ""; }
