@@ -1,5 +1,7 @@
 # CHANGELOG
 
+## 2027-01-02 — payments 부분 유니크 인덱스 적용 파일 세트(preflight/apply/verify/rollback) (`sql/payments-order-unique-20270102`, 제안 SQL만 — 운영 미적용, Draft)
+- #344 후보를 `CONCURRENTLY` 기반 독립 4파일로 재정리, 정상 흐름 영향·정의/유효성 확인 항목 추가. 임시 PG 로 적용·위반·INVALID 잔해·롤백 확인. 상세 `docs/qa/production-readiness-20270102/PAYMENTS_UNIQUE_INDEX.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
