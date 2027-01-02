@@ -1,5 +1,6 @@
 # TODO
 
+- **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
 
 - **P2(Docker 자원 보호 적용, 2027-01-02)**: `scripts/qa/dockerResourceGuard.mjs` 를 기존 real-PG 테스트 헬퍼(`tests/sql/real-pg/helpers`, `tests/rls-real/run.sh`)가 쓰도록 연결(anonymous 볼륨 누수 방지: `rm -fv`, 세션 라벨). dangling 볼륨 65개(≈3.7 GB, 2026-10 생성)는 소유자 확인 후 사람이 개별 처리 — 자동 정리 금지.
