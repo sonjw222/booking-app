@@ -75,7 +75,10 @@ export async function fetchCenterDetail(centerId: string): Promise<CenterDetail 
     address: data.address, phone: data.phone, intro: data.intro,
     photoUrl: data.photo_url, sns: data.sns, categories: data.categories ?? [],
     latitude: data.latitude, longitude: data.longitude,
-    introBlocks: Array.isArray(data.intro_blocks) ? data.intro_blocks : [],
+    // 읽기 시점 정화: 텍스트 블록 html 은 저장 경로(클라이언트)를 우회해 쓰였을 수 있다.
+    introBlocks: Array.isArray(data.intro_blocks)
+      ? (data.intro_blocks as IntroBlock[]).map((b) => (b && b.type === "text" && typeof b.html === "string" ? { ...b, html: sanitizeRichText(b.html) } : b))
+      : [],
     payMethods: data.pay_methods ?? null,
     reviewPoint: data.review_point ?? 1000,
   };
