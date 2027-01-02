@@ -1,5 +1,7 @@
 # CHANGELOG
 
+## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)
+- `isolated-supabase/supabase/migrations/2027010200000{1..5}_sync_*.sql`: 운영 대비 차이 669건(테이블 12·컬럼 106·함수 127·정책 38·GRANT 267 등)을 의존성 순서로 멱등 반영 → PGlite 기준 잔여 6건(확장, 환경 고유). 기존 baseline 4개 파일은 수정하지 않음. 생성기 `scripts/isolated/sync/`, 회귀 `tests/sql/isolated-baseline-sync.test.mjs`(11). 보고서 `docs/qa/schema-sync-s2-20270102/REPORT.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
