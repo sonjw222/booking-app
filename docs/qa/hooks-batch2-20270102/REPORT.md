@@ -40,3 +40,28 @@ NOT TESTED: 회차별 금액 수정 모달 저장·재조회, 센터 전환 중 
 | `manager/staff/permissions` (76) | 권한 토글 저장과 공유 |
 | `checkout*`, `cart`, `login`, `reservation` | 결제·인증·예약 핵심 — 이번 Sprint 제외 |
 | `manager/progress/record`, `subscription`, `classes`, `members`, `ManagerNav`, `center/[id]` | 다음 Batch 후보(미분석) |
+
+## Batch 3 추가 (2027-01-02, 같은 PR #356) — `app/manager/progress/record/page.tsx`
+| 항목 | 전 | 후 |
+|---|---|---|
+| `react-hooks/set-state-in-effect` | 24 | **22** (Batch 2 시작 26 → 누계 −4) |
+| ESLint 오류 / 경고 | 90 / 25 | **88 / 24** |
+| Vitest 전체 | 3651 | 3685 통과 (10 skip 기존 동일) |
+| tsc / check.mjs 신규 / 빌드 | 0 / 0 / 성공 | 0 / 0 / 성공 |
+| 브라우저 QA | 수정 전 5/9 PASS(4 FAIL) | **11/11 PASS** (`tests/qa/progressRecordCenterSwitch/progressRecord.mjs`) |
+
+### 수정 전 재현된 결함 (심각도)
+1. **(높음) 센터 전환 후 저장하면 새 센터의 기술이 이전 센터 회원에게 기록됨** — 센터B 로 전환해도 선택 회원(profileId)이 센터A 회원으로 남아, 센터B 기술(`skB`)이 센터A 회원 `a1` 에게 insert 됨(QA P5 수정 전 실제 요청 본문으로 확인).
+2. (중) 센터 전환 직후 이전 센터 회원의 진도 이력이 새 센터 화면에 남음(P2c).
+3. (중) 늦게 도착한 다른 센터(B) 응답이 최종 센터(A) 화면을 덮음 — A→B→A 빠른 전환(P3).
+4. (중) 회원 빠른 전환 시 느린 이전 회원 이력이 최신 회원 화면을 덮음(P4).
+### 변경
+- 센터 기본 데이터·회원 이력을 `{centerId|profileId, 결과}` 로 보관하고 현재 키와 같을 때만 사용(파생), 두 조회 effect 는 `cancelled` 플래그 인라인 async(`set-state-in-effect` 2건 제거). 기록 대상 회원은 "고른 회원이 현재 센터 회원 목록에 있을 때만, 아니면 첫 회원"으로 파생. 센터 전환 시 선택 기술·시트·오류 초기화. 저장·삭제 뒤 이력은 `historyVersion` 으로 1회 재조회(QA P7: 저장 1건·재조회 1회, 삭제 재조회 1회).
+### 제외한 후보와 사유 (Batch 3)
+| 화면 | 사유 |
+|---|---|
+| `manager/classes`, `manager/members`, `manager/page` | 실센터 파일럿 QA 세션 소유(직접 확인·회신) — 수정 금지 |
+| `manager/subscription` | 카드 구독 결제 후속 처리(`confirmCenterBilling`)·NICEPAY 심사 UI 와 결합 — 결제 경로라 제외 |
+| `manager/sales`·`membership-rules`·`staff/permissions` | 저장 후 재조회 경로 공유 — Batch 2 보류 사유 동일, 하네스 선행 |
+| checkout·cart·login·reservation·ManagerNav·center/[id] | 결제·인증·예약 핵심 또는 공용 — 별도 승인 |
+NOT TESTED: 권한 변경·로그아웃 중 센터 전환, 수정(편집) 시트 저장, 진도 기록 추가 시트가 열린 상태의 센터 전환(오버레이가 칩 클릭을 막아 UI 로는 불가).
