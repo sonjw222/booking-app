@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — DB 스키마 드리프트 검사 도구 (`feat/schema-drift-check-20270102`, 스크립트·테스트·문서 — 운영 DB 변경 없음, Draft)
+- `scripts/schema-drift/`: 카탈로그 스냅샷 SQL(읽기 전용)·PGlite baseline 적재·비교기(본문 정규화, 알려진 차이 분리)·보안 점검·보고서 CLI. 테스트 8개. 문서 `docs/qa/schema-drift-20270102/README.md`. 운영 연결을 쓰는 정기 CI 는 별도 승인 항목으로 미구현.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
