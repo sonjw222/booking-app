@@ -86,3 +86,19 @@
 - 브라우저 QA(더미 Supabase): refreshLogoutRace 5/5, multiTabRemember 7/7, **신규 logoutFirstLateRefresh 7/7** — 갱신 요청이 먼저 시작되고 응답이 로그아웃 클릭 ~3.4초 뒤 도착해도 저장소에 세션이 되살아나지 않음, 로그아웃 1회·갱신 1회.
 - 참고: 첫 실행에서는 visibilitychange 트리거가 갱신을 시작시키지 못해(L1 FAIL) 경합이 성립하지 않았고, SDK 자동 갱신 주기(약 30초) 대기로 트리거를 바꿔 성립시킨 뒤 통과를 기록했다.
 - NOT TESTED: 실제 iOS/Android 기기, 백그라운드 복귀 실기, 실제 OAuth code-verifier 왕복. #311 은 Draft 유지, 정책 승인·실기기 QA 전 병합 금지.
+
+## 2027-01-02 검증 매트릭스 (실측만 PASS, 나머지는 NOT TESTED/BLOCKED 로 명시)
+| 시나리오 | 상태 | 근거 |
+|---|---|---|
+| 같은 탭 로그아웃 후 세션 부활 없음 | PASS | `refreshLogoutRace.mjs` R3·R4(5/5) |
+| 갱신 요청이 먼저 시작 → 로그아웃 → 늦은 갱신 응답(≈3.4초 뒤) | PASS | `logoutFirstLateRefresh.mjs` L1~L6(7/7), 경합 성립을 L6 로 단언. 첫 실행은 트리거 실패(L1 FAIL)로 경합 미성립 → 트리거를 SDK 자동 갱신 주기로 바꿔 재실행 |
+| 갱신 응답 대기 중 UI 도달 | PASS(관찰) | R1: 갱신 중에는 "화면을 준비하고 있어요"에 머물러 로그아웃 UI 에 도달 불가 — SDK 락 직렬화 |
+| 다른 탭: ON/OFF 전환·이전 계정 세션 부활 없음 | PASS | `multiTabRemember.mjs` M1~M6(7/7), 같은 BrowserContext 두 탭 |
+| remember-me 쓰기·삭제 실패 fail-closed | PASS | 유닛 `authSessionStorage.test.ts` 다수 + M4·M5 |
+| 저장소 오류(쓰기 무시·삭제 무시·읽기 실패) | PASS(유닛) | `authSessionStorage.test.ts` |
+| OAuth code-verifier 키도 같은 정책 | PASS(유닛) | "SDK 보조 키" 테스트. **실제 OAuth 왕복은 NOT TESTED** |
+| 서로 다른 두 탭에서 동시에 갱신 시도 | NOT TESTED | 두 탭 동시 갱신·락 경합 스크립트 없음 |
+| 백그라운드 복귀(visibilitychange) 시 갱신 | NOT TESTED | 합성 visibilitychange 로는 갱신이 시작되지 않았고(L1 첫 실행), 실제 앱 백그라운드→포그라운드 동작은 실기기에서만 확인 가능 |
+| iOS/Android WebView 저장소 동작(ITP·프로세스 종료·세션 저장소 수명) | BLOCKED | 실기기 QA 전 — `DEVICE_QA_CHECKLIST.md` |
+| #317(탈퇴)·#318(가입)·#305 와 의미 충돌 | 충돌 없음(텍스트 병합 0, 병합 후 Vitest 3684·QA 19/19) | 단, 탈퇴 직후 로컬 정리 경로(`clearLocalSessionAfterDeletion`)와 어댑터 양쪽 삭제의 상호작용은 유닛·QA 로만 확인 |
+정책 확인: 메모리 폴백·쿠키·URL 저장을 추가하지 않았다(정적 계약 테스트 `authSessionStorage.test.ts` 유지). #311 은 Draft 유지 — 실기기 QA·정책 승인 전 병합 금지.
