@@ -54,6 +54,10 @@
 - **P0(승인)**: 만료 상품 기존 주문 처리 SQL(`preflight_/add_/verify_/rollback_add_expired_order_resolution_20261031.sql`) — PR #251 SQL 적용·검증 뒤에만 실행. 운영 pending 주문 2건(80,000원)은 이 기능 적용 후 관리자가 실제 수납 확인을 거쳐 처리(그 전에는 변경 금지). 절차: `docs/EXPIRED_ORDER_RESOLUTION_20261031.md`.
 - **P2**: 환불 경로는 payments(refund) 행을 만들지 않는다 — 환불 매출 차감이 필요한 정책이면 별도 결정. 기간 조정 매출의 `paid_at` 은 처리 시점(수납일은 이력에만).
 - **P0(승인)**: 만료 상품 자동 숨김 SQL(`preflight_/fix_/verify_/rollback_fix_expired_fixed_date_products_20261031.sql`) 운영 적용 — preflight → fix → verify 순서, 앱 배포는 순서 무관. 만료일 뒤 확정되는 기존 pending 주문의 발급은 막지 않는다(이미 만료된 수강권이 발급됨 — 정책 확인 필요).
+## 2027-01-02 #274 Hook Batch 2 후속
+- **P2** `set-state-in-effect` 22건 남음(progress/record 수정 완료). 남은 후보: `manager/classes`·`members`(파일럿 QA 세션 소유 — 그쪽 종료 후), `subscription`(결제 경로, 별도 승인). 보류: `manager/sales`·`membership-rules`·`staff/permissions`(저장 후 재조회 경로 공유 — 하네스 선행), 결제·인증·예약 핵심은 별도 승인.
+- **P3** 수업매출 모달: 저장 요청 중 센터 전환(UI 로 불가)·서버 합계 거절 문구 확인(NOT TESTED).
+
 ## 2026-12-23 출시 전 안정화 후속
 - [ ] (승인) F1·F2·F3 운영 SQL 적용(ChatGPT 경유) — precheck→apply→verify, 롤백 SQL 준비됨. 순서: F1 → B1 → F3 → F2(F2 는 알림톡 키 분리 제품 결정 후 권장)
 - [ ] (승인) B1~B3(#312) 운영 SQL 적용 — B1 은 F1 적용 후

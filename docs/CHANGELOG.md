@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2027-01-02 (Phase 3) — 직원 개인 권한 화면: 직원 전환 시 늦은 응답·저장 결과가 다른 직원 화면에 반영되던 결함 수정 + 접근 확인 실패 무한 로딩 수정 (#274 Batch 4, #356)
+- 키(센터|역할|직원) 기반 결과 저장으로 교체. 브라우저 QA 수정 전 6/9 → 9/9. set-state-in-effect 22 → 21.
+
+## 2027-01-02 — 수업매출 회차별 금액 수정 모달: 늦은 응답이 다른 수강권 모달을 덮던 결함 수정 + QA 12개 (#356)
+- `openSessionEdit` 요청 고정(`editReqRef`, `closeSessionEdit`). 브라우저 QA 수정 전 11/12 → 12/12.
+
+## 2027-01-02 — #274 Hook Batch 3: 진도 기록 화면 센터·회원 전환 stale·잘못된 대상 기록 차단 (#356 에 추가, 앱 코드 1개 화면)
+- `app/manager/progress/record/page.tsx`: 센터 전환 후 새 센터 기술이 이전 센터 회원에게 기록되던 결함(브라우저 QA 재현), 늦은 응답 덮어쓰기 수정. `set-state-in-effect` 24→22, ESLint 오류 90→88. QA 11/11(수정 전 5/9).
+
+## 2027-01-02 — #274 Hook Batch 2: 수업매출 화면 센터·날짜 전환 stale 차단 (`fix/hooks-batch2-20270102`, 앱 코드 1개 화면 — SQL·데이터 변경 없음, Draft·운영 미반영)
+- `app/manager/class-revenue/page.tsx`: 조회 결과·선택 날짜를 센터/기간 key 에 묶고(파생 표시), 늦은 응답 무시, 상세 재조회 경로 분리(저장 후 패널이 닫히기만 하던 문제). `set-state-in-effect` 26→24, ESLint 오류 92→90. 브라우저 QA 11/11(수정 전 코드 4/11). `docs/qa/hooks-batch2-20270102/REPORT.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 

@@ -10,7 +10,7 @@
 
 import { errMsg } from "../../../components/errorMessage";
 import Link from "next/link";
-import { useCallback, useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Loading from "../../../components/Loading";
 import ErrorState from "../../../components/ErrorState";
 import { useSearchParams } from "next/navigation";
@@ -30,72 +30,83 @@ function PermInner() {
   const centerId = params.get("center");
   const staffName = params.get("name") ?? "스태프";
 
-  const [perms, setPerms] = useState<Permission[]>([]);
-  const [rolePermKeys, setRolePermKeys] = useState<Set<string>>(new Set());
-  const [overrides, setOverrides] = useState<Record<string, GrantType>>({});
+  // 한 직원(mc)·역할·센터 조합을 "키"로 보고, 결과를 키와 함께 저장한다. 같은 라우트에서 쿼리만 바뀌어도(컴포넌트 재사용) 이전 직원의 늦은 응답이 화면을 덮거나
+  // 그 화면을 보고 다른 직원의 권한을 저장하는 일이 없게, 화면에는 현재 키의 결과만 보여준다(키가 다르면 로딩).
+  const key = `${centerId}|${roleId}|${mcId}`;
+  type Res = { key: string; perms: Permission[]; rolePermKeys: Set<string>; overrides: Record<string, GrantType>; hasAccess: boolean | null; error: string | null };
+  const [res, setRes] = useState<Res | null>(null);
   const [activeCat, setActiveCat] = useState("facility");
-  const [loading, setLoading] = useState(true);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // null = 확인중, false = 접근 권한 없음(이 센터 소속 아님/오너도 아니고 facility.role_permission도 없음),
-  // true = 접근 허용(오너 또는 facility.role_permission 보유자 — 서버 쓰기 정책과 동일 기준)
-  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState<{ key: string; perm: string } | null>(null);
+  const [actionErr, setActionErr] = useState<{ key: string; msg: string } | null>(null);
 
-
-  const load = useCallback(async () => {
-    if (!mcId || !roleId || !centerId) { setError("잘못된 접근이에요"); setLoading(false); setHasAccess(false); return; }
-    setLoading(true);
-    try {
-      const myCenters = await fetchMyCenters();
-      const owned = isOwnerOfCenter(myCenters, centerId);
-      // 서버 쓰기 정책(add_personal_permissions.sql)과 동일 기준: 오너 또는
-      // facility.role_permission 보유자만 이 화면에 들어올 수 있어야 한다.
-      // 클라이언트 가드가 오너로만 한정돼 있으면, 오너가 그 권한을 다른 매니저에게
-      // 줘도 정작 그 매니저는 화면에 못 들어가는 불일치가 생긴다(P2-14).
-      const myMc = myCenters.find((c) => c.id === centerId);
-      let allowed = owned;
-      if (!allowed && myMc) {
-        const myPerms = await fetchMyEffectivePermissionKeys(myMc.managerCenterId, myMc.roleId);
-        allowed = myPerms.has("facility.role_permission");
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const empty = { key, perms: [] as Permission[], rolePermKeys: new Set<string>(), overrides: {} as Record<string, GrantType> };
+      let next: Res;
+      if (!mcId || !roleId || !centerId) {
+        next = { ...empty, hasAccess: false, error: "잘못된 접근이에요" };
+      } else {
+        let access: boolean | null = null;
+        try {
+          const myCenters = await fetchMyCenters();
+          const owned = isOwnerOfCenter(myCenters, centerId);
+          // 서버 쓰기 정책(add_personal_permissions.sql)과 동일 기준: 오너 또는
+          // facility.role_permission 보유자만 이 화면에 들어올 수 있어야 한다.
+          // 클라이언트 가드가 오너로만 한정돼 있으면, 오너가 그 권한을 다른 매니저에게
+          // 줘도 정작 그 매니저는 화면에 못 들어가는 불일치가 생긴다(P2-14).
+          const myMc = myCenters.find((c) => c.id === centerId);
+          let allowed = owned;
+          if (!allowed && myMc) {
+            const myPerms = await fetchMyEffectivePermissionKeys(myMc.managerCenterId, myMc.roleId);
+            allowed = myPerms.has("facility.role_permission");
+          }
+          access = allowed;
+          if (!allowed) { next = { ...empty, hasAccess: false, error: null }; }
+          else {
+            const [ps, rk, ov] = await Promise.all([fetchPermissions(), fetchRolePermissions(roleId), fetchStaffOverrides(mcId)]);
+            next = { key, perms: ps, rolePermKeys: new Set(rk), overrides: ov, hasAccess: true, error: null };
+          }
+        } catch (e) { next = { ...empty, hasAccess: access, error: errMsg(e) }; }
       }
-      setHasAccess(allowed);
-      if (!allowed) { setLoading(false); return; }
+      if (!cancelled) setRes(next);
+    })();
+    return () => { cancelled = true; };
+  }, [key, mcId, roleId, centerId]);
 
-      const [ps, rk, ov] = await Promise.all([
-        fetchPermissions(),
-        fetchRolePermissions(roleId),
-        fetchStaffOverrides(mcId),
-      ]);
-      setPerms(ps);
-      setRolePermKeys(new Set(rk));
-      setOverrides(ov);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [mcId, roleId, centerId]);
-
-  useEffect(() => { load(); }, [load]);
+  const ready = res !== null && res.key === key;
+  const loading = !ready;
+  const perms = ready ? res.perms : [];
+  const rolePermKeys = ready ? res.rolePermKeys : new Set<string>();
+  const overrides = ready ? res.overrides : {};
+  const hasAccess = ready ? res.hasAccess : null;
+  const error = ready ? (actionErr && actionErr.key === key ? actionErr.msg : res.error) : null;
+  const busyKey = busy && busy.key === key ? busy.perm : null;
 
   // 한 권한의 상태를 순환: 역할따름 → 허용 → 차단 → 역할따름
-  async function cycle(key: string) {
+  async function cycle(permKey: string) {
     if (!mcId) return;
-    const cur = effectiveState(key, rolePermKeys, overrides);
+    const cur = effectiveState(permKey, rolePermKeys, overrides);
     // 다음 상태 결정
     let nextGrant: GrantType | null;
     if (cur === "role-on" || cur === "role-off") nextGrant = "allow";
     else if (cur === "allow") nextGrant = "deny";
     else nextGrant = null; // deny → 역할따름
 
-    setBusyKey(key);
+    const scope = key;   // 요청 시작 시점의 (직원·역할·센터) — 도중에 화면이 다른 직원으로 바뀌면 이 결과는 그 화면에 반영하지 않는다
+    setBusy({ key: scope, perm: permKey });
+    setActionErr(null);
     try {
-      await setStaffOverride(mcId, key, nextGrant);
-      setOverrides((prev) => {
-        const next = { ...prev };
-        if (nextGrant === null) delete next[key];
-        else next[key] = nextGrant;
-        return next;
+      await setStaffOverride(mcId, permKey, nextGrant);
+      setRes((prev) => {
+        if (!prev || prev.key !== scope) return prev;
+        const next = { ...prev.overrides };
+        if (nextGrant === null) delete next[permKey];
+        else next[permKey] = nextGrant;
+        return { ...prev, overrides: next };
       });
-    } catch (e) { setError(errMsg(e)); }
-    finally { setBusyKey(null); }
+    } catch (e) { setActionErr({ key: scope, msg: errMsg(e) }); }
+    finally { setBusy((b) => (b && b.key === scope && b.perm === permKey ? null : b)); }
   }
 
   function stateBadge(st: EffectiveState) {
@@ -124,7 +135,19 @@ function PermInner() {
     );
   }
 
-  if (loading || hasAccess === null) return <div className="app-shell"><Loading /></div>;
+  if (loading) return <div className="app-shell"><Loading /></div>;
+  if (hasAccess === null) {   // 접근 권한 확인 중 오류 — 예전엔 로딩이 영원히 유지됐다. 오류를 보여준다.
+    return (
+      <div className="app-shell">
+        <div className="back-header">
+          <Link className="side" href="/manager/staff" prefetch={false}>‹</Link>
+          <div className="title">{staffName} 개인 권한</div>
+          <div className="side" />
+        </div>
+        <ErrorState title="불러오지 못했어요" description={error ?? undefined} action={<Link className="primary-btn" href="/manager/staff" prefetch={false}>스태프 화면으로 이동</Link>} />
+      </div>
+    );
+  }
 
   const tree = buildTree(perms, activeCat);
 

@@ -13,7 +13,7 @@ import SheetOverlay from "../../../components/SheetOverlay";
   - 기술 목록은 1단계에서 만든 progress_categories 에서 실제로 불러옴
 */
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Loading from "../../../components/Loading";
 import DatePicker from "../../../components/DatePicker";
@@ -45,13 +45,14 @@ export default function ProgressRecordPage() {
 function ProgressRecordContent() {
   const [centers, setCenters] = useState<ManagedCenter[]>([]);
   const [centerId, setCenterId] = useState<string | null>(null);
-  const [tree, setTree] = useState<TreeNode[]>([]);
-  const [members, setMembers] = useState<{ profileId: string; name: string }[]>([]);
+  // 센터 기본 데이터(기술 트리·회원)는 "어느 센터의 결과인지"(centerId)와 함께 보관하고, 현재 센터와 같을 때만 쓴다(센터 전환 직후 이전 센터 값 잔류·늦은 응답 덮어쓰기 방지).
+  const [baseRes, setBaseRes] = useState<{ centerId: string; tree: TreeNode[]; members: { profileId: string; name: string }[] } | null>(null);
+  const [centersLoaded, setCentersLoaded] = useState(false);
   const searchParams = useSearchParams();
   const preProfile = searchParams.get("profile") ?? "";
-  const [profileId, setProfileId] = useState(preProfile);
-  const [history, setHistory] = useState<ProgressRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [chosenProfileId, setChosenProfileId] = useState(preProfile);   // 사용자가 고른(또는 ?profile=) 회원 — 현재 센터 회원 목록에 없으면 쓰지 않는다
+  const [historyRes, setHistoryRes] = useState<{ profileId: string; rows: ProgressRecord[] } | null>(null);
+  const [historyVersion, setHistoryVersion] = useState(0);   // 저장·삭제 뒤 이력 재조회 트리거
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -70,10 +71,19 @@ function ProgressRecordContent() {
         const list = await fetchMyCenters();
         setCenters(list);
         if (list.length > 0) setCenterId(list[0].id);
-        else setLoading(false);
-      } catch (e) { setError(errMsg(e)); setLoading(false); }
+      } catch (e) { setError(errMsg(e)); }
+      finally { setCentersLoaded(true); }
     })();
   }, []);
+
+  function selectCenter(id: string) {
+    if (id === centerId) return;
+    setCenterId(id);
+    setChosenProfileId("");   // 이전 센터의 회원을 새 센터로 끌고 가지 않는다(첫 회원으로 되돌림)
+    setSelected(new Set());
+    setAddSheet(false);
+    setError(null);
+  }
 
   const activeCenter = centers.find((c) => c.id === centerId);
 
@@ -81,30 +91,42 @@ function ProgressRecordContent() {
 
   const canManageProgress = canSeeManagerMenu(activeCenter?.isOwner ?? false, myPerms, "customer.progress");
 
-  const loadBase = useCallback(async () => {
+  // 센터 기본 데이터: 센터가 바뀌면 이전 요청은 무시(cancelled)하고, 결과는 centerId 와 함께 저장한다.
+  useEffect(() => {
     if (!centerId) return;
-    setLoading(true); setError(null);
-    try {
-      const [cats, ms] = await Promise.all([
-        fetchCategories(centerId), fetchProgressMembers(centerId),
-      ]);
-      setTree(buildTree(cats));
-      setMembers(ms);
-      if (preProfile && ms.some((m) => m.profileId === preProfile)) setProfileId(preProfile);
-      if (ms.length > 0 && !profileId) setProfileId(ms[0].profileId);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
+    let cancelled = false;
+    (async () => {
+      try {
+        const [cats, ms] = await Promise.all([fetchCategories(centerId), fetchProgressMembers(centerId)]);
+        if (!cancelled) setBaseRes({ centerId, tree: buildTree(cats), members: ms });
+      } catch (e) {
+        if (!cancelled) { setError(errMsg(e)); setBaseRes({ centerId, tree: [], members: [] }); }
+      }
+    })();
+    return () => { cancelled = true; };
   }, [centerId]);
 
-  useEffect(() => { loadBase(); }, [loadBase]);
+  const baseReady = baseRes !== null && baseRes.centerId === centerId;
+  const tree = useMemo(() => (baseReady ? baseRes.tree : []), [baseReady, baseRes]);
+  const members = useMemo(() => (baseReady ? baseRes.members : []), [baseReady, baseRes]);
+  const loading = !centersLoaded || (centerId !== null && !baseReady);
+  // 기록 대상 회원: 고른 회원이 "현재 센터 회원 목록"에 있을 때만, 아니면 첫 회원.
+  const profileId = members.some((m) => m.profileId === chosenProfileId) ? chosenProfileId : (members[0]?.profileId ?? "");
 
-  const loadHistory = useCallback(async () => {
-    if (!profileId) { setHistory([]); return; }
-    try { setHistory(await fetchMemberProgress(profileId)); }
-    catch (e) { setError(errMsg(e)); }
-  }, [profileId]);
+  // 회원 진도 이력: 회원이 바뀌거나 저장·삭제(historyVersion)로 갱신될 때 조회하고, 늦게 도착한 이전 회원 응답은 버린다.
+  useEffect(() => {
+    if (!profileId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await fetchMemberProgress(profileId);
+        if (!cancelled) setHistoryRes({ profileId, rows });
+      } catch (e) { if (!cancelled) setError(errMsg(e)); }
+    })();
+    return () => { cancelled = true; };
+  }, [profileId, historyVersion]);
 
-  useEffect(() => { loadHistory(); }, [loadHistory]);
+  const history = useMemo(() => (historyRes && historyRes.profileId === profileId ? historyRes.rows : []), [historyRes, profileId]);
 
   function toggleSkill(id: string) {
     setSelected((prev) => {
@@ -126,7 +148,7 @@ function ProgressRecordContent() {
       setSelected(new Set());
       setNote("");
       setAddSheet(false);
-      await loadHistory();
+      setHistoryVersion((v) => v + 1);
     } catch (e) { setError(errMsg(e)); }
     finally { setBusy(false); }
   }
@@ -135,7 +157,7 @@ function ProgressRecordContent() {
   async function handleDeleteDate(date: string) {
     if (!(await globalThis.appConfirm(`${fmtMD(date)} 진도 기록을 삭제할까요?`))) return;
     setBusy(true);
-    try { await deleteProgressByDate(profileId, date); showToast("삭제했어요"); await loadHistory(); }
+    try { await deleteProgressByDate(profileId, date); showToast("삭제했어요"); setHistoryVersion((v) => v + 1); }
     catch (e) { setError(errMsg(e)); }
     finally { setBusy(false); }
   }
@@ -191,7 +213,7 @@ function ProgressRecordContent() {
       {centers.length > 1 && (
         <div className="center-switcher">
           {centers.map((c) => (
-            <button key={c.id} className={`center-chip ${c.id === centerId ? "on" : ""}`} onClick={() => setCenterId(c.id)}>
+            <button key={c.id} className={`center-chip ${c.id === centerId ? "on" : ""}`} onClick={() => selectCenter(c.id)}>
               {c.name}
             </button>
           ))}
@@ -213,7 +235,7 @@ function ProgressRecordContent() {
           <section className="progress-member-panel">
           <div className="menu-section-label">기록할 회원</div>
           <div className="progress-member-select">
-            <select className="input-field" value={profileId} onChange={(e) => setProfileId(e.target.value)}>
+            <select className="input-field" value={profileId} onChange={(e) => setChosenProfileId(e.target.value)}>
               {members.length === 0 && <option value="">회원이 없어요</option>}
               {members.map((m) => <option key={m.profileId} value={m.profileId}>{m.name}</option>)}
             </select>
