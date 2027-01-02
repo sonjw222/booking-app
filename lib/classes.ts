@@ -4,6 +4,7 @@
   - 매니저 RLS 정책(reservation_functions.sql)이 있어야 생성·수정이 동작
 */
 
+import { fetchAllPages, fetchByIdChunks } from "./memberList";
 import { supabase } from "./supabaseClient";
 import type { ReservationType } from "./reservationTypes";
 import { toKstIso } from "./kst";
@@ -890,25 +891,37 @@ export type BookableMember = {
 
 // 이 센터의 회원 + 보유 수강권 (보강 예약/관리자 직접배치용)
 export async function fetchBookableMembers(centerId: string): Promise<BookableMember[]> {
-  const { data: cms } = await supabase
-    .from("center_members")
-    .select("profile_id, status, profiles(name, accounts(phone))")
-    .eq("center_id", centerId)
-    .order("registered_at", { ascending: false })
-    .limit(300);
+  // 전량 조회 — 예전의 .limit(300)은 회원이 300명을 넘는 센터에서 오래전 등록 회원을 배정 대상에서 조용히 빼 버렸다.
+  type MemberRow = { id: string; profile_id: string; status: string; profiles: unknown };
+  type PassRow = { id: string; profile_id: string; product_name: string; remaining_count: number | null };
+  const cms = await fetchAllPages<MemberRow>(
+    (from, to, wantCount) => supabase
+      .from("center_members")
+      .select("id, profile_id, status, profiles(name, accounts(phone))", wantCount ? { count: "exact" } : undefined)
+      .eq("center_id", centerId)
+      .order("registered_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, to),
+    { key: (r) => r.id, errorLabel: "회원을 불러오지 못했어요" },
+  );
 
-  const profileIds = (cms ?? []).map((c) => c.profile_id);
+  const profileIds = cms.map((c) => c.profile_id);
   if (profileIds.length === 0) return [];
 
-  const { data: mems } = await supabase
-    .from("memberships")
-    .select("id, profile_id, product_name, remaining_count")
-    .eq("center_id", centerId)
-    .eq("status", "active")
-    .in("profile_id", profileIds);
+  const mems = await fetchByIdChunks<PassRow>(profileIds, (chunk) => fetchAllPages<PassRow>(
+    (from, to, wantCount) => supabase
+      .from("memberships")
+      .select("id, profile_id, product_name, remaining_count", wantCount ? { count: "exact" } : undefined)
+      .eq("center_id", centerId)
+      .eq("status", "active")
+      .in("profile_id", chunk)
+      .order("id", { ascending: true })
+      .range(from, to),
+    { key: (m) => m.id, errorLabel: "수강권을 불러오지 못했어요", concurrency: 3 },
+  ));
 
   const byProfile: Record<string, { id: string; name: string; remaining: number | null }[]> = {};
-  for (const m of mems ?? []) {
+  for (const m of mems) {
     (byProfile[m.profile_id] ??= []).push({
       id: m.id,
       name: m.product_name,
@@ -916,7 +929,7 @@ export async function fetchBookableMembers(centerId: string): Promise<BookableMe
     });
   }
 
-  return (cms ?? []).map((c) => ({
+  return cms.map((c) => ({
     profileId: c.profile_id,
     name: one<{ name: string }>(c.profiles)?.name ?? "(이름 없음)",
     phone: one<{ accounts?: { phone: string | null } | null }>(c.profiles)?.accounts?.phone ?? null,
