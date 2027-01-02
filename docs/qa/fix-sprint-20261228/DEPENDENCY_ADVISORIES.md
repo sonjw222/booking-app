@@ -113,3 +113,11 @@ GitHub Advisory DB(`gh api /advisories?ecosystem=npm&affects=dompurify`) 와 npm
 - `patched_versions` 가 비어 있는 일부 항목(GHSA-94h2…, GHSA-jxrp…, GHSA-x4vx…)은 GHSA 상 범위가 `< 3.4.18`, `<= 3.4.11`, `<= 3.4.6` 이고 모두 3.5.2 가 벗어난다(중복/철회 표기 포함).
 - **권고 유형별 회귀 테스트 추가**: `tests/unit/security.dompurify-advisories.test.ts` (21개). golden 동일성만으로 보안 수정 완료를 확정하지 않고, 권고 유형(mXSS 네임스페이스 혼동, 템플릿 표현식 재조립, selectedcontent, 테이블 조각, NUL·주석 분리, clobbering, URL 난독화, style 공격, 프로토타입 오염, 대량·깊은 중첩)을 앱 설정에 직접 넣어 허용 태그만·style 외 속성 없음·위험 URL/핸들러 없음·재직렬화 불변·멱등을 검증한다. 음성 대조 포함. 3.4.12 에서의 동일 실행은 측정하지 않았다(NOT_MEASURED).
 - 한계: 앱은 `SAFE_FOR_TEMPLATES/IN_PLACE/WHOLE_DOCUMENT/FORCE_BODY` 를 쓰지 않아 해당 옵션 전용 우회는 도달 불가이며, 허용 목록이 b/i/u/br/div/span/p 로 좁아 대부분의 권고 경로는 태그 단계에서 제거된다. 이것은 "수정 완료 확정"이 아니라 **잔여 위험이 낮다는 근거**다.
+
+## 2027-01-02 재확인 (Controlled Production Integration Sprint B)
+- GitHub Advisory DB(`gh api /advisories?ecosystem=npm&affects=dompurify`, 2027-01-02): 최고 수정 버전은 **3.5.0**(GHSA-hrxw-jjj6-2g2j, high, SAFE_FOR_TEMPLATES 우회). 20개 항목 모두 취약 범위가 `< 3.5.0` 이하이며 3.5.x 를 포함하는 advisory 는 없다. `first_patched_version` 이 null 인 3건(GHSA-94h2-…, -jxrp-…, -x4vx-…)도 범위 상한이 `<3.4.18`/`<=3.4.11`/`<=3.4.6` 이라 3.5.2 는 범위 밖이다.
+- `npm audit --omit=dev`(이 브랜치): dompurify 항목 0건. 남은 항목은 next(→ #342).
+- npm `latest` 는 3.5.3 (advisory 없음, 버그/하드닝). 3.5.2 가 모든 advisory 를 덮으므로 **최소 범위 원칙으로 3.5.2 유지**. 3.5.3 은 별도 판단.
+- 앱 사용 방식: `lib/security.ts` 의 `sanitizeRichText` 한 곳(b/i/u/br/div/span/p + style 의 color/font-size 화이트리스트). 사용처: 공지(`lib/announcements.ts`), 센터 소개(`lib/center.ts`), 후기(`lib/reviews.ts`). SAFE_FOR_TEMPLATES·IN_PLACE·WHOLE_DOCUMENT·FORCE_BODY 미사용.
+- 회귀 확인: sanitize 코퍼스 83 + advisory 클래스 21건(SVG/MathML/noscript/이벤트 속성/javascript·data URL/프로토타입 오염, 재파싱 안정·멱등) + 사용처 테스트 — 관련 14파일 319건 통과. 최신 main 병합 후 CI 전체 성공.
+- NOT_TESTED: Vercel Preview 에서 저장된 HTML(공지/센터 소개/후기) 실제 화면, 관리자 화면 육안 확인(Preview 접근 불가).
