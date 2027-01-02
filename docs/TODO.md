@@ -1,5 +1,7 @@
 # TODO
 
+- **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
+
 - **P1(Fix Sprint 2026-12-28 — 승인 대기)**: 추적 `docs/qa/fix-sprint-20261228/SPRINT_TRACKER.md`. ① 푸시 중복 발송 claim 운영 SQL+Edge 배포(#343, 순서·롤백 `push-claim/PUSH_CLAIM_REPORT.md`) ② ntfy 호스트 패치 적용(#338) ③ 의존성 보안 업데이트 #341(DOMPurify)·#342(Next 16.4.5) 병합·배포 ④ 백업/PITR 대시보드 확인(#334) ⑤ 저장소 비공개 전환·이력 정리 결정(#335) ⑥ 카테고리 아이콘 교체(#337)·업로드 리사이즈 활성화(#340)·버킷 `file_size_limit` 운영 적용 확인 ⑦ `payments.order_id` 부분 유니크(#344, 운영 DI-07 확인 후) ⑧ Edge Function raw `error.message` 정리(배포 필요).
 - **P2(성능·UX 감사 Phase 1 완료, 2026-12-23 — 승인 대기)**: 결과 `docs/qa/performance-ux-audit-20261223/REPORT.md`, 후속 계획 `docs/PERF_UX_ROADMAP_20261223.md`. 우선 후보: PERF-001/003(`my_account_id` 게스트 6회·동시 중복), PERF-002(로그인 2회, `INITIAL_SESSION` 무효화 가설 — 인증 Sprint 병합 후), PERF-005(뒤로가기/탭 복귀 재조회), PERF-009(업로드 이미지 리사이즈), UX-001(`<main>` 랜드마크). 실기기·Production Web Vitals·INP·실데이터 규모 프로파일은 미측정.
 - **P3(문서)**: CLAUDE.md 6번 규칙의 "lint 설정 파일 부재로 실패" 는 현재와 다르다(`npm run lint` = `scripts/lint/check.mjs`, 2026-12-23 통과 확인) — 갱신 필요.
