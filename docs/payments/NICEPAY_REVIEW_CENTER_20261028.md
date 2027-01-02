@@ -59,7 +59,7 @@
 `supabase start --workdir isolated-supabase …` → `node scripts/isolated/bootstrapEphemeral.mjs --out <env>` → SQL 적용(위 순서) → `ISO_ENV_FILE=<env> scripts/isolated/nicepayReview/setupLocal.sh` 후 `node scripts/isolated/nicepayReview/{permissionMatrix,reservationGuard,flagTamper,mismatchedCenterRepro,rollbackScenarios,browserHistoryCategory}.mjs` — 모든 스크립트는 네트워크 요청 전에 일회용 로컬 스택인지 검사한다(`assertIsolated.mjs`)..
 
 ## 7. 남은 정책 결정(임의 확정하지 않음)
-1. 심사관 계정이 **운영 센터의 회원/매니저/플랫폼 관리자 역할을 겸하면** 어떻게 할지(현재: 매니저·플랫폼 관리자 센터는 예외로 보임, 회원 관계만인 운영 센터는 숨김). 가능하면 심사 전용 별도 계정 권장. 지정 대상 `sonjw222@naver.com` 이 운영 계정인지 운영 DB 에서 확인되지 않음(조회 권한 없음).
+1. 심사관 계정이 **운영 센터의 회원/매니저/플랫폼 관리자 역할을 겸하면** 어떻게 할지(현재: 매니저·플랫폼 관리자 센터는 예외로 보임, 회원 관계만인 운영 센터는 숨김). 가능하면 심사 전용 별도 계정 권장. 지정 대상 `reviewer@example.com` 이 운영 계정인지 운영 DB 에서 확인되지 않음(조회 권한 없음).
 2. 심사관의 운영 센터 기존 이력(수강권·예약·주문) 화면 표시 범위 — 현재 이력 행은 보이나 센터 정보는 숨겨질 수 있음.
 3. 상품 가격·이용기간·서비스 내용, 심사 센터에 수업(클래스)을 둘지, 센터 주소·사업자 정보 표기.
 4. 심사 종료 후 처리(플래그 해제·센터 비공개/삭제).
