@@ -659,7 +659,7 @@ describe("[3] PG 환불 TOCTOU — DB 환불 진행 표시", () => {
     expect(b.calls.tossCancel.mock.calls[0][1].idempotencyKey).toBe("refund:m1");
   });
   it("direct/manual/mock 환불은 환불 표시/토스를 거치지 않는다(회귀)", async () => {
-    const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider: null, paymentKey: null })) });
+    const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider: "mock", paymentKey: null })) });
     expect((await handleRefund(input, d)).status).toBe(200);
     expect(d.calls.refundBegin).not.toHaveBeenCalled();
     expect(d.calls.tossCancel).not.toHaveBeenCalled();
@@ -770,9 +770,9 @@ describe("provider별 환불 경계 — portone은 fail closed", () => {
     expect((await handleRefund(input, d)).status).toBe(200);
     expect(order).toEqual(["begin", "toss", "db"]);
   });
-  it("direct/manual/mock/null provider는 기존 DB-only 환불(토스 호출 0회, allowPg=false)", async () => {
-    for (const provider of [null, "mock"]) {
-      const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider, paymentKey: null })) });
+  it("mock 과 0원 null provider 는 기존 DB-only 환불(토스 호출 0회, allowPg=false) — 금액>0 직접결제는 [11a] 에서 403", async () => {
+    for (const [provider, amount] of [[null, 0], ["mock", 35000]] as const) {
+      const d = deps({ refundContext: vi.fn(async () => ({ ...baseRefund, provider, amount, paymentKey: null })) });
       expect((await handleRefund(input, d)).status).toBe(200);
       expect(d.calls.dbRefund).toHaveBeenCalledWith("m1", "uid-1", { allowPg: false, skipTimeCheck: false });
       for (const k of ["tossCancel", "tossGet", "refundBegin", "refundRelease"] as const) expect(d.calls[k]).not.toHaveBeenCalled();

@@ -1,5 +1,7 @@
 # CHANGELOG
 
+- 2027-01-02: (파일럿 QA Phase 2) 센터에서 결제한 직접결제 수강권의 회원 셀프 환불 차단(서버 라우트·회원 화면, 센터 문의 안내), 관리자 '환불 기록' 화면 추가. SQL 후보 2건(미적용): `fix_center_paid_self_refund_block_20270102.sql`(RPC 직접 호출 차단), `add_center_refund_record_20270102.sql`(환불 기록 RPC·감사 테이블).
+
 ## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
 - `dockerSafeStack.mjs` 추가, `tests/rls-real/run.sh`·`tests/ui-real/run.sh`·`tests/real-concurrency/lib.mjs` 의 고정 이름 `docker rm -f` 를 소유 입증 삭제로 교체, 가드의 network rm 무검사 통과 수정. 테스트 34건.
 

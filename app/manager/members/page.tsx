@@ -4,6 +4,7 @@ import { useLaunchVisibility } from "../../components/useLaunchVisibility";
 import { errMsg } from "../../components/errorMessage";
 import MemberAddSheet from "../../components/MemberAddSheet";
 import SheetOverlay from "../../components/SheetOverlay";
+import CenterRefundSheet from "./CenterRefundSheet";
 
 /*
   매니저 - 회원 관리 화면
@@ -112,6 +113,7 @@ function MembersContent() {
 
   // 시트
   const [detail, setDetail] = useState<CenterMember | null>(null);
+  const [refundTarget, setRefundTarget] = useState<{ id: string; name: string } | null>(null);
   const [detailData, setDetailData] = useState<MemberDetailData | null>(null);
   const [detailTab, setDetailTab] = useState<"info" | "reservations" | "progress" | "payments">("info");
   const [showAllPasses, setShowAllPasses] = useState(false);
@@ -349,6 +351,7 @@ function MembersContent() {
   const canGrantPass = canDo("customer.member.issue_pass") && canDo("pass.payment.create");
   // 수강권 만료일 연장은 전용 권한(오너는 자동 통과). pass_detail/issue_pass만으로는 서버가 거부한다(RPC + expires_at 가드 트리거).
   const canExtendExpiry = canDo(EXPIRY_PERMISSION_KEY);
+  const canRecordRefund = canDo("pass.payment.delete");
   const canExportMembers = canDo("customer.member.export");
   const canViewPhone = canDo("customer.member.phone");
   const canViewMemo = canDo("customer.memo.view");
@@ -857,6 +860,9 @@ function MembersContent() {
                             {canExtendExpiry && isExtendablePass(p) && (
                               <button type="button" className="mem-pass-extend" onClick={() => openExtend(p)}>연장</button>
                             )}
+                            {canRecordRefund && (
+                              <button type="button" className="mem-pass-extend" onClick={() => setRefundTarget(p)}>환불 기록</button>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1210,6 +1216,11 @@ function MembersContent() {
           </SheetOverlay>
         );
       })()}
+
+      {refundTarget && (
+        <CenterRefundSheet target={refundTarget} onClose={() => setRefundTarget(null)}
+          onDone={(message) => { setRefundTarget(null); showToast(message); if (detail) void openDetail(detail); }} />
+      )}
 
       {/* 수강권/상품 지급 시트 — 주문 없이 매니저가 바로 발급(서비스 무상 지급 포함) */}
       {grantTarget && (
