@@ -1,5 +1,7 @@
 # CHANGELOG
 
+- 2027-01-02: (파일럿 QA Phase 3) 휴면 복귀가 이미 만료된 수강권을 되살리던 결함의 SQL 후보(미적용) `fix_dormant_expired_pass_revival_20270102.sql` + 회귀 테스트.
+
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
