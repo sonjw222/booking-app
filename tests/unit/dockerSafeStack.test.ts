@@ -1,4 +1,3 @@
-// @ts-nocheck — .mjs 모듈(타입 선언 없음)을 가짜 docker 로만 검증한다. 실제 docker 는 호출하지 않는다.
 import { describe, expect, it, beforeEach } from "vitest";
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,25 +5,27 @@ import path from "node:path";
 import { loadOrCreateManifest, register, removeIfOwned, stateFile } from "../../scripts/qa/dockerSafeStack.mjs";
 import { guardedDocker, parseRemoval, newManifest, registerResource } from "../../scripts/qa/dockerResourceGuard.mjs";
 
-let env: Record<string, string>;
-beforeEach(() => { env = { MWHABIT_DOCKER_STATE_DIR: mkdtempSync(path.join(tmpdir(), "dss-")) }; });
+let env: NodeJS.ProcessEnv;
+beforeEach(() => { env = { ...process.env, MWHABIT_DOCKER_STATE_DIR: mkdtempSync(path.join(tmpdir(), "dss-")) }; });
 
 // 가짜 docker: containers = { name: { labels, mounts } }. 호출 기록을 남긴다.
-function fake(containers: Record<string, any>, opts: { failRm?: boolean; daemonDown?: boolean } = {}) {
+type Fake = { labels: Record<string, string>; mounts?: { Type: string; Name: string }[] };
+const dockerErr = (msg: string) => Object.assign(new Error(msg), { stderr: msg });
+function fake(containers: Record<string, Fake>, opts: { failRm?: boolean; daemonDown?: boolean } = {}) {
   const calls: string[][] = [];
   const run = (_bin: string, argv: string[]) => {
     calls.push(argv);
-    if (opts.daemonDown) { const e: any = new Error("Cannot connect to the Docker daemon"); e.stderr = "Cannot connect to the Docker daemon"; throw e; }
+    if (opts.daemonDown) { throw dockerErr("Cannot connect to the Docker daemon"); }
     if (argv[0] === "inspect") {
       const n = argv[argv.length - 1];
-      if (!containers[n]) { const e: any = new Error("x"); e.stderr = `Error: No such object: ${n}`; throw e; }
+      if (!containers[n]) { throw dockerErr(`Error: No such object: ${n}`); }
       return JSON.stringify([{ Config: { Labels: containers[n].labels }, Mounts: containers[n].mounts ?? [] }]);
     }
     if (argv[0] === "network" && argv[1] === "inspect") {
-      const n = argv[2]; if (!containers[n]) { const e: any = new Error("x"); e.stderr = `Error: No such network: ${n}`; throw e; }
+      const n = argv[2]; if (!containers[n]) { throw dockerErr(`Error: No such network: ${n}`); }
       return JSON.stringify([{ Labels: containers[n].labels }]);
     }
-    if (opts.failRm) { const e: any = new Error("no space left on device"); e.stderr = "no space left on device"; throw e; }
+    if (opts.failRm) { throw dockerErr("no space left on device"); }
     return "";
   };
   return { run, calls, removals: () => calls.filter((c) => c[0] === "rm" || (c[0] === "network" && c[1] === "rm") || (c[0] === "volume" && c[1] === "rm")) };
@@ -37,7 +38,7 @@ describe("dockerSafeStack — 소유 입증된 자원만 삭제", () => {
     const r = removeIfOwned("s1", "container", "c1", { run: f.run, env });
     expect(r).toEqual({ ok: true, removed: true });
     expect(f.removals()).toEqual([["rm", "-fv", "c1"]]);
-    expect(JSON.parse(readFileSync(stateFile("s1", env), "utf8")).resources.some((x: any) => x.name === "anon123" && x.origin === "derived-from-owned-container")).toBe(true);
+    expect(JSON.parse(readFileSync(stateFile("s1", env), "utf8")).resources.some((x: { name: string; origin: string }) => x.name === "anon123" && x.origin === "derived-from-owned-container")).toBe(true);
   });
   it("같은 이름이지만 라벨이 없는(남의) 컨테이너는 삭제하지 않는다(code 3)", () => {
     loadOrCreateManifest("s2", { env }); register("s2", "container", "c2", env);
@@ -93,9 +94,9 @@ describe("dockerSafeStack — 소유 입증된 자원만 삭제", () => {
     expect(removeIfOwned("s10", "network", "n1", { run: mine.run, env }).ok).toBe(true);
   });
   it("소유 불명 볼륨 삭제 요청(사고 재현)은 어떤 docker 호출도 없이 거부", () => {
-    const m = newManifest("incident-run"); const calls: any[] = [];
+    const m = newManifest("incident-run"); const calls: unknown[][] = [];
     for (let i = 0; i < 7; i++) {
-      expect(() => guardedDocker(["volume", "rm", `anon${i}`], { manifest: m, run: (...a: any[]) => calls.push(a), inspect: () => ({ labels: {} }) })).toThrow(/거부/);
+      expect(() => guardedDocker(["volume", "rm", `anon${i}`], { manifest: m, run: (...a: unknown[]) => calls.push(a), inspect: () => ({ labels: {} }) })).toThrow(/거부/);
     }
     expect(calls).toEqual([]);
   });
