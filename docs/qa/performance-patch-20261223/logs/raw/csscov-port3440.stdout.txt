@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+[{"screen":"home","totalKB":288,"usedKB":11.9,"usedPct":4.1},{"screen":"search","totalKB":288,"usedKB":8.5,"usedPct":3},{"screen":"center","totalKB":288,"usedKB":12.8,"usedPct":4.4},{"screen":"products","totalKB":288,"usedKB":5.6,"usedPct":2},{"screen":"reservation","totalKB":288,"usedKB":15.8,"usedPct":5.5},{"screen":"cart","totalKB":288,"usedKB":11.7,"usedPct":4.1},{"screen":"mypage","totalKB":288,"usedKB":12.2,"usedPct":4.2},{"screen":"mgr-home","totalKB":288,"usedKB":14.1,"usedPct":4.9},{"screen":"mgr-members","totalKB":288,"usedKB":14.9,"usedPct":5.2},{"screen":"mgr-classes","totalKB":288,"usedKB":18,"usedPct":6.2}] union 62.3
+  ✓  1 docs/qa/performance-patch-20261223/experiments/csscov.perf.ts:14:5 › css coverage (26.3s)
+
+  1 passed (26.6s)

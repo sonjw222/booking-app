@@ -1,0 +1,21 @@
+chunk(analyze build name),rawKB,moduleGzKB,top groups
+0cz1d0mv5g_q7.js,110.0,38.5,next(build/polyfills):38.5
+0fynlzfh8ifhq.js,0.3,0.1,@capacitor/splash-screen:0.1
+0q6k-la_yqgd9.js,2.1,1.1,APP:lib:0.7; APP:app/error.tsx:0.4
+0vmkromonb483.js,53.4,20.0,next(server/request):4.5; next(client/components):4.5; next(server/app-render):3.7; next(server/web):2.2
+1-cfncg2q5es3.js,0.5,0.2,@capacitor/splash-screen:0.2
+1ghvczvapneaw.js,1.1,0.3,APP:app/components:0.3
+1mf6nczrqv9sk.js,1.0,0.4,@capacitor/app:0.4
+1sa0eibrhtxgv.js,138.3,55.4,next(client/components):34.5; next(compiled/react-server-dom-turbopack):7.7; next(shared/lib):5.3; next(lib/constants.js):2.3
+2c9br6wh-ca6j.js,31.7,11.7,APP:lib:9.1; APP:app/components:2.5; @capacitor/push-notifications:0.1
+2e1g90uz7sm08.js,25.3,11.2,APP:lib:3.5; @capacitor/core:3.1; next(shared/lib):2.6; next(client/app-dir):1.6
+2ee8vqfmqmufx.js,1.2,0.5,@capacitor/network:0.5
+2eijcegbh0jo3.js,227.1,66.3,@supabase/auth-js:23.9; @supabase/realtime-js:10.7; @supabase/phoenix:7.4; next(compiled/buffer):6.9
+2mooswgpm1-67.js,2.3,1.2,APP:lib:0.7; APP:app/global-error.tsx:0.5
+2s2x1y6ymtxlk.js,0.5,0.2,@capacitor/network:0.2
+2wef1y30jw_16.js,43.7,14.8,next(server/app-render):7.4; next(client/components):5.1; next(shared/lib):0.9; next(server/dynamic-rendering-utils.js):0.8
+2z93ozfj6drq5.js,0.4,0.2,@capacitor/app:0.2
+36smcr30s_wc5.js,26.2,12.0,next(client/components):5.3; next(compiled/react):3.2; next(shared/lib):1.2; next(compiled/process):0.8
+3tpsapqgx0ml_.js,36.6,16.1,APP:app/components:11.1; APP:lib:5.0; next:0.0
+416s3f583xg1-.js,226.4,76.0,next(compiled/react-dom):61.4; next(client/components):7.1; next(client/app-index.js):1.5; next(compiled/scheduler):1.5
+turbopack-2c8vu-lbn8qjf.js,10.4,4.5,APP:[turbopack]:4.5
