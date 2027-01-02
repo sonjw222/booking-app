@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — 수업 상세 칩 테스트 기대값을 2026-11-09 표시 정책에 맞춤 (테스트만)
+- mock UI 3개 스펙이 '하타 10회권'을 기대했으나 `lib/passNameDisplay.ts`(2026-11-09, 횟수 표기 합침·개월 유지)가 의도한 표시는 '하타'/'기간제 1개월'. 기대값을 정책대로 정정하고(10회권 미노출까지 단언) 정책 단위 테스트 4건 추가. 제품 코드 변경 없음.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
