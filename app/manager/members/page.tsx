@@ -569,7 +569,7 @@ function MembersContent() {
     if (blocked) { setError(blocked); return; }
     setGranting(true); setError(null);
     try {
-      await grantProductToMember({
+      const { replayed } = await grantProductToMember({
         centerId, profileId: grantTarget.profileId, productId: product.id, productName: product.name,
         price, payMethod: method, memo: grantMemo.trim() || undefined,
         paidAt: new Date().toISOString(),
@@ -579,7 +579,7 @@ function MembersContent() {
         // 선택형 상품만 횟수를 보낸다(고정 상품은 서버가 상품 정의 횟수로 지급하고 횟수 지정을 거부).
         selectedCount: grantCountOptions(product).length > 0 ? grantCount : undefined,
       });
-      showToast(price === 0 ? "서비스로 지급했어요" : "지급하고 매출에 반영했어요");
+      showToast(replayed ? "이전 요청이 이미 지급돼 있었어요. 한 번 더 지급하려면 다시 진행해주세요" : price === 0 ? "서비스로 지급했어요" : "지급하고 매출에 반영했어요");
       setGrantTarget(null);
       if (detail?.id === grantTarget.id) await openDetail(grantTarget); // 상세 시트가 열려 있으면 보유 수강권 갱신
       await load();

@@ -185,7 +185,7 @@ describe("관리자 직접 지급 — 가격표 사용 (pass/goods 공통)", () 
   it("0원 지급(서비스)도 횟수는 그대로 전달, 선택형은 p_selected_count를 RPC로 보낸다", async () => {
     rpcMock.mockResolvedValue({ data: { membership_id: "m1" }, error: null });
     await grantProductToMember({ centerId: "c1", profileId: "pr1", productId: "g1", productName: "피겨화 대여", price: 0, payMethod: "service", paidAt: "2026-10-01T00:00:00Z", selectedSize: "240", selectedCount: 6 });
-    expect(rpcMock).toHaveBeenCalledWith("manager_grant_product", expect.objectContaining({ p_selected_count: 6, p_selected_size: "240", p_price: 0, p_pay_method: "service" }));
+    expect(rpcMock).toHaveBeenCalledWith("manager_grant_product_once", expect.objectContaining({ p_selected_count: 6, p_selected_size: "240", p_price: 0, p_pay_method: "service" }));
   });
   it("고정 상품은 selectedCount를 보내지 않는다(null)", async () => {
     rpcMock.mockResolvedValue({ data: {}, error: null });
