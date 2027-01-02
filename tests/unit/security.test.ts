@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { sanitizeRichText } from "../../lib/security";
+import { sanitizeRichText } from "../../lib/richTextSanitizer";
 
 describe("sanitizeRichText", () => {
   it("removes <script> tags", () => {

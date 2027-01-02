@@ -9,7 +9,7 @@ import { nicepayDiscoveryScope } from "./nicepayReviewScope";
 import { mergePassNamesForDisplay } from "./passNameDisplay";
 import { supabase } from "./supabaseClient";
 import { isFixedExpiryPassed, type PeriodSource } from "./servicePeriod";
-import { sanitizeRichText } from "./security";
+import { sanitizeRichTextAsync } from "./security";
 import { getMyAccountId } from "./authAccount";
 import { computeSelectableSchedule, type ScheduleRule, type SelectableSchedule } from "./passes";
 import type { CountTier } from "./selectableCount";
@@ -127,6 +127,11 @@ export async function updateCenterIntro(
   centerId: string,
   fields: { intro: string; address: string; phone: string; photoUrl: string | null; sns: string; categories: string[]; latitude: number | null; longitude: number | null; introBlocks: IntroBlock[]; payMethods: string[]; reviewPoint: number }
 ): Promise<void> {
+  const cleanBlocks = await Promise.all(
+    fields.introBlocks.map(async (b) =>
+      b.type === "text" ? { ...b, html: await sanitizeRichTextAsync(b.html ?? "") } : b
+    )
+  );
   const { error } = await supabase
     .from("centers")
     .update({
@@ -138,9 +143,7 @@ export async function updateCenterIntro(
       categories: fields.categories,
       latitude: fields.latitude,
       longitude: fields.longitude,
-      intro_blocks: fields.introBlocks.map((b) =>
-        b.type === "text" ? { ...b, html: sanitizeRichText(b.html ?? "") } : b
-      ),
+      intro_blocks: cleanBlocks,
       pay_methods: fields.payMethods.length > 0 ? fields.payMethods : null,
       review_point: fields.reviewPoint,
     })
