@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — Production Hardening & SQL Preparation 결과 문서
+- `HARDENING_SPRINT_20270102.md`(스모크·SQL 사전검증·Edge 버전 격차·docker 가드 연결·graphify 갱신), `SQL_APPROVAL_PACKAGE_20270102.md`(SQL 전문+전체 해시). 코드·운영 변경 없음.
+
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 

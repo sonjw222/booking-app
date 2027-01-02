@@ -1,5 +1,10 @@
 # TODO
 
+- **P1(운영 SQL 승인 대기, 2027-01-02)**: #352 payments 인덱스 → #353 selected_size → #343 push claim v2(+ Edge) 순. 선행 조건: 복구 가능한 운영 백업 확인. 전문·해시 `docs/qa/production-readiness-20270102/SQL_APPROVAL_PACKAGE_20270102.md`.
+- **P2(운영 Edge 버전 격차)**: 운영 `send-web-push` v18(2026-09-20)이 main 보다 3커밋 뒤 — 새 Edge 배포 시 함께 나감(DB 호환 확인됨). 다른 Edge(`send-alimtalk` v23, `delete-account` v24 등)도 main 대비 격차 점검 필요.
+- **P2(SQL 적용 후 후속)**: #349/#350 운영 카탈로그 베이스라인을 #352/#353/#343 적용 후 동기화.
+- **P3**: `notifications` 19 MB / 187행 bloat 점검(VACUUM 정책 — 운영 작업은 별도 승인).
+
 - **P1(저장된 XSS 방어 심층화, 2027-01-02)**: 수정 PR 병합·배포 후, 운영의 기존 공지/답글/센터 소개 값에 위험 HTML 이 있는지 읽기 전용으로 점검(`docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`). #346(지연 로딩)은 이 수정 병합 후 재검토.
 - **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
