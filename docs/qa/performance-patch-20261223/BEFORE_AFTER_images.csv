@@ -1,0 +1,17 @@
+variant,photos,route,imgRequests,imgKB,storageKB,iconKB,lcpMs_median,cls_median,runs
+before,origin,home,8,203.4,0.0,203.4,296,0.0000,3
+before,origin,search,4,17958.0,17958.0,0.0,272,0.0010,3
+before,origin,category-yoga,4,17958.0,17958.0,0.0,816,0.0006,3
+before,origin,center-detail,3,13900.3,13900.3,0.0,944,0.0000,3
+before,typical,home,8,203.4,0.0,203.4,280,0.0000,3
+before,typical,search,4,497.5,497.5,0.0,272,0.0010,3
+before,typical,category-yoga,4,497.5,497.5,0.0,788,0.0006,3
+before,typical,center-detail,3,373.1,373.1,0.0,904,0.0000,3
+after,origin,home,8,203.4,0.0,203.4,280,0.0000,3
+after,origin,search,4,17958.0,17958.0,0.0,268,0.0010,3
+after,origin,category-yoga,4,17958.0,17958.0,0.0,848,0.0006,3
+after,origin,center-detail,3,13900.3,13900.3,0.0,948,0.0000,3
+after,typical,home,8,203.4,0.0,203.4,284,0.0000,3
+after,typical,search,4,497.5,497.5,0.0,264,0.0010,3
+after,typical,category-yoga,4,497.5,497.5,0.0,788,0.0006,3
+after,typical,center-detail,3,373.1,373.1,0.0,912,0.0000,3
