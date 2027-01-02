@@ -104,3 +104,12 @@ DOMPurify는 `lib/security.ts` `sanitizeRichText()`에서만 사용한다(아래
 - DOMPurify: PR revert 커밋(또는 `package.json`/`package-lock.json`을 이전 커밋으로 복원 후 `npm ci`). golden 테스트는 3.4.12 출력이 기준이라 롤백해도 통과한다.
 - Next.js: 동일. 롤백은 알려진 취약 버전으로의 복귀임을 인지할 것.
 - 이미 Draft PR 이력/브랜치에 노출된 정보가 있어도 현재 파일 수정으로 삭제되지 않는다(Git 이력 재작성은 하지 않음). 이 문서에는 개인정보/시크릿/로컬 경로를 넣지 않았다.
+
+## 2027-01-02 재확인 (Production Readiness Sprint C-1)
+GitHub Advisory DB(`gh api /advisories?ecosystem=npm&affects=dompurify`) 와 npm 레지스트리를 다시 조회했다.
+- 공개된 dompurify 권고는 모두 `< 3.5.0` 이하 범위다. **가장 높은 수정 버전은 3.5.0**(GHSA-hrxw-jjj6-2g2j, high, `SAFE_FOR_TEMPLATES` 우회). 3.5.x 를 영향 범위로 하는 권고는 조회 시점에 없다.
+- 설치 버전 **3.5.2**(2026-12-20) ≥ 3.5.0 → 모든 공개 권고 범위 밖. 이 저장소의 직접 의존성이며 런타임 사용(`lib/security.ts` 의 `sanitizeRichText`, 브라우저 전용).
+- npm `latest` 는 **3.5.3**(2026-12-31, 권고 없음: `IN_PLACE`·hook·프로토타입 오염 허용목록 등 버그/하드닝). 최소 범위 원칙과 공개 2일차라는 점 때문에 이 PR 에서는 올리지 않는다(후속 후보).
+- `patched_versions` 가 비어 있는 일부 항목(GHSA-94h2…, GHSA-jxrp…, GHSA-x4vx…)은 GHSA 상 범위가 `< 3.4.18`, `<= 3.4.11`, `<= 3.4.6` 이고 모두 3.5.2 가 벗어난다(중복/철회 표기 포함).
+- **권고 유형별 회귀 테스트 추가**: `tests/unit/security.dompurify-advisories.test.ts` (21개). golden 동일성만으로 보안 수정 완료를 확정하지 않고, 권고 유형(mXSS 네임스페이스 혼동, 템플릿 표현식 재조립, selectedcontent, 테이블 조각, NUL·주석 분리, clobbering, URL 난독화, style 공격, 프로토타입 오염, 대량·깊은 중첩)을 앱 설정에 직접 넣어 허용 태그만·style 외 속성 없음·위험 URL/핸들러 없음·재직렬화 불변·멱등을 검증한다. 음성 대조 포함. 3.4.12 에서의 동일 실행은 측정하지 않았다(NOT_MEASURED).
+- 한계: 앱은 `SAFE_FOR_TEMPLATES/IN_PLACE/WHOLE_DOCUMENT/FORCE_BODY` 를 쓰지 않아 해당 옵션 전용 우회는 도달 불가이며, 허용 목록이 b/i/u/br/div/span/p 로 좁아 대부분의 권고 경로는 태그 단계에서 제거된다. 이것은 "수정 완료 확정"이 아니라 **잔여 위험이 낮다는 근거**다.
