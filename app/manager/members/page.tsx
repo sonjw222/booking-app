@@ -3,6 +3,8 @@
 import { useLaunchVisibility } from "../../components/useLaunchVisibility";
 import { errMsg } from "../../components/errorMessage";
 import MemberAddSheet from "../../components/MemberAddSheet";
+import MemberBulkSheet from "../../components/MemberBulkSheet";
+import { MEMBER_BULK_EDIT_ENABLED } from "../../../lib/memberBulk";
 import SheetOverlay from "../../components/SheetOverlay";
 
 /*
@@ -150,6 +152,8 @@ function MembersContent() {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [alimtalkTargets, setAlimtalkTargets] = useState<CenterMember[] | null>(null);
+  const [bulkMode, setBulkMode] = useState(false);   // 선택 모드를 일괄 변경용으로 쓰는 중
+  const [bulkTargets, setBulkTargets] = useState<CenterMember[] | null>(null);
   const [alimtalkBlocks, setAlimtalkBlocks] = useState<AlimtalkBlock[]>(emptyAlimtalkBlocks());
   const [sendingAlimtalk, setSendingAlimtalk] = useState(false);
   const [alimtalkAddonEnabled, setAlimtalkAddonEnabled] = useState(true); // 확인 전까지는 막지 않음
@@ -340,6 +344,7 @@ function MembersContent() {
   useResetOnChange([centerId], () => {
     setMembers([]); setGrades([]); setError(null);
     setSelectMode(false); setSelectedIds(new Set()); setAlimtalkTargets(null);
+    setBulkMode(false); setBulkTargets(null);
     setDetail(null); setGrantTarget(null); setExtendTarget(null);
     setCsvSheet(false); setAddSheet(false); setGradeSheet(false);
     if (centerId) setLoading(true);
@@ -790,7 +795,12 @@ function MembersContent() {
         <span className="mem-count">전체 {members.length}명{listSearching && <span className="mem-searching"> · 검색 중…</span>}</span>
         <div className="mem-tools member-toolbar-actions">
           <button className="quiet-action" disabled={busy} onClick={handleSync} title="예약 이력은 있지만 아직 회원 목록에 없는 사람을 찾아 등록해요">예약자 동기화</button>
-          {canSendAlimtalk && (
+          {MEMBER_BULK_EDIT_ENABLED && canUpdateMember && !(selectMode && !bulkMode) && (
+            <button className={`quiet-action ${bulkMode ? "on" : ""}`} onClick={() => { setBulkMode(!bulkMode); toggleSelectMode(); }}>
+              {bulkMode ? "선택 취소" : "일괄 변경"}
+            </button>
+          )}
+          {canSendAlimtalk && !bulkMode && (
             <button className={`quiet-action ${selectMode ? "on" : ""}`} onClick={toggleSelectMode}>
               {selectMode ? "선택 취소" : "알림톡 발송"}
             </button>
@@ -890,8 +900,17 @@ function MembersContent() {
       {selectMode && selectedIds.size > 0 && !alimtalkTargets && (
         <div className="mem-select-bar">
           <span>{selectedIds.size}명 선택됨</span>
-          <button className="primary-btn compact" onClick={openAlimtalkForSelected}>알림톡 발송</button>
+          {bulkMode ? (
+            <button className="primary-btn compact" onClick={() => setBulkTargets(members.filter((m) => selectedIds.has(m.id)))}>등급·상태 변경</button>
+          ) : (
+            <button className="primary-btn compact" onClick={openAlimtalkForSelected}>알림톡 발송</button>
+          )}
         </div>
+      )}
+
+      {bulkTargets && (
+        <MemberBulkSheet targets={bulkTargets} grades={grades} onChanged={() => { void load(); }}
+          onClose={() => { setBulkTargets(null); setBulkMode(false); setSelectMode(false); setSelectedIds(new Set()); }} />
       )}
 
       {/* 회원 상세 시트 */}
