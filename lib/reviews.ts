@@ -66,7 +66,7 @@ export async function fetchReviews(centerId: string): Promise<Review[]> {
       // 대상이었어서 이 예외가 필요 없음 — content만의 특수 사정).
       content: sanitizeRichText(r.content),
       photos: r.photos ?? null,
-      reply: r.reply ?? null,
+      reply: r.reply ? sanitizeRichText(r.reply) : null,   // 답글도 읽기 시점에 정화(저장 경로 우회 값 방어)
       createdAt: KST_MD.format(new Date(r.created_at)),
     };
   });
@@ -87,7 +87,7 @@ export async function myReviewFor(centerId: string): Promise<Review | null> {
       rating: data.rating,
       content: sanitizeRichText(data.content), // 위 fetchReviews와 동일한 이유
       photos: data.photos ?? null,
-      reply: data.reply ?? null,
+      reply: data.reply ? sanitizeRichText(data.reply) : null,
       createdAt: KST_MD.format(new Date(data.created_at)),
     };
   } catch { return null; }
@@ -204,7 +204,7 @@ export async function fetchCenterReviewsForManager(centerId: string): Promise<Ma
     content: sanitizeRichText(r.content), // fetchReviews와 동일한 이유(위 주석 참고)
     photos: r.photos ?? null,
     createdAt: KST_MD.format(new Date(r.created_at)),
-    reply: r.reply ?? null,
+    reply: r.reply ? sanitizeRichText(r.reply) : null,
     repliedAt: r.replied_at ? KST_MD.format(new Date(r.replied_at)) : null,
   }));
 }
