@@ -1,5 +1,5 @@
 -- 격리 환경 카탈로그 시드(자동 생성: scripts/isolated/extractCatalogSeed.mjs). 저장소 SQL 의 INSERT 문장만 모았다 — 운영/공유 DEV 데이터 복사 아님.
--- 문장 수: {"permissions":10,"subscription_plans":1,"service_categories":2}
+-- 문장 수: {"permissions":11,"subscription_plans":1,"service_categories":2}
 
 set session_replication_role = replica;
 
@@ -14,6 +14,12 @@ on conflict (key) do nothing;
 -- add_alimtalk_integration.sql
 insert into permissions (key, category, parent_key, label, description, sort_order) values
 ('message.alimtalk.view', 'message', null, '알림톡 관리', '알림톡 발송, 자동 발송 규칙, 템플릿, 발신 설정을 관리할 수 있습니다.', 10)
+on conflict (key) do nothing;
+
+-- add_center_ops_foundation_20270103.sql
+insert into public.permissions(key, category, parent_key, label, description, sort_order)
+values ('customer.member.adjust_pass', 'customer', null, '수강권 조정·정지·회수',
+        '잔여 횟수 조정, 수강권 정지·재개, 잘못 지급한 수강권 회수', 990)
 on conflict (key) do nothing;
 
 -- add_center_platform_subscription.sql
