@@ -1,5 +1,7 @@
 # CHANGELOG
 
+## 2027-01-02 — 공지·답글·센터 소개 HTML 읽기 시점 정화 (저장된 XSS 방어 심층화)
+- 저장 시점에만 sanitize 되던 공지 본문/후기 답글/센터 소개 블록을 읽기 시점에도 `sanitizeRichText` 로 정화. 테스트 5건. 상세 `docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`.
 ## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
 - `dockerSafeStack.mjs` 추가, `tests/rls-real/run.sh`·`tests/ui-real/run.sh`·`tests/real-concurrency/lib.mjs` 의 고정 이름 `docker rm -f` 를 소유 입증 삭제로 교체, 가드의 network rm 무검사 통과 수정. 테스트 34건.
 
