@@ -2,6 +2,13 @@
 
 - 2027-01-02: (파일럿 QA Phase 2) 센터에서 결제한 직접결제 수강권의 회원 셀프 환불 차단(서버 라우트·회원 화면, 센터 문의 안내), 관리자 '환불 기록' 화면 추가. SQL 후보 2건(미적용): `fix_center_paid_self_refund_block_20270102.sql`(RPC 직접 호출 차단), `add_center_refund_record_20270102.sql`(환불 기록 RPC·감사 테이블).
 
+## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
+- 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
+
+## 2027-01-02 — Production Readiness 스프린트 상태 문서 (`docs/qa/production-readiness-20270102/STATUS_20270102.md`)
+- PR/이슈 실제 상태, #323 정렬 결과, 백업 재조회(운영 ref 명시, 읽기 전용) 해석, G 항목 상태를 기록. 코드·SQL 변경 없음.
+## 2027-01-02 — 수업 상세 칩 테스트 기대값을 2026-11-09 표시 정책에 맞춤 (테스트만)
+- mock UI 3개 스펙이 '하타 10회권'을 기대했으나 `lib/passNameDisplay.ts`(2026-11-09, 횟수 표기 합침·개월 유지)가 의도한 표시는 '하타'/'기간제 1개월'. 기대값을 정책대로 정정하고(10회권 미노출까지 단언) 정책 단위 테스트 4건 추가. 제품 코드 변경 없음.
 ## 2027-01-02 — 공지·답글·센터 소개 HTML 읽기 시점 정화 (저장된 XSS 방어 심층화)
 - 저장 시점에만 sanitize 되던 공지 본문/후기 답글/센터 소개 블록을 읽기 시점에도 `sanitizeRichText` 로 정화. 테스트 5건. 상세 `docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`.
 ## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
