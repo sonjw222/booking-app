@@ -1,5 +1,9 @@
 # TODO
 
+- **P1(실센터 파일럿, 2027-01-02)**: `fix_class_cancel_deadline_regression`·`fix_manager_attendance_cancel_integrity`·`fix_manager_book_member_permission`(_20270102.sql) 승인·적용 여부 결정. 적용 시 S2 baseline·#357 의 함수 md5 갱신. 상세 `docs/qa/real-center-pilot-20270102/SPRINT_TRACKER.md`.
+- **P2(정책)**: 현장 수납 수강권의 회원 셀프 환불 허용 여부 결정(돈은 반환되지 않는데 수강권 회수·환불 매출 기록).
+- **P2(도입 제약, 별도 설계)**: 앱 계정 없는 회원 등록·일괄 이관, 남은 횟수 수정·오지급 회수 UI, 수업 시간·장소 변경 알림.
+- **P3**: 서버의 시작 전 출석 허용, `admin_cancel_reservation` 대기 미승급, `saveRolePermissions` 비원자적. 실기기 QA 전 항목 NOT TESTED.
 - **P1(저장된 XSS 방어 심층화, 2027-01-02)**: 수정 PR 병합·배포 후, 운영의 기존 공지/답글/센터 소개 값에 위험 HTML 이 있는지 읽기 전용으로 점검(`docs/qa/production-readiness-20270102/READ_TIME_SANITIZE.md`). #346(지연 로딩)은 이 수정 병합 후 재검토.
 - **P2(오류 응답 정리, 2027-01-02)**: Edge Function(`delete-account`, `send-phone-otp`, `send-web-push`, `dispatch-autocancel`)와 결제 API 응답에 DB 오류 메시지·환경변수 이름이 그대로 실린다 — `docs/qa/production-readiness-20270102/EDGE_RAW_ERROR_RESPONSES.md`. 운영 Edge 배포 승인 후 처리.
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
@@ -4171,3 +4175,9 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 - [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
 
 - [P3] 운영에서 활성 대표 프로필이 없는 계정 1건(2026-12-24 집계) — 원인(탈퇴/복구 대기) 읽기 전용 조사. 레코드 덤프 금지.
+
+## 파일럿 QA Phase 2 남은 것 (2027-01-02)
+- [ ] P1 수강권 지급 멱등 키(응답 유실 후 재시도 중복 방지) — #370 은 안내만.
+- [ ] P2 NOT TESTED: 이미지 업로드, 반복 수업 일괄 수정, 정지·만료, 쿠폰·포인트 화면, Realtime, 백그라운드 복귀, 실기기.
+- [ ] P2 앱 내 알림 INSERT 실패가 예약 트랜잭션을 되돌릴 수 있음 — 예외 격리 여부 결정.
+
