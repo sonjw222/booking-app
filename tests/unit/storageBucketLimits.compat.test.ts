@@ -18,7 +18,10 @@ const inputs = files.flatMap((f) => {
 describe("storage 버킷 제한 ↔ 앱 업로드 호환", () => {
   it("모든 file input이 accept를 가지며 이미지(image/*) 또는 사업자등록증(image/*,.pdf)뿐이다", () => {
     expect(inputs.length).toBeGreaterThanOrEqual(8);
-    for (const i of inputs) expect(["image/*", "image/*,.pdf"], `${i.file}: ${i.tag}`).toContain(i.accept);
+    // 회원 가져오기 CSV 는 기기에서 읽기만 하고 Storage 에 올리지 않는다.
+    const LOCAL_ONLY = "app/manager/members/import/page.tsx";
+    expect(read(LOCAL_ONLY) + read("lib/memberImport.ts")).not.toMatch(/\.storage\b|lib\/storage/);
+    for (const i of inputs.filter((x) => x.file !== LOCAL_ONLY)) expect(["image/*", "image/*,.pdf"], `${i.file}: ${i.tag}`).toContain(i.accept);
   });
   it("PDF를 받는 입력은 사업자등록증 폼 하나뿐이고, 업로드 대상은 business-licenses 버킷이다", () => {
     const pdf = inputs.filter((i) => i.accept === "image/*,.pdf");
