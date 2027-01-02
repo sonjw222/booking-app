@@ -215,6 +215,8 @@ export type GrantInput = {
 // 2026-10-01 — 지급은 서버 원자 RPC(manager_grant_product, add_manager_grant_product_rpc.sql)가 담당한다:
 // 권한/같은 센터/사이즈/요일·시간/판매수량 검증 + memberships·payments를 한 트랜잭션으로 생성(goods는 revenue_category 'etc').
 // RPC가 아직 없는 환경(SQL 미적용)에서만 아래 레거시 2단계 경로로 폴백한다.
+// 지급 RPC 는 멱등 키가 없다 — 응답이 유실된 뒤 그대로 다시 누르면 수강권·매출이 두 번 생긴다.
+export const GRANT_RESULT_UNKNOWN = "응답을 받지 못했어요. 이미 지급됐을 수 있으니 회원의 보유 수강권과 매출을 확인한 뒤 다시 시도해주세요.";
 export async function grantProductToMember(input: GrantInput): Promise<void> {
   const { error: rpcErr } = await supabase.rpc("manager_grant_product", {
     p_center_id: input.centerId,
@@ -232,6 +234,8 @@ export async function grantProductToMember(input: GrantInput): Promise<void> {
   });
   if (!rpcErr) return;
   const missing = rpcErr.code === "PGRST202" || rpcErr.code === "42883" || /Could not find the function/i.test(rpcErr.message ?? "");
+  // PostgREST/DB 가 응답했으면 code 가 있다. code 없이 실패한 것은 네트워크 단절·타임아웃이라 결과를 알 수 없다.
+  if (!missing && !rpcErr.code) throw new Error(GRANT_RESULT_UNKNOWN);
   if (!missing) throw new Error(rpcErr.message.replace(/^.*?:\s*/, ""));
   // 레거시 2단계 경로는 선택형 횟수를 알지 못한다 — 1회 가격으로 잘못 지급되지 않게 막는다.
   if (input.selectedCount != null) throw new Error("구매 횟수 선택형 상품은 DB 업데이트(add_manager_grant_product_rpc.sql) 적용 후 지급할 수 있어요");
