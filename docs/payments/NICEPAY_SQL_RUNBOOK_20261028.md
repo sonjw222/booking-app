@@ -31,7 +31,7 @@
 | P2 | `add_nicepay_review_center_isolation_20261028.sql` | 센터 분리 + **전용 권한 컬럼** | `verify_add_nicepay_review_center_isolation_20261028.sql` | `rollback_add_nicepay_review_center_isolation_20261028.sql`(P2b 가 남아 있거나 공개 가능한 심사 센터가 있으면 중단) |
 | P2b | `fix_nicepay_gate_reviewer_flag_20261029.sql` | 운영 적용된 게이트 함수 2개의 심사관 판별을 "전용 권한 + 주문의 실제 센터·상품이 심사 대상(승인·비내부 심사 센터의 판매 중 상품, 상품 NULL 제외)"으로(정의 해시가 예상과 다르면 중단) | `verify_fix_nicepay_gate_reviewer_flag_20261029.sql` | `rollback_fix_nicepay_gate_reviewer_flag_20261029.sql`(게이트 mode 가 off 가 아니거나 승인 선점 중(approving) NICEPAY 주문이 있으면 중단) |
 | P3(별도 승인) | `seed_nicepay_review_center_20261028.sql` | 심사 센터 1·상품 3(값 확정 필요) | verify 의 review_centers=1 | 데이터 보존(삭제는 별도 승인) |
-| P3(별도 승인) | `update accounts set nicepay_review_access = true where auth_id = (select id from auth.users where email = 'sonjw222@naver.com');` | 심사관 지정 | verify 의 reviewer_accounts=1 | `= false` |
+| P3(별도 승인) | `update accounts set nicepay_review_access = true where auth_id = (select id from auth.users where email = 'reviewer@example.com');` | 심사관 지정 | verify 의 reviewer_accounts=1 | `= false` |
 | 심사 종료 | `close_nicepay_review_20261029.sql` | 게이트 off → approving 확인(알림) → 권한 해제 → 센터 비공개 → 흔적 없는 대기 주문 정리 → 일반 회원 노출 관계 확인 | 파일 말미 확인 쿼리(`review_center_member_rows_block_p2_rollback_if_nonzero`) | - |
 | 롤백 준비 확인 | `check_nicepay_review_rollback_readiness_20261030.sql`(읽기 전용) | 심사 센터의 회원 관계·진행 중 승인·P2b 잔존 여부 | 모두 기대값 | - |
 **이미 적용돼 다시 실행하지 않는 SQL**: 준비 브랜치의 `fix_refund_server_path_fail_closed`·`fix_refund_amount_integrity`·`fix_orders_insert_role_guard`·`add_nicepay_checkout_gate`·`add_nicepay_provider_support`·`fix_create_order_secure_allow_nicepay`(위 표). 로컬 격리 DB 에서는 이 6개 + `fix_refund_pg_origin_guard` 를 이 순서로 적용한 뒤 P2·P2b 를 검증했다.
