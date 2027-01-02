@@ -1,5 +1,10 @@
 # TODO
 
+- **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
+
+- **P2(Docker 자원 보호 적용, 2027-01-02)**: `scripts/qa/dockerResourceGuard.mjs` 를 기존 real-PG 테스트 헬퍼(`tests/sql/real-pg/helpers`, `tests/rls-real/run.sh`)가 쓰도록 연결(anonymous 볼륨 누수 방지: `rm -fv`, 세션 라벨). dangling 볼륨 65개(≈3.7 GB, 2026-10 생성)는 소유자 확인 후 사람이 개별 처리 — 자동 정리 금지.
+
+- **P1(Fix Sprint 2026-12-28 — 승인 대기)**: 추적 `docs/qa/fix-sprint-20261228/SPRINT_TRACKER.md`. ① 푸시 중복 발송 claim 운영 SQL+Edge 배포(#343, 순서·롤백 `push-claim/PUSH_CLAIM_REPORT.md`) ② ntfy 호스트 패치 적용(#338) ③ 의존성 보안 업데이트 #341(DOMPurify)·#342(Next 16.4.5) 병합·배포 ④ 백업/PITR 대시보드 확인(#334) ⑤ 저장소 비공개 전환·이력 정리 결정(#335) ⑥ 카테고리 아이콘 교체(#337)·업로드 리사이즈 활성화(#340)·버킷 `file_size_limit` 운영 적용 확인 ⑦ `payments.order_id` 부분 유니크(#344, 운영 DI-07 확인 후) ⑧ Edge Function raw `error.message` 정리(배포 필요).
 - **P2(성능·UX 감사 Phase 1 완료, 2026-12-23 — 승인 대기)**: 결과 `docs/qa/performance-ux-audit-20261223/REPORT.md`, 후속 계획 `docs/PERF_UX_ROADMAP_20261223.md`. 우선 후보: PERF-001/003(`my_account_id` 게스트 6회·동시 중복), PERF-002(로그인 2회, `INITIAL_SESSION` 무효화 가설 — 인증 Sprint 병합 후), PERF-005(뒤로가기/탭 복귀 재조회), PERF-009(업로드 이미지 리사이즈), UX-001(`<main>` 랜드마크). 실기기·Production Web Vitals·INP·실데이터 규모 프로파일은 미측정.
 - **P3(문서)**: CLAUDE.md 6번 규칙의 "lint 설정 파일 부재로 실패" 는 현재와 다르다(`npm run lint` = `scripts/lint/check.mjs`, 2026-12-23 통과 확인) — 갱신 필요.
 
