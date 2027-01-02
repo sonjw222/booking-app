@@ -3,6 +3,8 @@
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { Client } from "pg";
+import { loadOrCreateManifest, register, removeIfOwned } from "../../../../scripts/qa/dockerSafeStack.mjs";
+import { sessionLabels } from "../../../../scripts/qa/dockerResourceGuard.mjs";
 
 export type Isolated = { adminUrl: string; name: string | null; stop: () => void };
 
@@ -13,11 +15,19 @@ export async function startIsolatedPg(label: string): Promise<Isolated> {
     if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(host)) throw new Error(`REFUSED: non-loopback host ${host}`);
     return { adminUrl: given, name: null, stop: () => {} };
   }
-  const name = `fixsprint-${label}-${randomBytes(4).toString("hex")}`;
+  const id = randomBytes(4).toString("hex");
+  const name = `fixsprint-${label}-${id}`;
   const password = randomBytes(12).toString("hex");
   const image = process.env.REAL_PG_IMAGE ?? "postgres:16-alpine";
-  execFileSync("docker", ["run", "-d", "--rm", "--name", name, "-e", `POSTGRES_PASSWORD=${password}`, "--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-p", "127.0.0.1::5432", image, "-c", "max_connections=200", "-c", "fsync=off"], { stdio: "pipe" });
-  const stop = () => { try { execFileSync("docker", ["rm", "-fv", name], { stdio: "pipe" }); } catch { /* already gone */ } };
+  // 소유권 표식: 세션 라벨 + manifest 등록(scripts/qa/dockerResourceGuard.mjs). 정리는 소유가 입증된 본인 컨테이너만.
+  const stack = `iso-${id}`; // runId(<=40자) 제한 때문에 짧게 유지
+  const labels = sessionLabels(loadOrCreateManifest(stack).runId);
+  register(stack, "container", name);
+  execFileSync("docker", ["run", "-d", "--rm", ...labels, "--name", name, "-e", `POSTGRES_PASSWORD=${password}`, "--tmpfs", "/var/lib/postgresql/data:rw,size=512m", "-p", "127.0.0.1::5432", image, "-c", "max_connections=200", "-c", "fsync=off"], { stdio: "pipe" });
+  const stop = () => {
+    const r = removeIfOwned(stack, "container", name);
+    if (!r.ok) console.error(`[docker-safe] ${name} 정리 거부: ${r.msg}`);
+  };
   try {
     const portLine = execFileSync("docker", ["port", name, "5432/tcp"], { encoding: "utf8" }).split("\n")[0];
     const port = portLine.trim().split(":").pop();

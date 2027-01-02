@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — real-PG 격리 헬퍼에 docker 소유권 가드 연결 (#343)
+- `tests/sql/real-pg/helpers/isolatedPg.ts`: 컨테이너에 세션 라벨 부착 + manifest 등록, 정리는 `removeIfOwned`(소유 입증된 본인 컨테이너만). 직접 `docker rm -fv` 제거. 실제 PG 31건 통과, 전후 컨테이너·볼륨 목록 동일.
+
 ## 2027-01-02 — push claim v2 보강 (#343)
 - 기기별 발송 병렬화(행 처리 시간을 lease 안으로 제한), 중복 상한 서술 정정(일반 상한 5, 크래시 경로 2), 운영 읽기 전용 사전조사, 호환성 매트릭스·적용/롤백·관찰 계획과 SQL 전문을 `PUSH_CLAIM_APPLY_RUNBOOK.md` 로 정리. 테스트 2건 추가. 운영 SQL/Edge 배포 없음.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
