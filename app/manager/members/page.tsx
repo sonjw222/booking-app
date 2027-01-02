@@ -38,6 +38,8 @@ import {
 import { fetchPurchaseScheduleOptions } from "../../../lib/center";
 import { DAYS, type SelectableSchedule } from "../../../lib/passes";
 import { useMyEffectivePerms } from "../../components/useMyEffectivePerms";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 import AlimtalkComposer, {
   emptyAlimtalkBlocks, flattenAlimtalkBlocks, hasAlimtalkContent, type AlimtalkBlock,
 } from "../../components/AlimtalkComposer";
@@ -70,6 +72,11 @@ const CSV_COLUMNS = [
 
 const GRADE_COLORS = ["#E86A5E", "#F0B429", "#EC8FA8", "#5B8DEF", "#3E9C8C", "#8B6BB1"];
 
+/* 다른 화면에 다녀와도 센터·검색어·필터를 유지한다. 검색어에는 이름/전화번호가 들어갈 수 있어 저장소(localStorage 등)에는
+   남기지 않고 이 탭의 메모리에만 둔다(새로고침하면 초기화). 센터가 계정의 센터 목록에 없으면 쓰지 않는다. */
+type SearchField = "all" | "name" | "phone" | "address";
+let lastView: { centerId: string; gradeFilter: string | null; statusFilter: string | null; keyword: string; searchField: SearchField } | null = null;
+
 export default function MembersPage() {
   return (
     <Suspense fallback={<Loading />}>
@@ -101,6 +108,7 @@ function MembersContent() {
   // 등록/수정/삭제 같은 변경 뒤에는 기존처럼 load()가 항상 새로 조회한다.
   const baseRef = useRef<{ key: string; list: CenterMember[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -108,7 +116,7 @@ function MembersContent() {
   const [gradeFilter, setGradeFilter] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [keyword, setKeyword] = useState("");
-  const [searchField, setSearchField] = useState<"all" | "name" | "phone" | "address">("all");
+  const [searchField, setSearchField] = useState<SearchField>("all");
 
   // 시트
   const [detail, setDetail] = useState<CenterMember | null>(null);
@@ -117,6 +125,10 @@ function MembersContent() {
   const [showAllPasses, setShowAllPasses] = useState(false);
   const [showAllGoods, setShowAllGoods] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(false);
+  const detailRequest = useLatestRequest();   // 늦게 도착한 "이전 회원" 응답이 지금 연 회원 화면을 덮지 않게
+  const detailProfileRef = useRef<string | null>(null);
+  useEffect(() => { detailProfileRef.current = detail?.profileId ?? null; }, [detail]);
   const [memoText, setMemoText] = useState("");
   const [addressText, setAddressText] = useState("");
   // 회원 메모 (member_memos, 다중 작성자) — 특이사항(memoText)과는 별개 기능
@@ -170,8 +182,12 @@ function MembersContent() {
 
   function showToast(m: string) { setToast(m); setTimeout(() => setToast(null), 2400); }
 
+  const addingRef = useRef(false);
+  const grantingRef = useRef(false);
+
   async function handleAddMember(profileId: string) {
-    if (!centerId) return;
+    if (!centerId || addingRef.current) return;
+    addingRef.current = true;
     setBusy(true);
     try {
       await addMemberToCenter(centerId, profileId);
@@ -179,7 +195,12 @@ function MembersContent() {
       setAddSheet(false);
       await load();
     } catch (e) { setError(errMsg(e)); }
-    finally { setBusy(false); }
+    finally { addingRef.current = false; setBusy(false); }
+  }
+
+  function closeDetail() {
+    detailRequest.cancel();
+    setDetail(null);
   }
 
   async function openDetail(m: CenterMember) {
@@ -189,19 +210,35 @@ function MembersContent() {
     setDetailTab("info");
     setShowAllPasses(false); setShowAllGoods(false);
     setDetailData(null);
+    setDetailError(false);
     setDetailLoading(true);
     setDetail(m);   // 시트를 열되, 내용은 로딩 후 한 번에 표시
     setMemberMemos([]);
     setMemberMemoInput("");
     setEditingMemberMemoId(null);
+    const current = detailRequest.start();
     try {
-      setDetailData(await fetchMemberDetail(m.profileId, centerId));
-      if (canViewMemo) setMemberMemos(await fetchMemberMemos(m.profileId));
+      const [data, memos] = await Promise.all([
+        fetchMemberDetail(m.profileId, centerId),
+        canViewMemo ? fetchMemberMemos(m.profileId, centerId) : Promise.resolve([]),
+      ]);
+      if (!current()) return;
+      setDetailData(data);
+      setMemberMemos(memos);
     } catch (e) {
+      if (!current()) return;
+      setDetailError(true);
       setError(errMsg(e));
     } finally {
-      setDetailLoading(false);
+      if (current()) setDetailLoading(false);
     }
+  }
+
+  // 저장하는 동안 다른 회원을 열었으면 그 화면에 이전 회원의 메모를 덮어쓰지 않는다.
+  async function reloadMemos(profileId: string, cid: string) {
+    const token = detailProfileRef.current;
+    const memos = await fetchMemberMemos(profileId, cid);
+    if (detailProfileRef.current === token) setMemberMemos(memos);
   }
 
   async function handleAddMemberMemo() {
@@ -210,29 +247,29 @@ function MembersContent() {
     try {
       await createMemberMemo(detail.profileId, centerId, memberMemoInput.trim());
       setMemberMemoInput("");
-      setMemberMemos(await fetchMemberMemos(detail.profileId));
+      await reloadMemos(detail.profileId, centerId);
     } catch (e) { setError(errMsg(e)); }
     finally { setMemberMemoBusy(false); }
   }
 
   async function handleSaveMemberMemoEdit() {
-    if (!detail || !editingMemberMemoId || !editingMemberMemoContent.trim()) return;
+    if (!detail || !centerId || !editingMemberMemoId || !editingMemberMemoContent.trim()) return;
     setMemberMemoBusy(true);
     try {
       await updateMemberMemoEntry(editingMemberMemoId, editingMemberMemoContent.trim());
       setEditingMemberMemoId(null);
-      setMemberMemos(await fetchMemberMemos(detail.profileId));
+      await reloadMemos(detail.profileId, centerId);
     } catch (e) { setError(errMsg(e)); }
     finally { setMemberMemoBusy(false); }
   }
 
   async function handleDeleteMemberMemo(memoId: string) {
-    if (!detail) return;
+    if (!detail || !centerId) return;
     if (!(await globalThis.appConfirm("이 메모를 삭제할까요?"))) return;
     setMemberMemoBusy(true);
     try {
       await deleteMemberMemoEntry(memoId);
-      setMemberMemos(await fetchMemberMemos(detail.profileId));
+      await reloadMemos(detail.profileId, centerId);
     } catch (e) { setError(errMsg(e)); }
     finally { setMemberMemoBusy(false); }
   }
@@ -242,13 +279,22 @@ function MembersContent() {
       try {
         const list = await fetchMyCenters();
         setCenters(list);
-        if (list.length > 0) setCenterId(list[0].id);
+        const restored = list.find((c) => c.id === lastView?.centerId);
+        if (restored && lastView) {
+          setGradeFilter(lastView.gradeFilter); setStatusFilter(lastView.statusFilter);
+          setKeyword(lastView.keyword); setSearchField(lastView.searchField);
+          setCenterId(restored.id);
+        } else if (list.length > 0) setCenterId(list[0].id);
         else setLoading(false);
       } catch (e) { setError(errMsg(e)); setLoading(false); }
     })();
   }, []);
 
-  const filtersRef = useRef<{ status: string | null; keyword: string; searchField: "all" | "name" | "phone" | "address" }>(
+  useEffect(() => {
+    if (centerId) lastView = { centerId, gradeFilter, statusFilter, keyword, searchField };
+  }, [centerId, gradeFilter, statusFilter, keyword, searchField]);
+
+  const filtersRef = useRef<{ status: string | null; keyword: string; searchField: SearchField }>(
     { status: null, keyword: "", searchField: "all" });
   useLayoutEffect(() => { filtersRef.current = { status: statusFilter, keyword, searchField }; });
 
@@ -274,16 +320,37 @@ function MembersContent() {
       // stale이므로 버린다 — 화면엔 항상 "가장 최근에 시작한" 검색 결과만 반영된다.
       if (seq !== requestSeqRef.current) return;
       baseRef.current = { key: `${centerId}|${gradeFilter ?? ""}`, list: base };
+      setLoadFailed(false);
       // 조회 도중 바뀐 상태/검색어도 반영되도록 "지금" 필터를 적용한다.
       setMembers(filterMembers(base, filtersRef.current)); setGrades(gs);
       hasLoadedRef.current = true;
     } catch (e) {
       if (seq !== requestSeqRef.current) return;
+      // 이전 조건의 목록을 지금 조건의 결과처럼 남기지 않는다.
+      baseRef.current = null;
+      setMembers([]); setLoadFailed(true);
       setError(errMsg(e));
     } finally {
       if (seq === requestSeqRef.current) { setLoading(false); setListSearching(false); }
     }
   }, [centerId, gradeFilter]);
+
+  // 센터 전환 — 이전 센터의 목록·등급·선택·열린 시트를 렌더 중에 바로 비운다(새 센터 이름 아래에 이전 센터 회원이 보이거나
+  // CSV로 내려받히지 않게). 등급 id는 센터마다 다르므로 등급 필터는 버튼 클릭(changeCenter)에서 함께 푼다.
+  useResetOnChange([centerId], () => {
+    setMembers([]); setGrades([]); setError(null);
+    setSelectMode(false); setSelectedIds(new Set()); setAlimtalkTargets(null);
+    setDetail(null); setGrantTarget(null); setExtendTarget(null);
+    setCsvSheet(false); setAddSheet(false); setGradeSheet(false);
+    if (centerId) setLoading(true);
+  });
+  useEffect(() => { detailRequest.cancel(); baseRef.current = null; }, [centerId, detailRequest]);
+
+  function changeCenter(id: string) {
+    if (id === centerId) return;
+    setGradeFilter(null);
+    setCenterId(id);
+  }
 
   // 알림톡 애드온 미신청 센터는 서버(send-alimtalk)가 발송을 거부하므로, 필터 갱신마다
   // 다시 부르지 않게 centerId가 바뀔 때만 따로 확인한다(위 load()와 분리).
@@ -370,6 +437,15 @@ function MembersContent() {
     }
   }, [searchParams, members]);
 
+  // 한 명만 바뀐 저장은 보관 중인 목록의 그 행만 고친다(회원 전원·수강권 재조회 없음). 등급 필터 중에 등급이 바뀌면 목록에서 빠진다.
+  function patchMember(id: string, patch: Partial<CenterMember>) {
+    const b = baseRef.current;
+    if (!b) { load(); return; }
+    b.list = b.list.map((m) => (m.id === id ? { ...m, ...patch } : m))
+      .filter((m) => !gradeFilter || m.gradeId === gradeFilter);
+    refilter();
+  }
+
   async function handleSync() {
     if (!centerId) return;
     setBusy(true);
@@ -388,8 +464,8 @@ function MembersContent() {
       await updateMemberMemo(detail.id, memoText);
       if (addressText !== (detail.address ?? "")) await updateMemberAddress(detail.profileId, addressText);
       showToast("저장했어요");
-      setDetail(null);
-      await load();
+      closeDetail();
+      patchMember(detail.id, { memo: memoText, address: addressText || null });
     } catch (e) { setError(errMsg(e)); }
     finally { setBusy(false); }
   }
@@ -400,8 +476,9 @@ function MembersContent() {
     try {
       await updateMemberGrade(detail.id, gradeId);
       showToast("등급을 변경했어요");
-      setDetail(null);
-      await load();
+      closeDetail();
+      const grade = grades.find((g) => g.id === gradeId);
+      patchMember(detail.id, { gradeId, gradeName: grade?.name ?? null, gradeColor: grade?.color ?? null });
     } catch (e) { setError(errMsg(e)); }
     finally { setBusy(false); }
   }
@@ -412,7 +489,7 @@ function MembersContent() {
     try {
       await updateMemberStatus(detail.id, status);
       showToast(status === "active" ? "활성 회원으로 전환했어요" : status === "expired" ? "만료 처리했어요" : "휴면 처리했어요");
-      setDetail(null);
+      closeDetail();
       await load();
     } catch (e) { setError(errMsg(e)); }
     finally { setBusy(false); }
@@ -567,6 +644,8 @@ function MembersContent() {
     // 2026-10-01(Batch C, C-10) — 구매 화면(app/checkout)과 동일하게 선택 없이는 발급을 막는다.
     const blocked = grantBlockReason({ product, price: grantPrice, selectedSize: grantSize, scheduleDay: grantScheduleDay, scheduleTime: grantScheduleTime, selectedCount: grantCount });
     if (blocked) { setError(blocked); return; }
+    if (grantingRef.current) return;
+    grantingRef.current = true;
     setGranting(true); setError(null);
     try {
       await grantProductToMember({
@@ -587,7 +666,7 @@ function MembersContent() {
       // (관리자 QA #239: 갱신하지 않으면 지급 전 '만료'가 그대로 표시돼 새로고침 전까지 실제 상태와 어긋났다).
       if (detail?.id === grantTarget.id) { const fresh = baseRef.current?.list.find((x) => x.id === grantTarget.id); if (fresh) setDetail(fresh); }
     } catch (e) { setError(errMsg(e)); }
-    finally { setGranting(false); }
+    finally { grantingRef.current = false; setGranting(false); }
   }
 
   async function handleSendAlimtalk() {
@@ -655,7 +734,7 @@ function MembersContent() {
       {centers.length > 1 && (
         <div className="center-switcher">
           {centers.map((c) => (
-            <button aria-pressed={c.id === centerId} key={c.id} className={`center-chip ${c.id === centerId ? "on" : ""}`} onClick={() => setCenterId(c.id)}>
+            <button aria-pressed={c.id === centerId} key={c.id} className={`center-chip ${c.id === centerId ? "on" : ""}`} onClick={() => changeCenter(c.id)}>
               {c.name}
             </button>
           ))}
@@ -740,6 +819,11 @@ function MembersContent() {
 
       {loading ? (
         <Loading />
+      ) : loadFailed ? (
+        <div className="empty-action">
+          <div className="empty-action-text">회원 목록을 불러오지 못했어요.</div>
+          <button className="empty-action-btn" onClick={() => { setLoading(true); load(); }}>다시 시도</button>
+        </div>
       ) : members.length === 0 ? (
         statusFilter || keyword.trim() ? (
           <div className="daylist-empty" style={{ padding: "50px 20px", lineHeight: 1.7 }}>
@@ -812,7 +896,7 @@ function MembersContent() {
 
       {/* 회원 상세 시트 */}
       {detail && (
-        <SheetOverlay className="sheet-overlay" onClick={() => setDetail(null)}>
+        <SheetOverlay className="sheet-overlay" onClick={closeDetail}>
           <div className="sheet member-detail-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="sheet-title mem-detail-title">
               <span>{detail.name}</span>
@@ -821,7 +905,14 @@ function MembersContent() {
               </div>
             </div>
             {detailLoading && <Loading />}
-            {!detailLoading && (<>
+            {!detailLoading && detailError && (
+              <div className="empty-action">
+                <div className="empty-action-text">회원 상세를 불러오지 못했어요.</div>
+                <button className="empty-action-btn" onClick={() => openDetail(detail)}>다시 시도</button>
+                <button className="ghost-btn" onClick={closeDetail}>닫기</button>
+              </div>
+            )}
+            {!detailLoading && !detailError && (<>
 
             {/* 보유 수강권 / 상품 요약 (각 최대 3개 + 전체보기) */}
             {detailData && (() => {
@@ -1016,7 +1107,7 @@ function MembersContent() {
                 )}
 
                 <div className="add-profile-actions">
-                  <button className="ghost-btn" onClick={() => setDetail(null)}>닫기</button>
+                  <button className="ghost-btn" onClick={closeDetail}>닫기</button>
                   {canUpdateMember && (
                     <button className="primary-btn" disabled={busy} onClick={handleSaveMemo}>메모 저장</button>
                   )}

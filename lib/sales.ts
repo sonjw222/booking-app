@@ -6,8 +6,9 @@
 
 import { omitKeys } from "./objectUtil";
 import type { CountTier } from "./selectableCount";
+import { fetchAllPages } from "./memberList";
 import { supabase } from "./supabaseClient";
-import { one, queryOf, rowsOf } from "./embed";
+import { one, queryOf, rowsOf, pageOf } from "./embed";
 
 // payments 조회 행(임베드는 런타임상 객체/null — lib/embed.ts 참고).
 interface PaymentDbRow {
@@ -417,12 +418,18 @@ export function summarize(rows: PaymentRow[]): RevenueSummary {
 export async function fetchCenterMembersForPayment(
   centerId: string
 ): Promise<{ profileId: string; name: string }[]> {
-  const { data, error } = await supabase
-    .from("center_members")
-    .select("profile_id, profiles(name)")
-    .eq("center_id", centerId);
-  if (error) throw new Error("회원 목록을 불러오지 못했어요: " + error.message);
-  return (data ?? []).map((r) => ({
+  // 1000명 초과 센터에서 선택 목록이 조용히 잘리지 않게 전량 페이지네이션.
+  type Row = { profile_id: string; profiles: unknown };
+  const data = await fetchAllPages<Row>(
+    (from, to, wantCount) => pageOf<Row>(supabase
+      .from("center_members")
+      .select("profile_id, profiles(name)", wantCount ? { count: "exact" } : undefined)
+      .eq("center_id", centerId)
+      .order("profile_id", { ascending: true })
+      .range(from, to)),
+    { key: (r) => r.profile_id, errorLabel: "회원 목록을 불러오지 못했어요" },
+  );
+  return data.map((r) => ({
     profileId: r.profile_id,
     name: one<{ name: string }>(r.profiles)?.name ?? "(이름 없음)",
   }));
