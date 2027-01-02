@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)
+- `isolated-supabase/supabase/migrations/2027010200000{1..5}_sync_*.sql`: 운영 대비 차이 669건(테이블 12·컬럼 106·함수 127·정책 38·GRANT 267 등)을 의존성 순서로 멱등 반영 → PGlite 기준 잔여 6건(확장, 환경 고유). 기존 baseline 4개 파일은 수정하지 않음. 생성기 `scripts/isolated/sync/`, 회귀 `tests/sql/isolated-baseline-sync.test.mjs`(11). 보고서 `docs/qa/schema-sync-s2-20270102/REPORT.md`.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 
