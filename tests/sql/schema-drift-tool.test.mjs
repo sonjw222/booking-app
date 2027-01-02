@@ -57,3 +57,28 @@ test("보고서에 종류별 표가 나온다", () => {
   const md = render(compare([R("table", "a", "x")], []));
   assert.match(md, /\| table \| 1 \| 0 \| 0 \|/);
 });
+
+// 2027-01-02: 요구된 변경 종류별 검출(함수 본문·RLS 정책·GRANT·SECURITY DEFINER·search_path·트리거·제약) + 출력에 값(행 데이터)이 새지 않음
+const kinds = [
+  ["함수 본문", [R("function", "f()", fnVal({ src: "aaa" }))], [R("function", "f()", fnVal({ src: "bbb" }))], "function"],
+  ["SECURITY DEFINER", [R("function", "f()", fnVal({ secdef: "true" }))], [R("function", "f()", fnVal({ secdef: "false" }))], "function"],
+  ["search_path", [R("function", "f()", fnVal({ cfg: "{search_path=public}" }))], [R("function", "f()", fnVal({ cfg: "NULL" }))], "function"],
+  ["함수 ACL", [R("function", "f()", fnVal({ acl: "{postgres=X/postgres}" }))], [R("function", "f()", fnVal({ acl: "{postgres=X/postgres,anon=X/postgres}" }))], "function"],
+  ["RLS 정책", [R("policy", "t.p", "cmd=SELECT|qual=(a = 1)")], [R("policy", "t.p", "cmd=SELECT|qual=(true)")], "policy"],
+  ["테이블 GRANT", [R("table_grant", "t.anon", "SELECT")], [R("table_grant", "t.anon", "SELECT,INSERT")], "table_grant"],
+  ["트리거", [R("trigger", "t.trg", "BEFORE INSERT")], [R("trigger", "t.trg", "AFTER INSERT")], "trigger"],
+  ["제약조건", [R("constraint", "t.c", "CHECK (a > 0)")], [R("constraint", "t.c", "CHECK (a >= 0)")], "constraint"],
+];
+for (const [name, prod, base, kind] of kinds) {
+  test(`변경 종류 검출: ${name}`, () => {
+    const r = compare(prod, base);
+    assert.equal(r.changed.fresh.length, 1, name);
+    assert.ok(r.changed.fresh[0].startsWith(kind + "\u0000"), name);
+  });
+}
+test("보고서 출력에 값(본문·정책식)이 아니라 키만 나온다 — 행 데이터·비밀 유출 방지", () => {
+  const secret = "SECRET_BODY_MARKER_12345";
+  const out = render(compare([R("function", "f()", fnVal({ src: secret }))], [R("function", "f()", fnVal({ src: "other" }))]));
+  assert.ok(!out.includes(secret), "값이 보고서에 출력되면 안 된다");
+  assert.ok(out.includes("f()"));
+});
