@@ -54,6 +54,17 @@
 - **P0(승인)**: 만료 상품 기존 주문 처리 SQL(`preflight_/add_/verify_/rollback_add_expired_order_resolution_20261031.sql`) — PR #251 SQL 적용·검증 뒤에만 실행. 운영 pending 주문 2건(80,000원)은 이 기능 적용 후 관리자가 실제 수납 확인을 거쳐 처리(그 전에는 변경 금지). 절차: `docs/EXPIRED_ORDER_RESOLUTION_20261031.md`.
 - **P2**: 환불 경로는 payments(refund) 행을 만들지 않는다 — 환불 매출 차감이 필요한 정책이면 별도 결정. 기간 조정 매출의 `paid_at` 은 처리 시점(수납일은 이력에만).
 - **P0(승인)**: 만료 상품 자동 숨김 SQL(`preflight_/fix_/verify_/rollback_fix_expired_fixed_date_products_20261031.sql`) 운영 적용 — preflight → fix → verify 순서, 앱 배포는 순서 무관. 만료일 뒤 확정되는 기존 pending 주문의 발급은 막지 않는다(이미 만료된 수강권이 발급됨 — 정책 확인 필요).
+## 2027-01-02 스키마 재현성 S2 후속
+- **P1** 쿠폰 환불 복원 커버리지: 옛 baseline 에서만 성립하던 [24-17](모의결제 수강권 셀프 환불 → 쿠폰 복원)을 운영 정의에 맞게 "거부 + 쿠폰 used 유지"로 바꿨다. 운영 경로(PG 결제 수강권의 서버 환불 `refund_membership_server`)의 쿠폰 복원은 **검증 공백** — PG 컨텍스트 픽스처를 갖춘 통합 테스트 필요.
+- **P1** `.github/workflows/expired-order-qa.yml` + `scripts/isolated/expiredOrder/applyProdParity.sh`: 동기화 baseline 위에서 옛 SQL 을 다시 덧씌우면 함수가 옛 정의로 돌아갈 수 있음 → 스크립트 정리(해시 확인만 남기기). S2 CI 결과 확인 후.
+- **P2** S2 미비교 범위(시퀀스/스키마 GRANT, 기본 권한, Storage 버킷, Edge Function 코드) 스냅샷 확장. 공유 DEV 대비 비교는 링크 승인 후.
+- **P2** 운영 변경 시마다 새 날짜 델타 생성(`scripts/isolated/sync`) + 드리프트 점검(`scripts/schema-drift`) 운영 절차화(정기 CI 실행은 별도 승인).
+
+## 2027-01-02 #323 정책 구현 후속
+- **P0(승인 필요)** 운영 적용 순서: SQL-2 → SQL-3 → SQL-1 → delete-account Edge 배포. 각 단계 precheck/verify 결과 확인(`docs/qa/withdrawn-account-jwt-20261224/REPORT.md`).
+- **P2** 플랫폼 관리자 마지막 1명 탈퇴 차단 정책 결정. 센터 폐업 절차 부재 — 마지막 오너는 오너 이전만 가능.
+- **P3** 탈퇴 권한 회수 Edge→RPC 실제 호출 E2E(SQL-3 적용 격리 스택).
+
 ## 2026-12-23 출시 전 안정화 후속
 - [ ] (승인) F1·F2·F3 운영 SQL 적용(ChatGPT 경유) — precheck→apply→verify, 롤백 SQL 준비됨. 순서: F1 → B1 → F3 → F2(F2 는 알림톡 키 분리 제품 결정 후 권장)
 - [ ] (승인) B1~B3(#312) 운영 SQL 적용 — B1 은 F1 적용 후
@@ -4170,4 +4181,7 @@ Privacy 배치 #1/#2/#6/#7과 함께 조사됐으나, 법적/서비스 보유기
 
 - [ ] (P2·기술 부채) 운영 스키마 재현성: `docs/qa/applied-sql-20261223/SCHEMA_REPRODUCIBILITY_PLAN.md` S1~S5 (격리 baseline 에 6건 반영 여부 읽기 전용 대조부터)
 
+- [P1] 탈퇴 계정 JWT 잔여 권한: `docs/qa/withdrawn-account-jwt-20261224/` 초안 승인 후 운영 적용 검토(별도 승인). delete-account 의 센터 역할/관리자 플래그 정리·마지막 오너 탈퇴 정책 결정 필요. 운영 JWT 만료 설정 확인(대시보드).
 - [P3] 운영에서 활성 대표 프로필이 없는 계정 1건(2026-12-24 집계) — 원인(탈퇴/복구 대기) 읽기 전용 조사. 레코드 덤프 금지.
+
+- **[#323 Phase 3] 탈퇴 보안 남은 항목(2027-01-02)**: (P1) Storage `avatars` 본인 경로 업로드가 탈퇴 계정에도 허용(W1 관측) → SQL-4 후보 설계, (P1) 센터 폐업/운영 종료 절차·플랫폼 관리자 이전 절차(UI·RPC) 부재, (P2) Realtime·병합 계정 경로 실스택 검증, (P2) 단계별 실패 주입(푸시 토큰·프로필 익명화·Auth 삭제) 실스택 테스트(DDL 주입 수단 필요), (P2) 관리자 역할 변경 ↔ 탈퇴 실병렬.

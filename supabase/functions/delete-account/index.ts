@@ -149,6 +149,22 @@ async function deleteAvatarObjects(admin: AdminClient, accountId: string): Promi
   }
 }
 
+type RevokeOutcome = { kind: "ok" | "last_owner" | "last_platform_admin" | "not_installed" | "db_error" | "unexpected" };
+// withdraw_account_revoke_access 응답 분류. `ok === true` 외에는 성공으로 취급하지 않는다(fail-closed).
+function classifyRevokeResult(res: { data: unknown; error: { code?: string } | null }): RevokeOutcome {
+  if (res.error) {
+    const code = res.error.code;
+    return { kind: code === "PGRST202" || code === "42883" ? "not_installed" : "db_error" };
+  }
+  const d = res.data;
+  if (d === null || typeof d !== "object" || Array.isArray(d)) return { kind: "unexpected" };
+  const o = d as { ok?: unknown; reason?: unknown };
+  if (o.ok === true) return { kind: "ok" };
+  if (o.ok === false && o.reason === "last_owner") return { kind: "last_owner" };
+  if (o.ok === false && o.reason === "last_platform_admin") return { kind: "last_platform_admin" };
+  return { kind: "unexpected" };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
@@ -178,6 +194,29 @@ Deno.serve(async (req: Request) => {
     .eq("auth_id", userId)
     .single();
   if (findErr || !account) return json({ error: "계정을 찾을 수 없어요" }, 404);
+
+  // 0) 센터 권한 회수 + 마지막 오너 차단(2027-01-02 정책, 배포 전 SQL-3 필요 — docs/qa/withdrawn-account-jwt-20261224).
+  //    fail-closed: 명시적 `ok === true` 를 받았을 때만 다음 단계로 간다. 그 밖의 모든 경우는 탈퇴를 중단한다.
+  //      - 마지막 오너(ok:false, reason:last_owner) → 409 (아무것도 바뀌지 않음, 오너 이전 후 재시도)
+  //      - RPC 미설치(PGRST202/42883) → 503 (SQL-3 적용 전에 이 Edge 를 배포하면 탈퇴가 막힌다 — 반드시 SQL 먼저)
+  //      - 그 밖의 DB 오류 → 500, null/형식 불명/ok 가 true 가 아닌 응답 → 500 (성공으로 간주하는 경로 없음)
+  //    RPC 는 멱등이라 응답 유실·재시도가 안전하다. 권한이 이미 회수된 뒤 뒤 단계가 실패해도 자동 복구하지 않는다.
+  const revoke = await admin.rpc("withdraw_account_revoke_access", { p_account_id: account.id });
+  const revokeOutcome = classifyRevokeResult(revoke);
+  if (revokeOutcome.kind === "last_owner") {
+    return json({ error: "이 계정은 센터의 마지막 오너예요. 다른 오너를 지정하거나 센터 운영을 정리한 뒤 탈퇴해 주세요.", code: "last_owner" }, 409);
+  }
+  if (revokeOutcome.kind === "last_platform_admin") {
+    return json({ error: "이 계정은 마지막 플랫폼 관리자예요. 관리자 권한을 다른 계정으로 이전한 뒤 탈퇴해 주세요.", code: "last_platform_admin" }, 409);
+  }
+  if (revokeOutcome.kind === "not_installed") {
+    console.error("[delete-account] withdraw_account_revoke_access 가 없어 탈퇴를 중단함 (SQL-3 미적용)");
+    return json({ error: "탈퇴 준비가 아직 끝나지 않았어요. 잠시 후 다시 시도해 주세요.", code: "revoke_unavailable" }, 503);
+  }
+  if (revokeOutcome.kind !== "ok") {
+    console.error("[delete-account] 권한 회수 결과를 확인하지 못해 탈퇴를 중단함", revokeOutcome.kind);
+    return json({ error: "권한 정리 결과를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.", code: "revoke_failed" }, 500);
+  }
 
   // 1) 이 계정의 기기 푸시 토큰/구독을 전부 삭제한다(P0-1). accounts 행이 삭제가 아니라
   //    익명화만 되므로 FK cascade(on delete cascade)가 절대 발동하지 않아 명시적으로

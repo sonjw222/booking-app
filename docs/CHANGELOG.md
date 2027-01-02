@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2027-01-02 (Phase 3) — #323 delete-account fail-closed·마지막 플랫폼 관리자 보호·실스택 검증(W1~W4)
+- Edge: `ok:true` 외 모두 탈퇴 중단(미설치 503·형식불명 500·마지막오너/관리자 409). SQL-3: 마지막 활성 플랫폼 관리자 거절. 일회용 CI 스택에만 #323 SQL 적용 단계 추가(운영 미적용). 실 GoTrue+PostgREST+Edge 통합 테스트 W1~W4(동시 오너 탈퇴 포함).
+
+## 2027-01-02 — #323 보강: 탈퇴 JWT 우회 발견 + SQL-2(deactivated_at 불변 트리거)·SQL-3(권한 회수/마지막 오너 차단)·Edge 코드 (미적용·미배포, Draft)
+- S2 baseline 실제 RLS 로 "#323 단독은 deactivated_at 되돌리기로 우회 가능" 재현. 신규 SQL 2종(각 precheck/fix/verify/rollback)과 delete-account 권한 회수 단계(배포 별도 승인). 테스트 9+4개. 운영 SQL·배포 없음.
+
+## 2027-01-02 — #323 SQL 안전장치 보강 (`security/withdrawn-account-jwt-20261224`, 문서·테스트·미적용 SQL 초안만 — 운영 DB 변경 없음, Draft)
+- my_account_id 차단 초안: 운영 본문 해시 드리프트 가드, 적용+사후 검증 단일 트랜잭션(어긋나면 전체 롤백), 소유자·ACL·search_path 보존 검증, 운영 원본(CRLF) 해시 복원 롤백. 테스트 11개(드리프트·원자성·롤백 포함), 운영 동기화 baseline 위 실제 RLS 확인.
+## 2027-01-02 — 스키마 재현성 S2: CI 격리 baseline 을 운영 카탈로그로 동기화 (`feat/schema-sync-s2-20270102`, 격리 마이그레이션·테스트·문서 — 운영 DB 변경 없음, Draft)
+- `isolated-supabase/supabase/migrations/2027010200000{1..5}_sync_*.sql`: 운영 대비 차이 669건(테이블 12·컬럼 106·함수 127·정책 38·GRANT 267 등)을 의존성 순서로 멱등 반영 → PGlite 기준 잔여 6건(확장, 환경 고유). 기존 baseline 4개 파일은 수정하지 않음. 생성기 `scripts/isolated/sync/`, 회귀 `tests/sql/isolated-baseline-sync.test.mjs`(11). 보고서 `docs/qa/schema-sync-s2-20270102/REPORT.md`.
 ## 2027-01-02 — Controlled Production Integration 스프린트 결과 문서 (`CONTROLLED_INTEGRATION_20270102.md`)
 - 운영 읽기 전용 조사 요약, 정정 3건, 권장 병합 순서, #323 적용 조건, 백업 체크리스트, 실센터 도입 차단 사항. 코드·SQL 변경 없음.
 
@@ -7235,6 +7245,8 @@ ACL-003 SQL 수정 초안 정적 검토 4건) = 총 29건. React 컴포넌트 �
 ## 2026-12-23 (운영 SQL 6건 적용 완료 기록 동기화)
 - 사용자 승인 후 ChatGPT 가 F1→B1→F3→B2→B3→F2 를 운영에 실행(Precheck 40/40, Verify 41/41, migration 이력 생성). 이 PR 은 문서·SQL 헤더 주석만 변경 — `docs/qa/applied-sql-20261223/`(APPLIED.md·ISOLATED_ENV.md). 운영 읽기 전용 재검증 41/41. SQL 본문·테스트 fixture 불변, 재실행 금지.
 
+## 2026-12-24 (탈퇴 계정 JWT 잔여 권한 조사)
+- `docs/qa/withdrawn-account-jwt-20261224/`: 운영 읽기 전용 조사, my_account_id 차단 SQL 초안(미적용)·precheck/verify/rollback, PGlite 테스트 7건.
 ## 2026-12-24 (#317 3차 보완)
 - 탈퇴: 서버 상태 불명 시 500/4xx/네트워크 모두 unknown(재요청 잠금), 요청 계정(uid) 동일성 확인·다른 계정 세션 미정리, 새로고침/다중 탭 표식, Integration 테스트 추가. `docs/qa/withdraw-local-session-20261223/REPORT.md`.
 ## 2026-12-24 (#318 2차 보완)
