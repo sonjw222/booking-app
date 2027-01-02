@@ -55,7 +55,7 @@ export default function ResetPasswordConfirmPage() {
 
   if (done) {
     return (
-      <div className="app-shell auth-account-page account-page-v2">
+      <main className="app-shell auth-account-page account-page-v2">
         <div className="back-header">
           <div className="title">비밀번호 재설정</div>
         </div>
@@ -63,12 +63,12 @@ export default function ResetPasswordConfirmPage() {
           <div className="auth-msg ok" style={{ width: "100%" }}>비밀번호가 변경됐어요. 새 비밀번호로 로그인해주세요.</div>
           <a className="primary-btn" style={{ marginTop: 14, textDecoration: "none" }} href="/login">로그인하러 가기</a>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="app-shell auth-account-page account-page-v2">
+    <main className="app-shell auth-account-page account-page-v2">
       <div className="back-header">
         <div className="title">새 비밀번호 설정</div>
       </div>
@@ -78,6 +78,7 @@ export default function ResetPasswordConfirmPage() {
           className="input-field"
           type="password"
           placeholder="새 비밀번호 (6자 이상)"
+          aria-label="새 비밀번호"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
@@ -85,6 +86,7 @@ export default function ResetPasswordConfirmPage() {
           className="input-field"
           type="password"
           placeholder="새 비밀번호 확인"
+          aria-label="새 비밀번호 확인"
           value={password2}
           onChange={(e) => setPassword2(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
@@ -96,6 +98,6 @@ export default function ResetPasswordConfirmPage() {
           {loading ? "변경 중..." : passwordChanged ? "로그아웃 다시 시도" : "비밀번호 변경하기"}
         </button>
       </div>
-    </div>
+    </main>
   );
 }
