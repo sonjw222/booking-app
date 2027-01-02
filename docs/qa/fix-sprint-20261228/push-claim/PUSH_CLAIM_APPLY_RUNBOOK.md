@@ -69,11 +69,12 @@ select count(*) filter (where push_unknown_results > 0) as unknown_results, max(
 | 파일 | sha256 |
 |---|---|
 | `preflight_fix_push_notification_claim_20261228.sql` | `e2728c2468b253ea209d28220b17be143fd4e2c964749d34ec07e0d44f9ee59a` |
-| `fix_push_notification_claim_20261228.sql` | `4b6a46b86177b09172c40df8dee07b211aecbe0bf70794193126af5200a7007a` |
+| `fix_push_notification_claim_20261228.sql` | `5825cac0ed97b985c1c5c9a098e6460dcb12062f9a3632e254496403852c7aa0` |
 | `verify_fix_push_notification_claim_20261228.sql` | `2c6eaeeeb9aa5eec626d55ca060bfc624d7393a009d8696d2f9155f3cf3857a7` |
-| `rollback_fix_push_notification_claim_20261228.sql` | `eb1890e688b7633a5e2390feef7a5c52a93292de8bd9448c502cb9e7b9b0f865` |
+| `rollback_fix_push_notification_claim_20261228.sql` | `dd72d6cbd3d9cd6db9bfa5c5239261164dc2bc7286324471d1b0f69d9806f617` |
 
 ## 7. SQL 전문
+(2027-01-02 갱신: 적용·롤백 SQL 을 `begin; set local lock_timeout='3s'` 트랜잭션으로 감쌌고, 머리말의 낡은 수치(컬럼 4/RPC 3, 중복 상한 2)를 정정했다. 아래 해시는 갱신본 기준.)
 
 ### 파일 1 — preflight: `preflight_fix_push_notification_claim_20261228.sql`
 ```sql
@@ -115,9 +116,10 @@ rollback;
 -- 배경: PR #326 보고서 NOTIF-R1/R3/R4. send-web-push는 "pushed_at is null 조회 -> 외부 발송 -> 마지막에 pushed_at 일괄 기록"이라
 --   cron(매분)과 5초 타임아웃으로 버려진 이전 실행이 겹치면 같은 알림을 두 실행이 모두 발송할 수 있다.
 -- 변경(전부 additive, 기존 행/정책/함수 불변):
---   1) notifications 컬럼 4개: push_claim_token(worker별 점유 식별자), push_claim_expires_at(lease 만료),
---      push_attempts(점유 시도 횟수), push_last_error(마지막 실패 분류 코드 — 토큰/수신자 정보 금지)
---   2) RPC 3개(SECURITY DEFINER, service_role 전용):
+--   1) notifications 컬럼 9개(v2): push_claim_token(worker별 점유 식별자), push_claim_expires_at(lease 만료),
+--      push_attempts(발송 시도 횟수), push_last_error(마지막 실패 분류 코드 — 토큰/수신자 정보 금지),
+--      push_sending_since / push_prepare_failures / push_unknown_results / push_retry_after / push_outcome
+--   2) RPC 4개(SECURITY DEFINER, service_role 전용; claim_push_batch / begin_push_attempt / complete_push_batch / release_push_batch):
 --      claim_push_batch  — FOR UPDATE SKIP LOCKED 로 원자 점유 후 행 반환(상한 도달 행은 완료 처리)
 --      complete_push_batch       — claim_token 이 일치하는 행만 pushed_at 기록(늦게 끝난 worker 무시)
 --      release_push_batch        — claim_token 이 일치하는 행의 점유를 풀어 다음 분 재시도
@@ -131,13 +133,20 @@ rollback;
 -- ⚠ Claude Code 세션에서 실행되지 않았다 — 운영 적용은 별도 승인 후 사용자가 직접(Supabase SQL Editor).
 -- ============================================================
 
+-- 트랜잭션 + 잠금 대기 상한(2027-01-02 추가): notifications 는 예약/취소 등에서 INSERT 되는 테이블이라, 긴 트랜잭션 뒤에서
+-- ALTER TABLE(ACCESS EXCLUSIVE) 이 줄을 서면 그 뒤 INSERT 까지 막힐 수 있다. 3초 안에 잠금을 못 얻으면 전체 실패(롤백) — 재시도하면 된다.
+-- 컬럼 추가는 NULL/상수 DEFAULT 라 테이블 재작성이 없다(PG11+ 메타데이터 변경).
+begin;
+set local lock_timeout = '3s';
+set local statement_timeout = '60s';
+
 -- v2 설계 요약 (2027-01-02 보완)
 --  · 점유(claim)와 "실제 외부 발송 시도"를 분리한다. push_attempts 는 begin_push_attempt 가 발송 직전에만 올린다(점유/준비 실패로는 올리지 않음).
 --  · 행마다 begin_push_attempt 로 "아직 내 점유인가"를 원자적으로 확인하고 lease 를 연장한 뒤에만 외부 발송한다(늦은 worker 의 추가 발송 차단).
 --  · 발송 직후 행별로 complete_push_batch 를 호출해 완료를 기록한다(중간에 죽어도 이미 끝난 행은 재발송되지 않는다).
 --  · pushed_at 은 기존대로 "큐에서 종료됨" 표식이다(구 Edge 호환). 성공 여부는 push_outcome 으로 구분한다: delivered / nothing_to_send / permanent / expired / attempts_exhausted / prepare_failed_exhausted / unknown_result.
 --    pushed_at 을 읽는 코드는 send-web-push 와 부분 인덱스뿐이다(앱 화면·통계·다른 함수 없음, 전수 grep).
---  · 결과 불명(발송 시작 표식 push_sending_since 만 있고 완료/해제가 없는 채 lease 만료)은 1회까지만 재시도하고 이후 종료(unknown_result): 중복 상한 = 2회.
+--  · 결과 불명(발송 시작 표식 push_sending_since 만 있고 완료/해제가 없는 채 lease 만료)은 1회까지만 재시도하고 이후 종료(unknown_result): 이 경로의 중복 상한 = 2회. 일반(전송 실패/응답 유실 반복) 경로의 상한은 max_attempts(5)이며, 구 Edge 가 동시에 돌거나 알림 행 자체가 중복 생성된 경우는 이 상한 밖이다(exactly-once 아님).
 --  · 재시도 백오프: release(retry) 가 push_retry_after 를 1,2,4,8분…(최대 10분)으로 설정. 5회 시도가 약 15분 안에 끝나 30분 재시도 창(pushOutcome.RETRY_WINDOW_MS)과 양립.
 
 alter table public.notifications
@@ -309,6 +318,8 @@ grant execute on function public.release_push_batch(uuid[], uuid, text, text) to
 
 -- PostgREST 스키마 캐시 즉시 갱신(새 Edge 가 "함수 없음"으로 오인하지 않게)
 notify pgrst, 'reload schema';
+
+commit;
 ```
 
 ### 파일 3 — verify: `verify_fix_push_notification_claim_20261228.sql`
@@ -346,6 +357,9 @@ rollback;
 -- 순서: (1) Edge Function 을 이전(claim 이전) 버전으로 되돌린다 (2) 이 SQL 실행. 반대 순서 금지: 새 Edge 는 RPC 가 없으면 발송을 중단(fail-closed)한다.
 -- 조건: 컬럼 삭제는 점유/시도/종료 사유 정보를 잃는다(pushed_at 은 영향 없음). 미발송 행은 그대로 pushed_at is null 이라 구 함수가 다시 집는다.
 -- ⚠ 운영 실행은 별도 승인 후 사용자가 직접.
+begin;
+set local lock_timeout = '3s';
+set local statement_timeout = '60s';
 drop function if exists public.claim_push_batch(integer, integer, integer, integer, integer);
 drop function if exists public.begin_push_attempt(uuid, uuid, integer);
 drop function if exists public.complete_push_batch(uuid[], uuid, text);
@@ -355,4 +369,11 @@ alter table public.notifications
     drop column if exists push_last_error, drop column if exists push_sending_since, drop column if exists push_prepare_failures,
     drop column if exists push_unknown_results, drop column if exists push_retry_after, drop column if exists push_outcome;
 notify pgrst, 'reload schema';
+commit;
 ```
+
+
+## 8. 운영 잠금 위험과 Edge 버전 격차 (2027-01-02 재검증 추가)
+- **잠금**: 적용 SQL 의 `ALTER TABLE notifications ADD COLUMN ...`(9개)은 ACCESS EXCLUSIVE 를 잡지만 컬럼이 NULL 또는 상수 DEFAULT 라 테이블 재작성이 없다(PG17 메타데이터 변경, 운영 187행/19 MB). 위험은 작업 시간이 아니라 **긴 트랜잭션 뒤에서 줄서며 그 뒤 INSERT(예약·취소 알림)까지 막는 것**이다 → 적용·롤백 SQL 을 `begin; set local lock_timeout='3s'; ... commit;` 으로 감쌌다. 3초 안에 잠금을 못 얻으면 전체 실패(롤백)하며 아무것도 남지 않는다 → 한가한 시간에 재시도.
+- **Edge 버전 격차(읽기 전용 확인)**: 운영 `send-web-push` 는 v18(2026-09-20 배포)이고, main 에는 그 이후 커밋 3건(2026-09-21 large icon, 2026-10-08 success-only FCM 완료·pushOutcome, 2026-10-09 INVALID_ARGUMENT 토큰 보존)이 있다 → **새 Edge 를 배포하면 이 3건도 함께 나간다.** 운영 `notifications` 컬럼(`id,recipient_account_id,kind,title,body,center_id,link,data,read_at,created_at,pushed_at,pinned`)과 대조하면 main 의 Edge 코드는 기존 컬럼만 사용해 **현재 DB 와 호환**된다(SQL 선행 불필요). 배포 후 첫 관찰에서 '완료된 알림만 pushed_at 기록(재시도 대상은 다음 분에 재집)' 동작 변화도 함께 본다.
+- 구 Edge(v18)는 점유를 모르므로 SQL 적용~새 Edge 배포 사이 구간은 기존 수준의 중복 가능성이 그대로다(악화되지 않음).

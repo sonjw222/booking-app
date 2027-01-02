@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — push claim v2 적용·롤백 SQL 트랜잭션+lock_timeout, 머리말 수치 정정, 런북 §8
+- 운영 notifications ALTER 가 긴 트랜잭션 뒤에서 INSERT 를 막지 않도록 `lock_timeout 3s`. 낡은 머리말(컬럼 4/RPC 3/중복 상한 2)을 v2 실제(9/4/5)로 정정. 운영 Edge v18 이 main 보다 3커밋 뒤임을 기록.
+
 ## 2027-01-02 — real-PG 격리 헬퍼에 docker 소유권 가드 연결 (#343)
 - `tests/sql/real-pg/helpers/isolatedPg.ts`: 컨테이너에 세션 라벨 부착 + manifest 등록, 정리는 `removeIfOwned`(소유 입증된 본인 컨테이너만). 직접 `docker rm -fv` 제거. 실제 PG 31건 통과, 전후 컨테이너·볼륨 목록 동일.
 

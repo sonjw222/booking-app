@@ -4,9 +4,10 @@
 -- 배경: PR #326 보고서 NOTIF-R1/R3/R4. send-web-push는 "pushed_at is null 조회 -> 외부 발송 -> 마지막에 pushed_at 일괄 기록"이라
 --   cron(매분)과 5초 타임아웃으로 버려진 이전 실행이 겹치면 같은 알림을 두 실행이 모두 발송할 수 있다.
 -- 변경(전부 additive, 기존 행/정책/함수 불변):
---   1) notifications 컬럼 4개: push_claim_token(worker별 점유 식별자), push_claim_expires_at(lease 만료),
---      push_attempts(점유 시도 횟수), push_last_error(마지막 실패 분류 코드 — 토큰/수신자 정보 금지)
---   2) RPC 3개(SECURITY DEFINER, service_role 전용):
+--   1) notifications 컬럼 9개(v2): push_claim_token(worker별 점유 식별자), push_claim_expires_at(lease 만료),
+--      push_attempts(발송 시도 횟수), push_last_error(마지막 실패 분류 코드 — 토큰/수신자 정보 금지),
+--      push_sending_since / push_prepare_failures / push_unknown_results / push_retry_after / push_outcome
+--   2) RPC 4개(SECURITY DEFINER, service_role 전용; claim_push_batch / begin_push_attempt / complete_push_batch / release_push_batch):
 --      claim_push_batch  — FOR UPDATE SKIP LOCKED 로 원자 점유 후 행 반환(상한 도달 행은 완료 처리)
 --      complete_push_batch       — claim_token 이 일치하는 행만 pushed_at 기록(늦게 끝난 worker 무시)
 --      release_push_batch        — claim_token 이 일치하는 행의 점유를 풀어 다음 분 재시도
@@ -20,13 +21,20 @@
 -- ⚠ Claude Code 세션에서 실행되지 않았다 — 운영 적용은 별도 승인 후 사용자가 직접(Supabase SQL Editor).
 -- ============================================================
 
+-- 트랜잭션 + 잠금 대기 상한(2027-01-02 추가): notifications 는 예약/취소 등에서 INSERT 되는 테이블이라, 긴 트랜잭션 뒤에서
+-- ALTER TABLE(ACCESS EXCLUSIVE) 이 줄을 서면 그 뒤 INSERT 까지 막힐 수 있다. 3초 안에 잠금을 못 얻으면 전체 실패(롤백) — 재시도하면 된다.
+-- 컬럼 추가는 NULL/상수 DEFAULT 라 테이블 재작성이 없다(PG11+ 메타데이터 변경).
+begin;
+set local lock_timeout = '3s';
+set local statement_timeout = '60s';
+
 -- v2 설계 요약 (2027-01-02 보완)
 --  · 점유(claim)와 "실제 외부 발송 시도"를 분리한다. push_attempts 는 begin_push_attempt 가 발송 직전에만 올린다(점유/준비 실패로는 올리지 않음).
 --  · 행마다 begin_push_attempt 로 "아직 내 점유인가"를 원자적으로 확인하고 lease 를 연장한 뒤에만 외부 발송한다(늦은 worker 의 추가 발송 차단).
 --  · 발송 직후 행별로 complete_push_batch 를 호출해 완료를 기록한다(중간에 죽어도 이미 끝난 행은 재발송되지 않는다).
 --  · pushed_at 은 기존대로 "큐에서 종료됨" 표식이다(구 Edge 호환). 성공 여부는 push_outcome 으로 구분한다: delivered / nothing_to_send / permanent / expired / attempts_exhausted / prepare_failed_exhausted / unknown_result.
 --    pushed_at 을 읽는 코드는 send-web-push 와 부분 인덱스뿐이다(앱 화면·통계·다른 함수 없음, 전수 grep).
---  · 결과 불명(발송 시작 표식 push_sending_since 만 있고 완료/해제가 없는 채 lease 만료)은 1회까지만 재시도하고 이후 종료(unknown_result): 중복 상한 = 2회.
+--  · 결과 불명(발송 시작 표식 push_sending_since 만 있고 완료/해제가 없는 채 lease 만료)은 1회까지만 재시도하고 이후 종료(unknown_result): 이 경로의 중복 상한 = 2회. 일반(전송 실패/응답 유실 반복) 경로의 상한은 max_attempts(5)이며, 구 Edge 가 동시에 돌거나 알림 행 자체가 중복 생성된 경우는 이 상한 밖이다(exactly-once 아님).
 --  · 재시도 백오프: release(retry) 가 push_retry_after 를 1,2,4,8분…(최대 10분)으로 설정. 5회 시도가 약 15분 안에 끝나 30분 재시도 창(pushOutcome.RETRY_WINDOW_MS)과 양립.
 
 alter table public.notifications
@@ -198,3 +206,5 @@ grant execute on function public.release_push_batch(uuid[], uuid, text, text) to
 
 -- PostgREST 스키마 캐시 즉시 갱신(새 Edge 가 "함수 없음"으로 오인하지 않게)
 notify pgrst, 'reload schema';
+
+commit;
