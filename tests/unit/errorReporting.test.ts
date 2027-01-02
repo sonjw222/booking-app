@@ -128,3 +128,45 @@ describe("F-3 보강: 마스킹 확장(기존 규칙 불변)", () => {
     expect(maskPhoneForLog("01098765432")).toBe("010-****-5432");
   });
 });
+
+describe("Production Readiness B-2: 로그 마스킹 견고성(순환·중첩·실패 시 원본 비노출)", () => {
+  const SECRET = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.abcdEFGH1234";
+  it("순환 참조 오류 객체(cause/자기참조)에서도 던지지 않고 원본 객체를 노출하지 않는다", () => {
+    const e: Record<string, unknown> = { name: "PostgrestError", code: "23505", message: `dup for 010-1234-5678 ${SECRET}` };
+    e.self = e; e.cause = { parent: e };
+    let out = "";
+    expect(() => { out = redactErrorForLog(e); }).not.toThrow();
+    expect(out).toContain("23505");
+    expect(out).not.toContain("010-1234-5678"); expect(out).not.toContain(SECRET); expect(out).not.toContain("self");
+  });
+  it("중첩 객체/비문자열 필드는 직렬화하지 않는다(원문 request/body 유출 방지)", () => {
+    const out = redactErrorForLog({ message: "x", details: { nested: { token: SECRET, email: "a@b.co" } }, hint: ["a@b.co"], status: 500, request: { headers: { authorization: `Bearer ${SECRET}` } } });
+    expect(out).not.toContain(SECRET); expect(out).not.toContain("a@b.co"); expect(out).not.toContain("authorization"); expect(out).toContain("500");
+  });
+  it("일반 Error 와 문자열, 이메일·전화·토큰·URL query/hash 를 함께 가린다", () => {
+    const err = new Error(`fail https://x.example/cb?code=SECRETCODE&a=1#access_token=TOK123 mail me@x.io tel 010 1234 5678 key sb_secret_abcdef123456 Bearer abcdefghijkl`);
+    const out = redactErrorForLog(err);
+    for (const leak of ["SECRETCODE", "TOK123", "me@x.io", "1234 5678", "sb_secret_abcdef123456", "abcdefghijkl"]) expect(out, leak).not.toContain(leak);
+    expect(redactErrorForLog(`tok ${SECRET}`)).not.toContain(SECRET);
+  });
+  it("필드 접근이 던지는 객체(getter/Proxy)는 원본 없이 고정 문구로 대체된다(마스킹 실패 → 원본 비노출)", () => {
+    const evil = { get message(): string { throw new Error(`boom ${SECRET}`); } };
+    const out = redactErrorForLog(evil);
+    expect(out).toBe("[unserializable error]"); expect(out).not.toContain(SECRET);
+    const proxy = new Proxy({}, { get() { throw new Error("nope"); }, has() { throw new Error("nope"); } });
+    expect(redactErrorForLog(proxy)).toBe("[unserializable error]");
+  });
+  it("toUserMessage 는 마스킹 도우미가 어떤 입력에도 던지지 않아 판정(반환 문구)이 로그 때문에 바뀌지 않는다", async () => {
+    const { toUserMessage } = await import("../../lib/userError");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const circ: Record<string, unknown> = { message: "네트워크 오류 010-1234-5678" }; circ.self = circ;
+    const a = toUserMessage(circ), b = toUserMessage({ message: "네트워크 오류 010-1234-5678" });
+    expect(a).toBe(b);
+    const logged = spy.mock.calls.flat().map(String).join(" ");
+    expect(logged).not.toContain("010-1234-5678"); spy.mockRestore();
+  });
+  it("매우 긴 입력은 길이 제한 후 마스킹(성능/로그 폭주 방지)", () => {
+    const out = redactErrorForLog({ message: "a@b.co ".repeat(5000) });
+    expect(out.length).toBeLessThan(1500); expect(out).not.toContain("a@b.co");
+  });
+});
