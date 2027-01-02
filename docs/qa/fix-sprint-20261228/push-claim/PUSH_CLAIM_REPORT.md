@@ -335,3 +335,8 @@ alter table public.notifications
 - 스키마 영향: `notifications` 에 컬럼 9개 추가(NOT NULL 은 기본값 있는 int 2개 — PG11+ 메타데이터 변경, 긴 재작성 없음). 기존 정책/RLS/인덱스 불변. 새 함수 4개는 SECURITY DEFINER, `service_role` 만 EXECUTE(verify 가 anon/authenticated 차단과 컬럼 권한 확인).
 - **적용 순서**: ① preflight → ② SQL 적용(구 Edge 는 새 컬럼을 몰라도 그대로 동작) → ③ verify → ④ 새 Edge `supabase functions deploy send-web-push`(환경변수 변경 없음; `PUSH_CLAIM_MODE` 미설정=fail-closed) → ⑤ 첫 3분 cron 응답/로그 확인(`claim_rpc_missing_fail_closed` 없어야 함, `processed/sent`), verify 의 집계 재확인.
 - **롤백 순서**(반대 금지): ① Edge 를 이전 커밋 버전으로 재배포 → ② `rollback_…sql`. 새 Edge 를 두고 SQL 만 먼저 롤백하면 발송이 503 으로 멈춘다(유실/중복은 없음).
+
+## 2027-01-02 정정 (Controlled Production Integration Sprint G-4)
+- 위 v2 절의 "중복 상한 2" 는 **크래시/결과 불명 경로에만** 성립한다(`max_unknown_results=1`). 응답 유실·일시 오류(타임아웃/5xx/429)가 반복되면 같은 기기에 **최대 `max_attempts`=5회**까지 전달될 수 있다(테스트로 고정). 일반 상한은 5 이며, exactly-once 는 보장하지 않는다.
+- 기기별 발송을 병렬화해 한 행의 처리 시간이 lease(120s)를 넘기지 않게 했다(순차였을 때는 응답 없는 기기 12개 이상에서 초과 가능).
+- 적용/롤백 순서, 호환성 매트릭스, 관찰 계획, SQL 전문: `PUSH_CLAIM_APPLY_RUNBOOK.md`.
