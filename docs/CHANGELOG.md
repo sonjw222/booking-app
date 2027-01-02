@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — Docker 보호 가드를 QA 스크립트에 연결 (#348)
+- `dockerSafeStack.mjs` 추가, `tests/rls-real/run.sh`·`tests/ui-real/run.sh`·`tests/real-concurrency/lib.mjs` 의 고정 이름 `docker rm -f` 를 소유 입증 삭제로 교체, 가드의 network rm 무검사 통과 수정. 테스트 34건.
+
 ## 2027-01-02 — Docker/Colima 자원 보호 가드 + 사고 기록 (`fix/docker-resource-guard-20270102`, 스크립트·문서만 — 앱·SQL·호스트 변경 없음, Draft)
 - 2026-12-28 anonymous 볼륨 7개가 소유 미입증 상태로 삭제된 사고를 읽기 전용으로 조사(`docs/qa/production-readiness-20270102/COLIMA_VOLUME_INCIDENT.md`). 영향 없음으로 단정하지 않음.
 - `scripts/qa/dockerResourceGuard.mjs`(+테스트 22개): prune·`compose down -v`·`colima delete` 무조건 거부, 삭제는 세션 manifest + 라벨 일치 자원만. CLAUDE.md 14번 규칙 추가. 기존 헬퍼 적용은 TODO.

@@ -42,3 +42,24 @@
 
 ## 7. 하지 않은 것
 실제 볼륨·컨테이너·VM 삭제, prune, 호스트 설정 변경, 복구 시도.
+
+## 2027-01-02 보완: 기존 헬퍼·run.sh 연결 (Controlled Production Integration Sprint A)
+### 연결한 곳
+| 위치 | 이전 | 이후 |
+|---|---|---|
+| `tests/rls-real/run.sh`, `tests/ui-real/run.sh` | 고정 이름 `docker rm -f qa-*-pg qa-*-rest`, `docker network rm` (같은 이름의 남의 컨테이너도 삭제) | `scripts/qa/dockerSafeStack.mjs rm/rmnet` — manifest 등록 + 라벨(`mwhabit.session`) 일치할 때만 삭제. 남의 자원이면 **삭제하지 않고 종료코드 3 으로 중단**. 생성 시 라벨을 붙이고 manifest 에 등록 |
+| `tests/real-concurrency/lib.mjs` | `docker rm -f` | 위와 같은 경로. 남의 컨테이너가 같은 이름이면 예외로 중단 |
+| 가드 자체 | `docker network rm` 이 삭제로 분류되지 않아 **검사 없이 통과** | `parseRemoval` 이 network 를 삭제로 분류 → 등록+라벨 필요 |
+- 상태 파일: `$MWHABIT_DOCKER_STATE_DIR`(기본 `<tmp>/mwhabit-docker-state/<stack>.json`). 강제 종료 후에도 같은 스택 이름으로 재실행하면 같은 runId 로 자기 자원을 정리한다. 손상된 상태 파일은 새로 만들어 우회하지 않고 삭제를 거부한다.
+- 이전 버전(라벨 없이) 만든 `qa-rls-*`/`qa-ui-*` 컨테이너가 남아 있으면 이제 `up` 이 **중단**된다. 의도된 동작이다: 사람이 소유를 확인한 뒤 직접 지운다(자동 삭제 없음). 이 세션 시작 시 해당 이름의 컨테이너는 없었다.
+- 삭제는 `rm -fv`(소유 컨테이너가 만든 익명 볼륨 포함)만 사용. `docker volume rm` 를 직접 쓰는 경로는 없다.
+
+### 검증
+- Vitest 34건(가드 22 + 스택 12, 가짜 docker): 소유 불명 볼륨 7개 삭제 요청(호출 0회), 라벨 없는/다른 세션 컨테이너, manifest 누락, 라벨 불일치, manifest 손상, 자체 생성 자원 정상 삭제, 중단 후 재실행, Docker 데몬 오류·디스크 부족(rm 실패) 시 오판정 없음, network 삭제, prune·compose down -v·와일드카드 거부.
+- 실제 docker 스모크(내가 방금 만든 격리 컨테이너만 대상): 라벨 일치 컨테이너는 삭제되고 그 익명 볼륨도 함께 정리(볼륨 수 69→68, 기존 68개 불변), 라벨 없는 컨테이너와 manifest 에 없는 컨테이너는 종료코드 3 으로 거부. 기존 컨테이너·볼륨은 건드리지 않았다.
+
+### 한계 (문서화)
+- 이 가드는 **이를 경유하는 경로만** 보호한다. 사람이나 에이전트가 쉘에서 `docker volume rm`, `docker rm`, `docker system prune` 를 직접 치면 막을 수 없다. 보호는 CLAUDE.md 규칙 14 와 리뷰로 보완된다.
+- #343 브랜치의 `tests/sql/real-pg/helpers/isolatedPg.ts`(`docker rm -fv`) 는 main 에 아직 없어 이 PR 에서 연결하지 못했다 → #343 병합 전 같은 경로로 전환해야 한다(TODO).
+- `docker compose`, Colima VM 수명주기, `docker build` 캐시 정리는 이 도구 범위 밖이며 계속 금지.
+- 디스크 100% 상황 자체는 막지 못한다(오류를 보고하고 삭제를 시도하지 않을 뿐).

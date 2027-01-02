@@ -50,6 +50,7 @@ export function parseRemoval(argv) {
   let kind = null; let rest;
   if (a[0] === "rm" || (a[0] === "container" && (a[1] === "rm" || a[1] === "remove"))) { kind = "container"; rest = a.slice(a[0] === "rm" ? 1 : 2); }
   else if (a[0] === "volume" && (a[1] === "rm" || a[1] === "remove")) { kind = "volume"; rest = a.slice(2); }
+  else if (a[0] === "network" && (a[1] === "rm" || a[1] === "remove")) { kind = "network"; rest = a.slice(2); }
   else if (a[0] === "rmi" || (a[0] === "image" && (a[1] === "rm" || a[1] === "remove"))) { kind = "image"; rest = a.slice(a[0] === "rmi" ? 1 : 2); }
   else return null;
   const names = rest.filter((x) => !x.startsWith("-"));
