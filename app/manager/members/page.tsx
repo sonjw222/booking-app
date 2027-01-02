@@ -338,6 +338,9 @@ function MembersContent() {
       if (seq === requestSeqRef.current) { setLoading(false); setListSearching(false); }
     }
   }, [centerId, gradeFilter]);
+  // 오래 걸리는 작업(일괄 변경)이 끝난 뒤에는 '그때의' 센터를 다시 불러온다(시작 시점 load 를 붙잡지 않는다).
+  const latestLoadRef = useRef(load);
+  useEffect(() => { latestLoadRef.current = load; }, [load]);
 
   // 센터 전환 — 이전 센터의 목록·등급·선택·열린 시트를 렌더 중에 바로 비운다(새 센터 이름 아래에 이전 센터 회원이 보이거나
   // CSV로 내려받히지 않게). 등급 id는 센터마다 다르므로 등급 필터는 버튼 클릭(changeCenter)에서 함께 푼다.
@@ -909,7 +912,7 @@ function MembersContent() {
       )}
 
       {bulkTargets && (
-        <MemberBulkSheet targets={bulkTargets} grades={grades} onChanged={() => { void load(); }}
+        <MemberBulkSheet targets={bulkTargets} grades={grades} onChanged={() => { void latestLoadRef.current(); }}
           onClose={() => { setBulkTargets(null); setBulkMode(false); setSelectMode(false); setSelectedIds(new Set()); }} />
       )}
 
