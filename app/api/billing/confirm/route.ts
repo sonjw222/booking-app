@@ -19,6 +19,7 @@
   subscription_plans.monthly_price를 서버에서 직접 조회해 사용한다.
 */
 
+import { redactErrorForLog } from "../../../../lib/errorReporting";
 import { createClient } from "@supabase/supabase-js";
 import { bearerToken } from "../../../../lib/payments/server/deps";
 import { authorizeBillingConfirm, buildBillingAuthDeps } from "../../../../lib/payments/server/billingAuth";
@@ -123,7 +124,10 @@ export async function POST(request: Request) {
     .or(`billing_locked_until.is.null,billing_locked_until.lt.${new Date().toISOString()}`)
     .select("id, status, subscription_plans(name, monthly_price)")
     .maybeSingle();
-  if (subErr) return json({ error: `구독 정보 조회 실패: ${subErr.message}` }, 500);
+  if (subErr) {
+    console.error("[billing/confirm] subscription lookup failed", redactErrorForLog(subErr));
+    return json({ error: "구독 정보 조회 실패" }, 500);
+  }
   if (!sub) {
     // 이미 카드가 등록돼 정상 운영 중(active/past_due)이거나, 다른 요청이 방금 먼저
     // 선점한 경우 — 매번 재청구하면 안 되므로 여기서 막는다.
