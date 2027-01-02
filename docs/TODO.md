@@ -1,5 +1,8 @@
 # TODO
 
+- **P1(센터 운영 Sprint, 2027-01-03 — 승인 대기)**: Draft #364~#368·#371·#372, 전부 미병합·운영 미반영. 현황 `docs/CENTER_OPERATIONS_PROGRESS.md`, 결정 DEC-003~007 `docs/CENTER_OPERATIONS_DECISIONS.md`. 남은 작업: #367 화면 연결, 계정 없는 회원의 등록 UI·전화 표시, 일괄 등급·상태 변경, 장부 내보내기, 통합 E2E, 두 연결 병렬 경합 테스트, 실기기 CSV 저장·공유.
+- **P2(같은 Sprint)**: 수강권 지급에 서버 멱등 키 없음(재시도 중복 지급 가능). 기존 RLS 상 issue_pass 권한자는 remaining_count 를 직접 수정해 감사 장부를 우회할 수 있음(정책 변경은 승인 필요). 정산 CSV 계좌번호는 엑셀에서 앞자리 0이 사라질 수 있음.
+
 - **P2(#343 병합 전)**: `tests/sql/real-pg/helpers/isolatedPg.ts` 의 `docker rm -fv` 를 `scripts/qa/dockerSafeStack.mjs` 경로로 전환(라벨·manifest). main 에 아직 없어 #348 에서 연결하지 못함.
 
 - **P2(Docker 자원 보호 적용, 2027-01-02)**: `scripts/qa/dockerResourceGuard.mjs` 를 기존 real-PG 테스트 헬퍼(`tests/sql/real-pg/helpers`, `tests/rls-real/run.sh`)가 쓰도록 연결(anonymous 볼륨 누수 방지: `rm -fv`, 세션 라벨). dangling 볼륨 65개(≈3.7 GB, 2026-10 생성)는 소유자 확인 후 사람이 개별 처리 — 자동 정리 금지.
