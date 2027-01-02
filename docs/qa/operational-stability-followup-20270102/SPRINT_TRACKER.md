@@ -25,3 +25,16 @@
 | C #357 날짜 경계 | #357 | 진행, #292 OPEN | 호스트 UTC 요일 의존 13곳 수정, 자정 전후 실측 NOT TESTED |
 | D Hook Batch 3 | #356 | PASS(1개 화면) | progress/record, 22건 남음. classes/members 파일럿 세션 소유, subscription 결제 경로 제외 |
 | E #311 | #311 | Draft 유지 | 검증 매트릭스, 실기기 BLOCKED |
+
+
+## Phase 3 진행 (2027-01-02, main e12fd8c6 기준)
+| 항목 | PR | 상태 | 메모 |
+|---|---|---|---|
+| CI 누락 원인 | #350·#323 | 해소 | main 과 충돌(CHANGELOG)이라 GitHub 이 pull_request 워크플로를 만들지 않았다. 충돌 해소(main 병합) 후 전체 CI 실행됨 |
+| #323 fail-closed | #323 | Draft·미적용 | RPC 미설치 503·형식불명 500·마지막 오너/관리자 409. 실 GoTrue+PostgREST+Edge 통합 테스트 W1~W4(동시 오너 탈퇴 포함) CI 통과 |
+| #323 남은 위험 | #323 | TODO | 탈퇴 계정 Storage avatars 업로드 허용(관측), 센터 폐업·관리자 이전 절차 없음 |
+| #349/#350 | #349·#350 | CI 통과 | 운영 읽기 전용 재조회: 새 차이 0·확장 6. 정기 CI 는 설계만 |
+| #356 Batch 4 | #356 | 진행 | staff/permissions 수정(QA 6/9→9/9), set-state-in-effect 21 |
+| #357 #292 | #357 | OPEN 유지 | 경계 17개 단위 테스트, 수동 반복 workflow. 실제 자정 창 실행 NOT TESTED |
+| #311 | #311 | Draft | 두 탭 동시 갱신: 회귀 없음(main 대조군 동일). 실기기 BLOCKED |
+| Vercel 체크 | 일부 | 외부 한도 | Deployment rate limited(24h) — 코드 무관 |
