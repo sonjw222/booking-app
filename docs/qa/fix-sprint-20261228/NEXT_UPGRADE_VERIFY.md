@@ -51,3 +51,29 @@
 ## 롤백
 
 PR revert 커밋 또는 `package.json`/`package-lock.json`을 이전 커밋으로 복원 후 `npm ci`. 롤백은 알려진 취약 버전(16.2.10)으로의 복귀다. 운영 배포는 이 PR로 수행하지 않았다.
+
+## 2027-01-02 재확인 (Production Readiness Sprint C-2)
+
+### 권고 재조회
+GitHub Advisory DB(`affects=next`)를 다시 조회했다. 16.x 에 대한 가장 높은 수정 버전은 **16.4.5**(GHSA-f3mh-rxg3-f5g2, -7qx7-33qx-rqx2, -pc58-hwjq-p385, -rhh4-g77r-r9qj, -vvgp-ww4w-46vf; 범위 `>=16.0.0 <=16.4.4`, 2026-11-19 공개). 그 이후 공개된 next 권고는 조회 시점에 없다. 최근 critical(GHSA-673q…, -2464…, 범위 `<=16.4.0`)은 16.4.1 에서 수정 → 16.4.5 에 포함. npm `latest` 는 16.5.3 이지만 16.4.5 로 모든 공개 권고가 해소되므로 불필요한 minor 상승을 하지 않는다(최소 검증 버전).
+
+### 기존 mock UI 실패 — 원인 조사 (업그레이드와 무관)
+동일 조건(`playwright.mock.config.ts`, desktop-chromium, `audit`/`center`/`requirements` 3개 스펙, next dev)으로 **main(16.2.10)과 이 브랜치(16.4.5)를 나란히** 실행했다.
+
+| | 16.2.10 (main) | 16.4.5 (이 PR) |
+|---|---|---|
+| 결과 | 53 passed / 3 failed / 4 skipped | 53 passed / 3 failed / 4 skipped |
+| 실패 목록 | 동일 3건 | 동일 3건 |
+
+실패 3건(× 프로젝트 수 = 이전에 본 6건): `audit.spec.ts:102`(수강권 없음 다이얼로그), `center.spec.ts:78`(수업 상세 실제 데이터만 표시), `requirements.spec.ts:256`(로그인+지정 수업 허용 수강권 칩). 모두 같은 단언: 칩/다이얼로그에 **"하타 10회권"** 이 보여야 한다는 기대.
+- 실제 표시: "하타", "기간제 1개월". mock 응답은 `products.name = "하타 10회권"`.
+- 원인: `lib/classDetail.ts` 가 허용 수강권 이름을 `mergePassNamesForDisplay()` 로 **표시용으로 합쳐 회수 접미사를 정리**한다. 스펙 단언이 이 표시 규칙 변경 이전의 기대값으로 남은 **오래된 테스트 기대값**이다. Next 버전과 무관하다(양쪽 동일 실패가 증거).
+- 조치: 이 PR 에서 **테스트를 고치거나 완화하지 않았다**(보안 업데이트와 섞지 않음). 별도 수정 후보로 남긴다(기대값을 현재 표시 규칙에 맞추는 것이 옳은지는 제품 판단).
+
+### #341(DOMPurify)과 결합 검증
+두 PR 은 `package.json` 인접 줄에서 충돌한다(`dompurify` 와 `next`). 한쪽을 덮어쓰지 않고 **두 줄 모두 유지**하는 해결: `dompurify ^3.5.2`, `next 16.4.5`; `package-lock.json` 은 이 브랜치 것을 기준으로 `npm install dompurify@3.5.2 --package-lock-only` 로 dompurify 항목만 갱신(lock 차이 = dompurify 4줄, 다른 패키지 변화 없음, 3.5.3 으로 흘러가지 않음).
+결합 상태에서 `npm ci` → `tsc --noEmit` 0 오류 → `vitest run` **3846 passed / 10 skipped** → `npm run build` 성공. (검증용 임시 브랜치였고 병합 대상 아님, 삭제함.) **병합 순서 권고: #341 먼저 → 이 PR 을 main 으로 갱신하며 위 규칙으로 충돌 해결.**
+
+### 부수 관찰
+- Next 16.4.x 의 `next dev` 는 저장소 루트에 `AGENTS.md` 를 **자동 생성**한다(이 조사에서 확인, 커밋하지 않고 삭제). `.gitignore` 에 없다면 실수로 커밋될 수 있으니 업그레이드 시 주의.
+- 배포 승인 전 상태라 Vercel Preview·OAuth 콜백·WebView 는 이번에도 NOT_TESTED.
