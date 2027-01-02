@@ -1,0 +1,4 @@
+{
+  "_설명": "환경 고유·의도된 차이. kind → key 배열. 여기 없는 차이는 '새 차이'로 보고한다.",
+  "extension": ["pg_cron", "pg_net", "pg_stat_statements", "pgcrypto", "supabase_vault", "uuid-ossp"]
+}

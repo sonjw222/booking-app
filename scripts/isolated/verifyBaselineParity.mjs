@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 /*
+  [기준 주의 — 2027-01-02 S2(#349) 이후] 격리 baseline 은 이제 **운영** 카탈로그를 기준으로 한다. 이 도구는 여전히 **공유 DEV** 와 비교하므로 '차이 있음'은 baseline 결함이 아니라 DEV 와 운영의 차이일 수 있다.
+  baseline 이 운영과 같은지는 scripts/schema-drift/drift.mjs(운영 읽기 전용 스냅샷 vs baseline)로 확인한다. 이 도구의 기대값(KNOWN_ISOLATED_ONLY)은 DEV 가 운영을 따라잡으면 비워도 된다.
+  격리 baseline 과 운영을 혼동하지 않도록: 이 스크립트는 DEV_REF 만 조회하고 운영 ref 는 코드 어디에도 없다.
+
   격리 baseline 이 공유 DEV(mwhabit-ci-dev)의 "구조·권한"과 같은지 대조한다(개발자 도구 — CI 에서는 돌지 않는다: DEV 읽기 접근 필요).
   비교 대상은 구조와 권한 메타데이터뿐이다(ACL 이 NULL 이면 acldefault 로 풀어 비교: NULL 은 '기본 권한'과 같은 뜻이다; 함수 ACL, 테이블/뷰/시퀀스 ACL, RLS 켜짐 여부, 정책, 컬럼 정의, storage 버킷/정책). 행 데이터는 읽지 않는다.
   사용: node scripts/isolated/verifyBaselineParity.mjs   (로컬 스택 `supabase start --workdir isolated-supabase` 실행 중 + `supabase login` 상태)
