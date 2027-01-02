@@ -6,6 +6,7 @@
   - CSV(엑셀) 내보내기용 데이터
 */
 
+import { csvPhone, toCsv } from "./csv";
 import { one, pageOf, queryOf, rowsOf } from "./embed";
 import { displayMemberName } from "./memberName";
 import { supabase } from "./supabaseClient";
@@ -383,23 +384,19 @@ export function membersToCsv(members: CenterMember[], columns: string[]): string
   const ALL: Record<string, { label: string; get: (m: CenterMember) => string }> = {
     name: { label: "이름", get: (m) => m.name },
     grade: { label: "등급", get: (m) => m.gradeName ?? "" },
-    phone: { label: "전화번호", get: (m) => m.phone ?? "" },
+    phone: { label: "전화번호", get: (m) => csvPhone(m.phone) },
     registeredAt: { label: "등록일", get: (m) => m.registeredAt ?? "" },
     lastAttendedAt: { label: "최근출석일", get: (m) => m.lastAttendedAt ?? "" },
     appLinked: { label: "앱연결여부", get: (m) => (m.appLinked ? "연결됨" : "미연결") },
     status: { label: "상태", get: (m) => ({ active: "이용중", expired: "만료", dormant: "휴면" }[m.status] ?? m.status) },
     passName: { label: "수강권명", get: (m) => m.passName ?? "" },
     remainingCount: { label: "잔여횟수", get: (m) => (m.remainingCount == null ? "" : String(m.remainingCount)) },
-    expiresAt: { label: "만료일", get: (m) => m.expiresAt ?? "무제한" },
+    expiresAt: { label: "만료일", get: (m) => m.expiresAt ?? (m.hasPass ? "무제한" : "") },
     memo: { label: "메모", get: (m) => m.memo ?? "" },
   };
 
   const cols = columns.filter((c) => ALL[c]);
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const header = cols.map((c) => esc(ALL[c].label)).join(",");
-  const body = members.map((m) => cols.map((c) => esc(ALL[c].get(m))).join(",")).join("\n");
-  // 엑셀에서 한글이 깨지지 않도록 BOM 추가
-  return "\uFEFF" + header + "\n" + body;
+  return toCsv(cols.map((c) => ALL[c].label), members.map((m) => cols.map((c) => ALL[c].get(m))));
 }
 
 /* ============================================================

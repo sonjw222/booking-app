@@ -5,6 +5,7 @@
     계좌 전체번호를 다루므로 RLS가 오너 본인/운영자로만 좁게 잠겨 있다.
 */
 
+import { toCsv } from "./csv";
 import { supabase } from "./supabaseClient";
 
 export type CenterSettlementAccount = {
@@ -100,12 +101,8 @@ export async function fetchAdminSettlementSummary(startDate: string, endDate: st
 // 은행 대량이체 업로드용 CSV 문자열 생성 (은행마다 정확한 컬럼 형식은 다를 수 있어 참고용
 // 범용 포맷 — 은행명/계좌번호/예금주/금액 순).
 export function toSettlementCsv(rows: AdminSettlementRow[]): string {
-  const header = "은행명,계좌번호,예금주,금액,센터명";
-  const lines = rows.map((r) =>
-    [r.bankName ?? "", r.accountNumber ?? "", r.accountHolderName ?? "", r.totalAmount, r.centerName]
-      .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-      .join(",")
+  return toCsv(
+    ["은행명", "계좌번호", "예금주", "금액", "센터명"],
+    rows.map((r) => [r.bankName, r.accountNumber, r.accountHolderName, r.totalAmount, r.centerName]),
   );
-  // 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM을 앞에 붙인다.
-  return "﻿" + [header, ...lines].join("\n");
 }

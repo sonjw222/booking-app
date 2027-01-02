@@ -25,6 +25,9 @@ import {
   type PaymentRow, type RevenueSummary,
   type ExpenseRow, type PointRow,
 } from "../../../lib/sales";
+import { exportCsvFile, safeFileName } from "../../../lib/csv";
+import { useLatestRequest } from "../../components/useLatestRequest";
+import { useResetOnChange } from "../../components/useResetOnChange";
 import { fetchSettings } from "../../../lib/settings";
 import { canSeeManagerMenu } from "../../../lib/roles";
 import { useCenterPermissionGate } from "../../../lib/permissionGate";
@@ -51,6 +54,7 @@ const SALES_CSV_COLUMNS = [
   { key: "cashAmount", label: "현금" },
   { key: "transferAmount", label: "계좌이체" },
   { key: "pointAmount", label: "포인트" },
+  { key: "directAmount", label: "직접결제" },
   { key: "totalAmount", label: "합계" },
   { key: "unpaidAmount", label: "미수금" },
   { key: "memo", label: "메모" },
@@ -152,9 +156,18 @@ export default function SalesPage() {
     setFUnpaid(remaining > 0 ? String(remaining) : "");
   }, [autoUnpaidInput, fUnpaidTouched, fProductId, fCard, fCash, fTransfer, fPoint, saleProducts]);
 
+  // 센터·기간을 빠르게 바꾸면 늦게 끝난 이전 요청이 새 화면(과 CSV)을 덮지 않게 최신 요청만 반영한다.
+  const latestLoad = useLatestRequest();
+  // 지금 화면의 rows 가 어느 센터·기간 결과인지 — CSV 는 이 값이 현재 선택과 같을 때만 내려받는다.
+  const [rowsKey, setRowsKey] = useState<string | null>(null);
+  useResetOnChange([centerId], () => {
+    setRows([]); setSummary(null); setExpenses([]); setRowsKey(null);
+    setCsvSheet(false); setDrill(null); setPayDetail(null); setCollectFor(null);
+  });
   const load = useCallback(async () => {
     if (!centerId) return;
-    setLoading(true); setError(null);
+    const current = latestLoad.start();
+    setLoading(true); setError(null); setRowsKey(null);
     try {
       // PERF-042: 포인트 이력은 기간과 무관한 센터 전체 이력(누적 잔액 계산)이라 기간 변경마다 다시 받지 않는다.
       // 아래 포인트 탭 effect가 탭 진입 시 한 번, 그리고 등록/결제 변경 후(pointsVersion)에만 다시 불러온다.
@@ -162,12 +175,18 @@ export default function SalesPage() {
         fetchPayments(centerId, from, to),
         fetchExpenses(centerId, from, to),
       ]);
+      if (!current()) return;
       setRows(pay);
       setSummary(summarize(pay));
       setExpenses(exp);
-    } catch (e) { setError(errMsg(e)); }
-    finally { setLoading(false); }
-  }, [centerId, from, to]);
+      setRowsKey(`${centerId}|${from}|${to}`);
+    } catch (e) {
+      if (!current()) return;
+      // 실패하면 이전 조건의 결과를 지금 조건의 결과처럼 남기지 않는다.
+      setRows([]); setSummary(null); setExpenses([]);
+      setError(errMsg(e));
+    } finally { if (current()) setLoading(false); }
+  }, [centerId, from, to, latestLoad]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -222,18 +241,16 @@ export default function SalesPage() {
 
   const formTotal = num(fCard) + num(fCash) + num(fTransfer) + num(fPoint);
 
-  function handleSalesCsvDownload() {
+  async function handleSalesCsvDownload() {
     if (csvCols.length === 0) { setError("내보낼 항목을 1개 이상 선택해주세요"); return; }
-    const csv = paymentsToCsv(rows, csvCols);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `매출내역_${from}_${to}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setCsvSheet(false);
-    showToast(`${rows.length}건을 내보냈어요`);
+    if (rowsKey !== `${centerId}|${from}|${to}`) { setError("매출 내역을 불러온 뒤에 내보내 주세요"); return; }
+    const centerName = centers.find((c) => c.id === centerId)?.name ?? "센터";
+    try {
+      const result = await exportCsvFile(paymentsToCsv(rows, csvCols), `${safeFileName(centerName)}_매출내역_${from}_${to}.csv`);
+      if (result === "cancelled") return;
+      setCsvSheet(false);
+      showToast(`${rows.length}건을 내보냈어요`);
+    } catch (e) { setError(errMsg(e)); }
   }
 
   async function handleRegister() {
