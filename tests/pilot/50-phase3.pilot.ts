@@ -58,7 +58,7 @@ describe("E. 휴면·복귀·만료", () => {
 
   it("어제 만료된 수강권은 예약 불가, 오늘 만료는 예약 가능(KST)", async () => {
     await as(s.ownerA.email);
-    const [c] = await createRecurringClasses(s.centerA, { title: "만료경계", daysOfWeek: [0, 1, 2, 3, 4, 5, 6], fromDate: kstDate(1), toDate: kstDate(1), start: "09:00", end: "10:00", capacity: 5 });
+    const [c] = await createRecurringClasses(s.centerA, { title: "만료경계", daysOfWeek: [0, 1, 2, 3, 4, 5, 6], fromDate: kstDate(3), toDate: kstDate(3), start: "09:00", end: "10:00", capacity: 5 });
     const p = m(25).profileId, pass = membershipOf(p, s.centerA);
     const reserve = async () => (await supabase.rpc("reserve_with_membership", { p_class_id: c, p_profile_id: p, p_membership_id: pass })).error?.message ?? null;
     await as(m(25).email);

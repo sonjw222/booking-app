@@ -68,7 +68,7 @@ describe("E. 예약 기본 흐름", () => {
   it("센터 취소 마감(시작 24시간 전)은 새로 만든 수업에도 적용된다", async () => {
     await as(s.ownerA.email);
     const st = await fetchSettings(s.centerA);
-    await saveSettings(s.centerA, { ...st, groupCancelDaysBefore: 1, groupCancelTime: "00:00", deductOnLateCancel: false } as never);
+    await saveSettings(s.centerA, { ...st, groupCancelDaysBefore: 1, groupCancelTime: "00:00", deductOnLateCancel: false, groupBookDaysBefore: 0, groupBookTime: "23:59" } as never);
     const saved = await fetchSettings(s.centerA);
     expect(saved.groupCancelDaysBefore).toBe(1);
     const c = await makeClass(3); // 3시간 뒤 수업 — 마감(전날)은 이미 지났다
