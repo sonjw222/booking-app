@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2027-01-02 — #274 Hook Batch 2: 수업매출 화면 센터·날짜 전환 stale 차단 (`fix/hooks-batch2-20270102`, 앱 코드 1개 화면 — SQL·데이터 변경 없음, Draft·운영 미반영)
+- `app/manager/class-revenue/page.tsx`: 조회 결과·선택 날짜를 센터/기간 key 에 묶고(파생 표시), 늦은 응답 무시, 상세 재조회 경로 분리(저장 후 패널이 닫히기만 하던 문제). `set-state-in-effect` 26→24, ESLint 오류 92→90. 브라우저 QA 11/11(수정 전 코드 4/11). `docs/qa/hooks-batch2-20270102/REPORT.md`.
+
 ## 2026-12-24 — 접근성: `<main>` landmark 보강 (`a11y/main-landmark-20261224`, 앱 코드 — SQL·데이터 변경 없음, Draft·운영 미반영)
 - 28개 페이지 루트 `div.app-shell` → `main.app-shell`(클래스 동일)로 main landmark 가 없던 라우트 26개에 추가(80개 라우트 중 main 1개: 44→70, 중복 0). 입력 8곳 aria-label 추가. 시각 회귀 없음(48쌍 스크린샷, 차이는 목 타임스탬프뿐). #311/#263/#254 소유 파일(login, products, legal)은 제외(BLOCKED). 상세·우선순위 목록: `docs/qa/performance-patch-20261223/A11Y_REPORT.md`.
 

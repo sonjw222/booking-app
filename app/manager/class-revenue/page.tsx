@@ -13,7 +13,7 @@ import SheetOverlay from "../../components/SheetOverlay";
     금액을 매니저가 직접 커스텀할 수 있는 편집 버튼도 함께 보여준다.
 */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Loading from "../../components/Loading";
 import DatePicker from "../../components/DatePicker";
 import { fetchMyCenters, type ManagedCenter } from "../../../lib/manager";
@@ -48,18 +48,17 @@ export default function ClassRevenuePage() {
   // 기간 선택 → 그 기간 총 매출 요약
   const [from, setFrom] = useState(monthStartStr());
   const [to, setTo] = useState(todayStr());
-  const [periodDaily, setPeriodDaily] = useState<ClassRevenueDaily[]>([]);
-  const [periodLoading, setPeriodLoading] = useState(true);
+  // 조회 결과는 "어느 센터·기간의 것인지(key)"와 함께 보관하고, 현재 key 와 같을 때만 화면에 쓴다 — 센터·기간을 바꾼 직후 이전 값이 보이거나 늦은 응답이 덮어쓰지 않게 한다.
+  const [periodRes, setPeriodRes] = useState<{ key: string; rows: ClassRevenueDaily[] } | null>(null);
 
   // 캘린더(월 단위 탐색, 위 기간선택과 별개)
   const [cal, setCal] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1 }; });
-  const [calDaily, setCalDaily] = useState<ClassRevenueDaily[]>([]);
-  const [calLoading, setCalLoading] = useState(true);
+  const [calRes, setCalRes] = useState<{ key: string; rows: ClassRevenueDaily[] } | null>(null);
 
   // 선택한 날짜의 breakdown
-  const [selected, setSelected] = useState<string | null>(null);
-  const [detailGroups, setDetailGroups] = useState<ClassRevenueGroup[]>([]);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [selectedRaw, setSelectedRaw] = useState<{ centerId: string; date: string } | null>(null);   // 선택한 날짜는 센터에 묶는다(센터 전환 시 이전 센터의 날짜·상세가 남지 않게)
+  const [detailRes, setDetailRes] = useState<{ key: string; groups: ClassRevenueGroup[] } | null>(null);
+  const detailReqRef = useRef<string | null>(null);   // 가장 최근에 요청한 상세 key — 늦게 도착한 이전 응답은 버린다
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   // 회차별 금액 편집 모달
@@ -97,28 +96,50 @@ export default function ClassRevenuePage() {
 
   const canEditSessionAmounts = canSeeManagerMenu(activeCenter?.isOwner ?? false, myPerms, "pass.payment.update");
 
-  const loadPeriod = useCallback(async () => {
-    if (!centerId) return;
-    setPeriodLoading(true);
-    try { setPeriodDaily(await fetchClassRevenueDaily(centerId, from, to)); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setPeriodLoading(false); setLoading(false); }
-  }, [centerId, from, to]);
-  useEffect(() => { loadPeriod(); }, [loadPeriod]);
+  const periodKey = centerId ? `${centerId}|${from}|${to}` : null;
+  useEffect(() => {
+    if (!centerId || !periodKey) return;
+    let cancelled = false;
+    (async () => {
+      let rows: ClassRevenueDaily[] = [];
+      try { rows = await fetchClassRevenueDaily(centerId, from, to); }
+      catch (e) { if (!cancelled) setError(errMsg(e)); }
+      if (cancelled) return;
+      setPeriodRes({ key: periodKey, rows });
+      setLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [centerId, from, to, periodKey]);
+  const periodDaily = useMemo(() => (periodRes?.key === periodKey ? periodRes.rows : []), [periodRes, periodKey]);
+  const periodLoading = periodKey !== null && periodRes?.key !== periodKey;
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const calFrom = `${cal.y}-${pad(cal.m)}-01`;
   const calDaysInMonth = new Date(cal.y, cal.m, 0).getDate();
   const calTo = `${cal.y}-${pad(cal.m)}-${pad(calDaysInMonth)}`;
 
-  const loadCal = useCallback(async () => {
-    if (!centerId) return;
-    setCalLoading(true);
-    try { setCalDaily(await fetchClassRevenueDaily(centerId, calFrom, calTo)); }
-    catch (e) { setError(errMsg(e)); }
-    finally { setCalLoading(false); }
-  }, [centerId, calFrom, calTo]);
-  useEffect(() => { loadCal(); }, [loadCal]);
+  const calKey = centerId ? `${centerId}|${calFrom}|${calTo}` : null;
+  useEffect(() => {
+    if (!centerId || !calKey) return;
+    let cancelled = false;
+    (async () => {
+      let rows: ClassRevenueDaily[] = [];
+      try { rows = await fetchClassRevenueDaily(centerId, calFrom, calTo); }
+      catch (e) { if (!cancelled) setError(errMsg(e)); }
+      if (cancelled) return;
+      setCalRes({ key: calKey, rows });
+    })();
+    return () => { cancelled = true; };
+  }, [centerId, calFrom, calTo, calKey]);
+  const calDaily = calRes?.key === calKey ? calRes.rows : [];
+  const calLoading = calKey !== null && calRes?.key !== calKey;
+
+  // 선택한 날짜: 현재 센터의 것일 때만 유효
+  const selected = selectedRaw && selectedRaw.centerId === centerId ? selectedRaw.date : null;
+  function setSelected(date: string | null) { setSelectedRaw(date && centerId ? { centerId, date } : null); }
+  const detailKey = selected && centerId ? `${centerId}|${selected}` : null;
+  const detailGroups = detailRes?.key === detailKey ? detailRes.groups : [];
+  const detailLoading = detailKey !== null && detailRes?.key !== detailKey;
 
   const periodTotal = useMemo(
     () => periodDaily.reduce((sum, d) => sum + d.total, 0), [periodDaily]
@@ -141,16 +162,22 @@ export default function ClassRevenuePage() {
   function prevMonth() { setSelected(null); setCal((c) => c.m === 1 ? { y: c.y - 1, m: 12 } : { y: c.y, m: c.m - 1 }); }
   function nextMonth() { setSelected(null); setCal((c) => c.m === 12 ? { y: c.y + 1, m: 1 } : { y: c.y, m: c.m + 1 }); }
 
+  async function loadDetail(dateKey: string) {
+    const cid = centerId;
+    if (!cid) return;
+    const key = `${cid}|${dateKey}`;
+    detailReqRef.current = key;
+    let groups: ClassRevenueGroup[] = [];
+    try { groups = groupClassRevenueRows(await fetchClassRevenueForDate(cid, dateKey)); }
+    catch (e) { if (detailReqRef.current === key) setError(errMsg(e)); }
+    if (detailReqRef.current !== key) return;   // 더 최근 요청(다른 날짜·센터)이 있으면 이 응답은 버린다
+    setDetailRes({ key, groups });
+  }
   async function selectDate(dateKey: string) {
-    if (selected === dateKey) { setSelected(null); return; }
+    if (selected === dateKey) { setSelected(null); detailReqRef.current = null; return; }
     setSelected(dateKey);
     setExpandedKey(null);
-    setDetailLoading(true);
-    try {
-      const rows = await fetchClassRevenueForDate(centerId!, dateKey);
-      setDetailGroups(groupClassRevenueRows(rows));
-    } catch (e) { setError(errMsg(e)); }
-    finally { setDetailLoading(false); }
+    await loadDetail(dateKey);
   }
 
   async function openSessionEdit(membershipId: string, classTitle: string | null) {
@@ -174,7 +201,7 @@ export default function ClassRevenuePage() {
       await setMembershipSessionAmounts(editTarget.membershipId, editAmounts);
       showToast("회차별 금액을 저장했어요");
       setEditTarget(null);
-      if (selected) await selectDate(selected); // 재조회로 반영
+      if (selected) await loadDetail(selected); // 같은 날짜를 다시 조회해 반영(토글로 닫히지 않게 selectDate 를 쓰지 않는다)
     } catch (e) { setError(errMsg(e)); }
     finally { setEditSaving(false); }
   }
