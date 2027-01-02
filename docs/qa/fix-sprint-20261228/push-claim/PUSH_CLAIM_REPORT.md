@@ -288,3 +288,50 @@ alter table public.notifications
     drop column if exists push_attempts,
     drop column if exists push_last_error;
 ```
+
+---
+
+# v2 보완 (Production Readiness Sprint D, 2027-01-02)
+운영 SQL 실행·Edge 배포는 하지 않았다. 운영 확인 사실(사용자 전달, 2027-01-02): `claim_push_batch` 미적용 — 적용 직전 `preflight_…sql` 로 다시 확인한다.
+
+## D-1 lease 기간 — 방법 비교와 채택
+배치 200 × 행당 기기 N × 기기당 최대 5초(타임아웃)는 300초 lease 안에 끝난다는 보장이 없었다(예: 200행 × 2기기 × 0.8초 ≈ 5분).
+| 방법 | 장점 | 한계 | 채택 |
+|---|---|---|---|
+| 작은 배치 | lease 초과 확률↓, 실패 폭↓ | 적체 처리량↓(분당 50, 다중 worker 로 보완) | **50** |
+| lease 연장(길게) | 단순 | 죽은 worker 회수가 늦어짐(지연↑), 초과 자체는 못 막음 | 120초로 **단축**+행마다 연장 |
+| 발송 전 소유권 재검증 | 소유를 잃은 worker 의 **추가 외부 발송 차단** | 검증~발송 사이 창(1행)은 남음 | **채택**: `begin_push_attempt`(원자: 소유 확인+시도+1+lease 연장) |
+| 처리 시간 제한 | Edge 실행 한도 안전 | 남은 행 지연 | **90초 예산**, 초과 시 남은 행을 `unstarted` 로 반환(카운터 불변) |
+| 행별 완료 기록 | 중간 사망 시 이미 끝난 행은 재발송 안 함 | RPC 왕복↑(행당 2~3회) | **채택** |
+늦은 worker 의 DB 완료 기록만 막는 것으로는 외부 중복이 해결되지 않는다 → 발송 **전** 소유권 확인이 핵심이며 real-PG 테스트(D-1 늦은 worker)로 확인하고, 그 검사를 제거한 변이에서 테스트가 실패함을 확인했다(음성 대조). 남는 창: 검증 직후~발송 완료 사이에 lease 가 만료되고 다른 worker 가 같은 행을 집는 경우(행 1개 단위, 중복 최대 1).
+
+## D-2 상태 구분
+| 상태 | 표현 |
+|---|---|
+| 점유 성공 | `push_claim_token`+`push_claim_expires_at`(시도 불변) |
+| 발송 준비 실패 | `release(kind=prepare_failed)` → `push_prepare_failures`+1, 시도 불변. 30회(≈30분)면 `prepare_failed_exhausted` 종료 |
+| 실제 외부 발송 시도 | `begin_push_attempt` → `push_attempts`+1, `push_sending_since` |
+| 일시 실패 | `release(kind=retry)` → 백오프 `push_retry_after`(1,2,4,8분…≤10분), 시도 5회 ≈15분 안에 소진 → 30분 재시도 창과 양립 |
+| 영구 실패 | `complete(outcome=permanent)` |
+| 발송 성공 | `complete(outcome=delivered)` — **성공은 이것뿐** |
+| 결과 불명 | 발송 시작 표식만 있고 lease 만료 → `push_unknown_results`+1, 1회 재시도 후 `unknown_result` 종료 |
+| 상한 도달 | `attempts_exhausted` |
+**`pushed_at` 의 의미**: 원래부터 "큐에서 종료됨"이었고(성공뿐 아니라 permanent/expired/nothing_to_send 도 기록) 이 변경에서 바꾸지 않았다. 종료 사유는 새 `push_outcome` 으로 구분. 전수 grep 결과 `pushed_at` 을 읽는 곳은 `send-web-push` 와 부분 인덱스 `idx_notifications_unpushed` 뿐이며 앱 화면·통계·다른 함수·CI 는 없다(테스트·문서 제외). 따라서 기존 소비 경로가 깨지지 않는다.
+30분 만료와 시도 상한의 관계: 상한 5회가 백오프 덕에 약 15분에 소진되어 30분 창(`RETRY_WINDOW_MS`)보다 먼저 닫히는 경우가 일반적이고, 창이 먼저 지나면 기존대로 `expired`(decideNotificationOutcome) 로 종료한다.
+
+## D-3 레거시 fallback
+- 새 Edge 는 기본 **fail-closed**: claim RPC 가 없으면 발송하지 않고 503 + 로그(`claim_rpc_missing_fail_closed`). 알림은 큐에 남아 지연될 뿐 중복·유실되지 않는다. `PUSH_CLAIM_MODE=legacy_allowed` 를 **명시**했을 때만 구 방식으로 폴백(권장하지 않음; 전환 중 임시용). 환경변수는 이번에 설정하지 않았다.
+- 적용 SQL 끝에 `notify pgrst, 'reload schema'` 를 넣어 스키마 캐시 지연으로 "함수 없음"이 나는 창을 줄였다.
+- 구/신 worker 혼재(배포 전환 구간): 구 worker 는 점유를 무시하므로 중복 가능(테스트로 고정: 신이 점유 중인 행을 구가 보내면 신은 begin 에서 종료된 행임을 알고 발송하지 않음). 창은 구 invocation 1회의 실행 시간(수십 초~수 분)이다. 완화: 저트래픽 시각 배포.
+
+## D-4 실제 병렬 검증(독립 DB 연결, 외부 발송 전부 mock) — 31/31
+기존 21 + 신규 10: 늦은 worker(소유 상실 후 추가 발송 0), 처리 예산 초과, 준비 실패 반복(시도 0, 상한 종료), 종료 사유 구분, 결과 불명(중복 상한 2, 이후 unknown_result), **250건 적체 + 5 worker + 배치 50 → 전부 정확히 1회**, 다기기 부분 성공, 탈퇴 계정+토큰 삭제 경합, 구/신 혼재, RPC 권한(anon/authenticated 차단). 음성 대조: `begin_push_attempt` 의 토큰 검사를 제거하면 늦은 worker·혼재 테스트가 실패.
+- 로컬 확인: tsc 0, `npm run lint` 신규 0(기준 101), vitest 3657 passed(10 skipped), mock 핸들러 테스트에 fail-closed/준비 실패/begin 실패/백오프 케이스 추가(기존 기대값 완화 없음; 재시도 테스트는 백오프 경과를 명시적으로 모사하도록 변경).
+- 여전히 NOT_MEASURED: 실제 FCM/웹푸시 서버, Edge 런타임 한도(시간), pg_cron/pg_net 동작, 운영 스키마(합성 스키마), 운영 부하.
+- **정확히 한 번(exactly-once)은 보장하지 않는다**: FCM/웹푸시에는 멱등 키가 없다. "서버는 수락했지만 응답 유실"은 재시도 시 중복되고(테스트로 고정), 결과 불명은 1회 재시도로 중복 상한 2. 대안 비교: 유실 시 재발송 안 함(at-most-once: 알림 유실 가능) vs 재발송(중복 가능) → 알림 특성상 **유실보다 중복을 택했으나 횟수를 1회로 제한**. 후속 후보(미구현): 웹푸시 `Topic`/FCM `collapse_key`·`apns-collapse-id` 로 **미전달 중복**을 push 서비스 단에서 합치기(이미 표시된 알림의 중복은 못 막음).
+
+## D-5 운영 적용 준비(미실행)
+파일(모두 저장소 루트): `preflight_fix_push_notification_claim_20261228.sql` → `fix_push_notification_claim_20261228.sql`(적용) → `verify_fix_push_notification_claim_20261228.sql` → (문제 시) `rollback_fix_push_notification_claim_20261228.sql`. 전문은 각 파일(최종 보고에 붙임).
+- 스키마 영향: `notifications` 에 컬럼 9개 추가(NOT NULL 은 기본값 있는 int 2개 — PG11+ 메타데이터 변경, 긴 재작성 없음). 기존 정책/RLS/인덱스 불변. 새 함수 4개는 SECURITY DEFINER, `service_role` 만 EXECUTE(verify 가 anon/authenticated 차단과 컬럼 권한 확인).
+- **적용 순서**: ① preflight → ② SQL 적용(구 Edge 는 새 컬럼을 몰라도 그대로 동작) → ③ verify → ④ 새 Edge `supabase functions deploy send-web-push`(환경변수 변경 없음; `PUSH_CLAIM_MODE` 미설정=fail-closed) → ⑤ 첫 3분 cron 응답/로그 확인(`claim_rpc_missing_fail_closed` 없어야 함, `processed/sent`), verify 의 집계 재확인.
+- **롤백 순서**(반대 금지): ① Edge 를 이전 커밋 버전으로 재배포 → ② `rollback_…sql`. 새 Edge 를 두고 SQL 만 먼저 롤백하면 발송이 503 으로 멈춘다(유실/중복은 없음).

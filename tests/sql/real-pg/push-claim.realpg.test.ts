@@ -99,6 +99,8 @@ const mkAccount = async (tokens: string[], deactivated = false): Promise<string>
 };
 const mkNotifs = async (account: string, n: number, ageMin = 0): Promise<string[]> => (await adminConn.query(
   `insert into notifications(recipient_account_id, title, created_at) select $1, 'n'||g, now() - make_interval(mins => $3) - make_interval(secs => ($2 - g)) from generate_series(1,$2) g returning id`, [account, n, ageMin])).rows.map((r) => r.id);
+// 시간 경과 모사: 재시도 백오프(push_retry_after)를 지난 것으로 만든다.
+const advance = () => adminConn.query("update notifications set push_retry_after = null where pushed_at is null");
 const row = async (id: string) => (await adminConn.query("select * from notifications where id=$1", [id])).rows[0];
 const expire = (ids?: string[]) => adminConn.query(`update notifications set push_claim_expires_at = now() - interval '1 second' where push_claim_token is not null and pushed_at is null ${ids ? "and id = any($1)" : ""}`, ids ? [ids] : []);
 
@@ -179,7 +181,7 @@ describe("중단·lease·늦은 worker", () => {
     const r = await workerLoop(b, ext, 200);
     expect(r.claimedTotal).toBe(1);
     expect(ext.countFor(id)).toBe(1);
-    expect((await row(id)).push_attempts).toBe(2);
+    expect((await row(id)).push_attempts).toBe(1);   // v2: 점유만으로는 발송 시도가 아니다 — 실제 발송 1회 = 시도 1
   });
 
   it("[at-least-once] 발송 중 중단(기기 일부 발송 후 사라짐): 회수 후 재발송 — 이미 받은 기기에 중복 도달(exactly-once 아님)", async () => {
@@ -227,9 +229,10 @@ describe("중단·lease·늦은 worker", () => {
     const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
     const a = await newConn(); const cl = await claimBatch(rpcClient(a));
     if (cl.mode !== "claim") throw new Error("claim");
-    await rpcClient(a).rpc("release_push_batch", { p_ids: [id], p_claim_token: cl.token, p_error: "prefetch_failed" });
+    await rpcClient(a).rpc("release_push_batch", { p_ids: [id], p_claim_token: cl.token, p_error: "prepare_failed", p_kind: "prepare_failed" });
     const again = await claimBatch(rpcClient(a));
     expect(again.mode === "claim" && again.rows.length).toBe(1);
+    const r = await row(id); expect(r.push_attempts).toBe(0); expect(r.push_prepare_failures).toBe(1);   // 준비 실패는 발송 시도가 아니다
   });
 });
 
@@ -238,7 +241,7 @@ describe("실패·재시도·불확실한 결과", () => {
     const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
     const ext = new MockPush(); const w = await newConn();
     let call = 0; ext.scripts.set("tokA", () => (++call === 1 ? "http429" : call === 2 ? "http500" : "ok"));
-    for (let i = 0; i < 3; i++) await workerLoop(w, ext, 200);
+    for (let i = 0; i < 3; i++) { await workerLoop(w, ext, 200); await advance(); }
     expect(ext.countFor(id)).toBe(1);
     const r = await row(id); expect(r.push_attempts).toBe(3); expect(r.pushed_at).not.toBeNull();
     expect((await adminConn.query("select count(*)::int c from native_push_tokens")).rows[0].c).toBe(1);
@@ -247,15 +250,15 @@ describe("실패·재시도·불확실한 결과", () => {
   it("시도 상한(5): 계속 실패하면 5회 후 포기(attempts_exhausted)하고 외부 호출이 멈춘다", async () => {
     const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
     const ext = new MockPush(); const w = await newConn(); ext.scripts.set("tokA", () => "http500");
-    for (let i = 0; i < 8; i++) await workerLoop(w, ext, 200);
+    for (let i = 0; i < 8; i++) { await workerLoop(w, ext, 200); await advance(); }
     expect(ext.calls).toBe(5);
-    const r = await row(id); expect(r.pushed_at).not.toBeNull(); expect(r.push_last_error).toBe("attempts_exhausted");
+    const r = await row(id); expect(r.pushed_at).not.toBeNull(); expect(r.push_last_error).toBe("attempts_exhausted"); expect(r.push_outcome).toBe("attempts_exhausted");   // 성공(delivered)이 아니라는 표식
   });
 
   it("[R3 잔여 위험] 응답 유실(서버는 수락): 재시도로 같은 기기에 2회 도달 — 점유만으로는 막을 수 없음", async () => {
     const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
     const ext = new MockPush(); const w = await newConn(); let n = 0; ext.scripts.set("tokA", () => (++n === 1 ? "lost" : "ok"));
-    await workerLoop(w, ext, 200); await workerLoop(w, ext, 200);
+    await workerLoop(w, ext, 200); await advance(); await workerLoop(w, ext, 200);
     expect(ext.countFor(id)).toBe(2);
   });
 
@@ -369,5 +372,121 @@ describe("호환성·적용·롤백·성능", () => {
     const rows = (await c.query("select id from public.claim_push_batch(200, 300, 5)")).rows;
     console.log(`[THROUGHPUT] claim(200) over 100300 rows: ${Date.now() - t0}ms`);
     expect(rows.length).toBe(200);
+  });
+});
+
+describe("v2: lease 초과·소유 재검증·결과 불명·준비 실패 (2027-01-02)", () => {
+  it("[D-1] 늦은 worker: lease 만료 후 다른 worker 가 재점유하면, 원래 worker 는 begin_push_attempt=false 로 나머지 행을 외부 발송하지 않는다", async () => {
+    const acc = await mkAccount(["tokA"]); const ids = await mkNotifs(acc, 4);
+    const ext = new MockPush(); const a = await newConn(); const b = await newConn();
+    const clA = await claimBatch(rpcClient(a), { limit: 4 });
+    if (clA.mode !== "claim") throw new Error("claim");
+    let slow = 0;
+    const deliverA = makeDeliverOne(a, ext, { beforeSend: async () => {
+      // A 가 첫 행을 처리하는 동안 lease 가 만료되고 B 가 나머지를 재점유해 끝까지 처리한다(A 가 멈춘 시간 모사)
+      if (++slow === 1) { await expire(); await workerLoop(b, ext, 200); }
+    } });
+    const rep = await runClaimedBatch(rpcClient(a), clA, deliverA);
+    for (const id of ids) expect(ext.countFor(id), id).toBeLessThanOrEqual(2);
+    // 핵심: A 가 소유를 잃은 뒤에는 새 행을 시작하지 않았다 → A 의 발송은 '이미 시작한 첫 행' 1건뿐
+    expect(rep.attempted).toBe(1); expect(rep.lostClaim.length).toBeGreaterThanOrEqual(3);
+    expect(ext.deliveries.length).toBe(ids.length + 1);          // B 가 4건 전부 + A 가 시작해 둔 1건(중복 1건 = 알려진 창)
+    for (const id of ids) expect((await row(id)).pushed_at).not.toBeNull();
+  });
+
+  it("[D-1] 처리 시간 예산 초과: 남은 행은 발송하지 않고 카운터 변화 없이 해제(unstarted)되어 즉시 재점유 가능", async () => {
+    const acc = await mkAccount(["tokA"]); const ids = await mkNotifs(acc, 5);
+    const ext = new MockPush(); const a = await newConn();
+    const cl = await claimBatch(rpcClient(a), { limit: 5 });
+    if (cl.mode !== "claim") throw new Error("claim");
+    let t = 0; const rep = await runClaimedBatch(rpcClient(a), cl, makeDeliverOne(a, ext), { budgetMs: 1000, now: () => (t += 600) });
+    expect(rep.attempted).toBeLessThan(5); expect(rep.unstarted.length).toBe(5 - rep.attempted);
+    for (const id of rep.unstarted) { const r = await row(id); expect(r.push_attempts).toBe(0); expect(r.push_claim_token).toBeNull(); expect(ext.countFor(id)).toBe(0); }
+    const again = await claimBatch(rpcClient(a), { limit: 5 });
+    expect(again.mode === "claim" && again.rows.length).toBe(rep.unstarted.length);
+    void ids;
+  });
+
+  it("[D-2] 준비 실패가 반복돼도 발송 시도 횟수는 0, 상한(30)에 닿으면 prepare_failed_exhausted 로 종료(성공 아님)", async () => {
+    const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
+    const a = await newConn();
+    await adminConn.query("update notifications set push_prepare_failures = 29 where id=$1", [id]);
+    const cl = await claimBatch(rpcClient(a)); if (cl.mode !== "claim") throw new Error("claim");
+    await rpcClient(a).rpc("release_push_batch", { p_ids: [id], p_claim_token: cl.token, p_error: "prepare_failed", p_kind: "prepare_failed" });
+    const next = await claimBatch(rpcClient(a));
+    expect(next.mode === "claim" && next.rows.length).toBe(0);
+    const r = await row(id); expect(r.push_attempts).toBe(0); expect(r.pushed_at).not.toBeNull(); expect(r.push_outcome).toBe("prepare_failed_exhausted");
+  });
+
+  it("[D-2] 종료 사유 구분: 삭제된 기기만 있으면 permanent, 기기 없음은 nothing_to_send, 성공만 delivered", async () => {
+    const accOk = await mkAccount(["tokOk"]), accGone = await mkAccount(["tokGone"]), accNone = await mkAccount([]);
+    const [okId] = await mkNotifs(accOk, 1), [goneId] = await mkNotifs(accGone, 1), [noneId] = await mkNotifs(accNone, 1);
+    const ext = new MockPush(); ext.scripts.set("tokGone", () => "unregistered"); const w = await newConn();
+    await workerLoop(w, ext, 200);
+    expect((await row(okId)).push_outcome).toBe("delivered");
+    expect((await row(goneId)).push_outcome).toBe("permanent");
+    expect((await row(noneId)).push_outcome).toBe("nothing_to_send");
+  });
+
+  it("[결과 불명] 발송 시작 후 기록 없이 worker 소멸: 1회만 재시도(중복 상한 2회), 두 번째도 소멸하면 unknown_result 로 종료", async () => {
+    const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
+    const ext = new MockPush(); const a = await newConn(); const b = await newConn();
+    const c1 = await claimBatch(rpcClient(a)); if (c1.mode !== "claim") throw new Error("claim");
+    await rpcClient(a).rpc("begin_push_attempt", { p_id: id, p_claim_token: c1.token, p_lease_seconds: 120 });   // 발송 직전까지 진행 후 소멸
+    await expire();
+    const c2 = await claimBatch(rpcClient(b)); if (c2.mode !== "claim") throw new Error("claim");
+    expect(c2.rows.length).toBe(1); expect((await row(id)).push_unknown_results).toBe(1);
+    await rpcClient(b).rpc("begin_push_attempt", { p_id: id, p_claim_token: c2.token, p_lease_seconds: 120 });   // 또 소멸
+    await expire();
+    const c3 = await claimBatch(rpcClient(b));
+    expect(c3.mode === "claim" && c3.rows.length).toBe(0);
+    const r = await row(id); expect(r.pushed_at).not.toBeNull(); expect(r.push_outcome).toBe("unknown_result");
+    expect(ext.calls).toBe(0);
+  });
+
+  it("[D-4] 200건 초과 적체(250건) + 독립 연결 5 worker, 배치 50: 모든 알림이 정확히 1회 도달(경합 중 중복 0) 하고 전부 종료", async () => {
+    const acc = await mkAccount(["tokA"]); const ids = await mkNotifs(acc, 250);
+    const ext = new MockPush(); ext.delayMs = 1; const ws = await Promise.all([1, 2, 3, 4, 5].map(() => newConn()));
+    const res = await Promise.all(ws.map((w) => workerLoop(w, ext, 50)));
+    expect(res.reduce((n, r) => n + r.claimedTotal, 0)).toBe(250);
+    for (const id of ids) expect(ext.countFor(id), id).toBe(1);
+    expect((await adminConn.query("select count(*)::int c from notifications where pushed_at is null")).rows[0].c).toBe(0);
+    expect((await adminConn.query("select count(*)::int c from notifications where push_outcome = 'delivered'")).rows[0].c).toBe(250);
+  });
+
+  it("[D-4] 다기기 부분 성공: 한 기기 성공·한 기기 일시 실패 → 완료(delivered), 실패 기기 재시도 없음(중복 방지 정책)", async () => {
+    const acc = await mkAccount(["tokA", "tokB"]); const [id] = await mkNotifs(acc, 1);
+    const ext = new MockPush(); ext.scripts.set("tokB", () => "http500"); const w = await newConn();
+    await workerLoop(w, ext, 200); await advance(); await workerLoop(w, ext, 200);
+    expect(ext.deliveries.filter((d) => d.notif === id).map((d) => d.token)).toEqual(["tokA"]);
+    expect((await row(id)).push_outcome).toBe("delivered");
+  });
+
+  it("[D-4] 탈퇴 계정 발송 차단 + 토큰 삭제 경합: 발송 0회, nothing_to_send 로 종료", async () => {
+    const acc = await mkAccount(["tokA"], true); const [id] = await mkNotifs(acc, 1);
+    const ext = new MockPush(); const a = await newConn(); const b = await newConn();
+    await Promise.all([workerLoop(a, ext, 50), workerLoop(b, ext, 50), adminConn.query("delete from native_push_tokens")]);
+    expect(ext.calls).toBe(0); expect((await row(id)).push_outcome).toBe("nothing_to_send");
+  });
+
+  it("[D-4] 구 버전(점유를 모르는 worker)과 신 버전 혼재: 구 worker 가 먼저 집으면 신 worker 는 pushed_at 으로 걸러지고, 신이 점유 중인 행을 구가 보낼 수 있다(전환 구간 중복 창)", async () => {
+    const acc = await mkAccount(["tokA"]); const [id] = await mkNotifs(acc, 1);
+    const ext = new MockPush(); const nw = await newConn(); const old = await newConn();
+    const cl = await claimBatch(rpcClient(nw)); if (cl.mode !== "claim") throw new Error("claim");         // 신: 점유(아직 발송 전)
+    const pend = (await old.query("select id from notifications where pushed_at is null")).rows;            // 구: 점유를 모르고 같은 행을 본다
+    expect(pend.map((r) => r.id)).toEqual([id]);
+    await ext.send("tokA", id); await old.query("update notifications set pushed_at=now() where id=$1", [id]);   // 구가 발송+기록
+    const rep = await runClaimedBatch(rpcClient(nw), cl, makeDeliverOne(nw, ext));
+    expect(rep.attempted).toBe(0); expect(rep.lostClaim).toEqual([id]);   // 신은 begin 에서 종료된 행임을 알아 발송하지 않는다
+    expect(ext.countFor(id)).toBe(1);
+  });
+
+  it("[D-5] 권한: anon/authenticated 는 새 RPC 4개와 새 컬럼에 접근할 수 없고 service_role 만 실행 가능", async () => {
+    const q = (sql: string) => adminConn.query(sql).then((r) => r.rows[0]);
+    const fns = ["claim_push_batch(integer,integer,integer,integer,integer)", "begin_push_attempt(uuid,uuid,integer)", "complete_push_batch(uuid[],uuid,text)", "release_push_batch(uuid[],uuid,text,text)"];
+    for (const f of fns) {
+      const r = await q(`select has_function_privilege('anon','public.${f}','execute') a, has_function_privilege('authenticated','public.${f}','execute') u, has_function_privilege('service_role','public.${f}','execute') s`);
+      expect(r, f).toEqual({ a: false, u: false, s: true });
+    }
   });
 });

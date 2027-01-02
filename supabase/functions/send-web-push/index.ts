@@ -52,7 +52,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { SignJWT, importPKCS8 } from "npm:jose@5.9.6";
-import { claimBatch, runClaimedBatch, type ClaimedNotification } from "../_shared/pushClaim.ts";
+import { claimBatch, resolveClaimMode, runClaimedBatch, type ClaimedNotification } from "../_shared/pushClaim.ts";
 import {
   classifyFcmError, classifyWebPushError, decideNotificationOutcome, summarizeBatch,
   type DeliveryResult, type NotificationDecision,
@@ -216,10 +216,16 @@ Deno.serve(async (req: Request) => {
     return json({ testSend: true, ok: result.kind === "delivered", result: result.kind, stale: result.kind === "stale" });
   }
 
-  // 2026-12-28 원자적 점유: claim_push_batch RPC(FOR UPDATE SKIP LOCKED + lease)로 행을 선점한 뒤에만 발송한다.
-  // RPC 가 아직 없으면(스키마 미적용) 기존 방식(조회 -> 발송 -> 일괄 pushed_at)으로 폴백한다. 보장 수준은 at-least-once(exactly-once 아님).
+  // 원자적 점유: claim_push_batch RPC(FOR UPDATE SKIP LOCKED + lease)로 행을 선점한 뒤에만 발송한다. 보장 수준은 at-least-once(exactly-once 아님).
+  // RPC 가 없을 때: 기본은 fail-closed(503, 발송 안 함 — 알림은 큐에 남아 지연될 뿐 중복/유실되지 않는다).
+  // 적용 전환 구간에서만 PUSH_CLAIM_MODE=legacy_allowed 를 명시적으로 켜 구 방식으로 폴백할 수 있다(로그에 매번 경고).
+  const claimMode = resolveClaimMode(Deno.env.get("PUSH_CLAIM_MODE"));
   const claimed = await claimBatch(admin as never);
   if (claimed.mode === "error") return json({ error: claimed.message }, 500);
+  if (claimed.mode === "legacy_required" && claimMode !== "legacy_allowed") {
+    console.error("[send-web-push]", JSON.stringify({ event: "claim_rpc_missing_fail_closed" }));
+    return json({ error: "claim RPC 가 없어 발송을 중단했어요(스키마 적용 순서 확인)" }, 503);
+  }
   let pending: Pick<ClaimedNotification, "id" | "recipient_account_id" | "kind" | "title" | "body" | "link" | "created_at">[];
   if (claimed.mode === "claim") {
     pending = claimed.rows;
@@ -239,7 +245,7 @@ Deno.serve(async (req: Request) => {
   // 수신자 조회 등 사전 단계가 실패하면 점유한 행을 바로 풀어 다음 분에 재시도한다(풀지 않으면 lease 만료까지 대기).
   const abortBatch = async (message: string): Promise<Response> => {
     if (claimed.mode === "claim" && claimed.token) {
-      await admin.rpc("release_push_batch", { p_ids: pending.map((n) => n.id), p_claim_token: claimed.token, p_error: "prefetch_failed" });
+      await admin.rpc("release_push_batch", { p_ids: pending.map((n) => n.id), p_claim_token: claimed.token, p_error: "prepare_failed", p_kind: "prepare_failed" });
     }
     return json({ error: message }, 500);
   };
@@ -369,8 +375,8 @@ Deno.serve(async (req: Request) => {
     const report = await runClaimedBatch(admin as never, claimed, deliverOne);
     decisions.push(...report.decisions);
     claimFinalizeError = report.finalizeError;
-    if (report.lostClaim.length > 0) {
-      console.warn("[send-web-push]", JSON.stringify({ event: "claim_lost", count: report.lostClaim.length }));
+    if (report.lostClaim.length > 0 || report.unstarted.length > 0 || report.sentButNotRecorded.length > 0) {
+      console.warn("[send-web-push]", JSON.stringify({ event: "claim_issue", lost: report.lostClaim.length, unstarted: report.unstarted.length, sentNotRecorded: report.sentButNotRecorded.length }));
     }
   } else {
     for (const n of pending) {
