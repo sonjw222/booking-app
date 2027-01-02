@@ -56,9 +56,10 @@ describe("expired-order-qa.yml — 격리 계약", () => {
     expect(apply.indexOf("isolatedTargetGuard.mjs")).toBeLessThan(apply.indexOf("psql_file \"$f\""));
     expect(apply).toContain("set -euo pipefail");
     expect(apply).not.toMatch(/--db-url|postgresql:\/\/|supabase (link|db push|db query)|--linked|PGPASSWORD|psql -h/);
-    // 적용 순서: 운영 선행 SQL → NICEPAY P2/P2b → #251 → 운영 fulfill_order 정의 → #252
-    const order = ["fix_refund_pg_origin_guard_20261017", "add_nicepay_review_center_isolation_20261028", "fix_nicepay_gate_reviewer_flag_20261029", "fix_expired_fixed_date_products_20261031", "prodParity_fulfill_order.sql", "add_expired_order_resolution_20261031"].map((n) => apply.indexOf(n));
+    // 적용 순서(S2 이후): 시험 센터 시드 → 운영 fulfill_order 정의(해시 가드) → #252. 운영에 이미 적용된 선행 SQL 은 baseline 에 들어 있어 다시 넣지 않는다(재적용은 해시 가드로 중단됨).
+    const order = ["localOperatingCenterSeed", "prodParity_fulfill_order", "add_expired_order_resolution_20261031"].map((n) => apply.indexOf(n));
     expect(order.every((i) => i >= 0)).toBe(true); expect([...order].sort((a, b) => a - b)).toEqual(order);
+    for (const gone of ["fix_refund_pg_origin_guard_20261017", "add_nicepay_review_center_isolation_20261028", "fix_expired_fixed_date_products_20261031"]) expect(apply, gone).not.toMatch(new RegExp("^\\s+" + gone, "m"));
   });
   it("config·spec 가드: 로컬 Supabase 가 아니면, 또는 실제 PG·알림 자격증명 env 가 있으면 중단", () => {
     expect(cfg).toContain("ISOLATED_GUARD");

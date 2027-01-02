@@ -50,6 +50,11 @@
 ## 2027-01-02 스키마 드리프트 도구 후속
 - **P2** 운영 읽기 전용 자격으로 주 1회 드리프트 CI 실행(별도 승인 필요). 승인 전까지 수동 실행.
 - **P3** 스냅샷 확장(시퀀스/스키마 GRANT, 기본 권한, Storage 버킷).
+## 2027-01-02 스키마 재현성 S2 후속
+- **P1** 쿠폰 환불 복원 커버리지: 옛 baseline 에서만 성립하던 [24-17](모의결제 수강권 셀프 환불 → 쿠폰 복원)을 운영 정의에 맞게 "거부 + 쿠폰 used 유지"로 바꿨다. 운영 경로(PG 결제 수강권의 서버 환불 `refund_membership_server`)의 쿠폰 복원은 **검증 공백** — PG 컨텍스트 픽스처를 갖춘 통합 테스트 필요.
+- **P1** `.github/workflows/expired-order-qa.yml` + `scripts/isolated/expiredOrder/applyProdParity.sh`: 동기화 baseline 위에서 옛 SQL 을 다시 덧씌우면 함수가 옛 정의로 돌아갈 수 있음 → 스크립트 정리(해시 확인만 남기기). S2 CI 결과 확인 후.
+- **P2** S2 미비교 범위(시퀀스/스키마 GRANT, 기본 권한, Storage 버킷, Edge Function 코드) 스냅샷 확장. 공유 DEV 대비 비교는 링크 승인 후.
+- **P2** 운영 변경 시마다 새 날짜 델타 생성(`scripts/isolated/sync`) + 드리프트 점검(`scripts/schema-drift`) 운영 절차화(정기 CI 실행은 별도 승인).
 
 ## 2026-12-23 출시 전 안정화 후속
 - [ ] (승인) F1·F2·F3 운영 SQL 적용(ChatGPT 경유) — precheck→apply→verify, 롤백 SQL 준비됨. 순서: F1 → B1 → F3 → F2(F2 는 알림톡 키 분리 제품 결정 후 권장)

@@ -626,7 +626,10 @@ describe("MWHABIT Membership Visibility + Member Coupon Batch — 실제 라이�
     });
   }, 60000);
 
-  it("[24-17] 전체 결제 취소(셀프 환불) 시 사용된 쿠폰이 available로 복원된다", async () => {
+  // 2027-01-02(S2): 격리 baseline 을 운영 카탈로그로 동기화하면서, 기존 [24-17] 이 검증하던 "모의결제 수강권 셀프 환불 → 쿠폰 복원" 은
+  // 운영 정의(refund_pg_origin_guard, 2026-10-17 적용)에서 애초에 허용되지 않는 동작임이 드러났다(옛 baseline 에만 있던 동작).
+  // 운영 동작 그대로 검증한다: 거부 + 부분 변경 없음(쿠폰은 used 유지). 운영 경로(PG 결제 수강권 서버 환불)의 쿠폰 복원은 별도 테스트 필요 — docs/TODO.md.
+  it("[24-17] 운영 정의: PG 결제 출처가 없는 수강권은 앱에서 셀프 환불할 수 없고, 거부 시 쿠폰은 used 로 남는다(부분 변경 없음)", async () => {
     const productId = await makeProduct(centerAId, 40000, { type: "all" });
     await setMemberGrade(centerAId, memberAProfileId, null);
     const centerMemberId = await centerMemberIdOf(centerAId, memberAProfileId);
@@ -644,14 +647,14 @@ describe("MWHABIT Membership Visibility + Member Coupon Batch — 실제 라이�
       const membershipId = payRes.data.membership_id as string;
 
       const refundRes = await supabase.rpc("refund_membership", { p_membership_id: membershipId });
-      assertions.push({ name: "셀프 환불 성공(24시간 이내, 미사용)", passed: !refundRes.error && refundRes.data?.refunded === true, detail: JSON.stringify(refundRes) });
-      expect(refundRes.error).toBeNull();
+      assertions.push({ name: "PG 출처 없는 수강권 셀프 환불은 거부", passed: !!refundRes.error && /PG 결제 출처/.test(refundRes.error.message), detail: JSON.stringify(refundRes.error) });
+      expect(refundRes.error?.message ?? "").toMatch(/PG 결제 출처/);
 
       const admin = getFixtureAdminClient();
-      const { data: mcAfterRefund } = await admin.from("member_coupons").select("status, used_at, order_id").eq("id", memberCouponId).single();
-      assertions.push({ name: "환불 후 쿠폰이 available로 복원됨(used_at/order_id 초기화)", passed: mcAfterRefund!.status === "available" && mcAfterRefund!.used_at === null, detail: JSON.stringify(mcAfterRefund) });
-      expect(mcAfterRefund!.status).toBe("available");
-      expect(mcAfterRefund!.used_at).toBeNull();
+      const { data: mcAfter } = await admin.from("member_coupons").select("status, used_at, order_id").eq("id", memberCouponId).single();
+      assertions.push({ name: "거부되었으므로 쿠폰은 used 로 남고 used_at 이 유지됨(부분 변경 없음)", passed: mcAfter!.status === "used" && mcAfter!.used_at !== null, detail: JSON.stringify(mcAfter) });
+      expect(mcAfter!.status).toBe("used");
+      expect(mcAfter!.used_at).not.toBeNull();
     });
   }, 60000);
 
